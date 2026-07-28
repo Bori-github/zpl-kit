@@ -27,14 +27,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build zpl-core
-        run: pnpm --filter @zpl-kit/zpl-core build
-
-      - name: Build react-zpl
-        run: pnpm --filter @zpl-kit/react-zpl build
+      - name: Build libs
+        run: pnpm build:libs
 
       - name: Run tests
-        run: pnpm --filter @zpl-kit/tests test --run
+        run: pnpm test
 
   publish:
     needs: test
