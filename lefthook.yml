@@ -1,0 +1,15 @@
+pre-commit:
+  jobs:
+    - name: work-scope
+      run: sh .lefthook/check-work-scope.sh commit
+
+pre-push:
+  jobs:
+    - name: work-scope
+      use_stdin: true
+      run: sh .lefthook/check-work-scope.sh push
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
