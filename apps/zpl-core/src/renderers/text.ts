@@ -1,4 +1,4 @@
-import { fieldData, fieldFont, fieldOrigin, newLine } from '../commands';
+import { fieldData, fieldFont, fieldOrigin } from '../commands';
 import { ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
 
@@ -47,5 +47,5 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
   output.push(fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height }));
   output.push(fieldData(text));
 
-  return output.join(newLine());
+  return output.join('');
 }
