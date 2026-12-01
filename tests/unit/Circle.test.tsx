@@ -4,8 +4,8 @@ import { Circle } from '@zpl-kit/react-zpl';
 
 describe('Circle', () => {
   describe('renderCircle', () => {
-    it('기본값으로 ^FO0,0\\&^GC{diameter},1,B^FS 생성', () => {
-      expect(renderCircle({ diameter: 50 })).toBe('^FO0,0\\&^GC50,1,B^FS');
+    it('기본값으로 ^FO0,0^GC{diameter},1,B^FS 생성', () => {
+      expect(renderCircle({ diameter: 50 })).toBe('^FO0,0^GC50,1,B^FS');
     });
 
     it('fieldOrigin, thickness, lineColor 지정 시 올바른 ZPL 생성', () => {
@@ -17,7 +17,7 @@ describe('Circle', () => {
           thickness: 5,
           lineColor: 'B',
         })
-      ).toBe('^FO10,20\\&^GC100,5,B^FS');
+      ).toBe('^FO10,20^GC100,5,B^FS');
     });
 
     it('흰색 원(lineColor=W) 생성', () => {
@@ -25,7 +25,7 @@ describe('Circle', () => {
     });
 
     it('채워진 원 (thickness >= diameter) 허용', () => {
-      expect(renderCircle({ diameter: 50, thickness: 50 })).toBe('^FO0,0\\&^GC50,50,B^FS');
+      expect(renderCircle({ diameter: 50, thickness: 50 })).toBe('^FO0,0^GC50,50,B^FS');
     });
   });
 

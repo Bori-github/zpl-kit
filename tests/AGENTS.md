@@ -86,7 +86,7 @@ describe('ComponentName', () => {
 ZPL 출력은 결정적(deterministic)이므로 `toBe()`로 전체 문자열을 검증한다.
 
 ```ts
-expect(Line.print(el, defaultLabelContext)).toBe('^FO0,0\\&^GB100,1,1,B,0^FS');
+expect(Line.print(el, defaultLabelContext)).toBe('^FO0,0^GB100,1,1,B,0^FS');
 ```
 
 ### 부분 포함 검증 (보조)
@@ -134,7 +134,7 @@ describe('Barcode', () => {
         fieldOriginY: 20,
         height: 60,
       });
-      expect(Barcode.print(el, defaultLabelContext)).toBe('^FO10,20\\&^BCN,60,Y,N,N^FDABC^FS');
+      expect(Barcode.print(el, defaultLabelContext)).toBe('^FO10,20^BCN,60,Y,N,N^FDABC^FS');
     });
 
     it('qr — ^BQ 명령어와 ^FD에 QA, 프리픽스 포함', () => {

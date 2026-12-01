@@ -1,4 +1,4 @@
-import { fieldOrigin, graphicBox, newLine } from '../commands';
+import { fieldOrigin, graphicBox } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
 
@@ -43,5 +43,5 @@ export function renderLine(props: LineCoreProps): string {
   output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
   output.push(graphic);
 
-  return output.join(newLine());
+  return output.join('');
 }

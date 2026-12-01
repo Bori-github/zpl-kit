@@ -5,7 +5,6 @@ import {
   fieldOrientation,
   labelHome,
   labelLength,
-  newLine,
   printWidth,
   startFormat,
 } from '../commands';
@@ -58,7 +57,7 @@ export function renderLabel(node: LabelRootNode): string {
   output.push(...renderChildren(node.children, context));
   output.push(endFormat());
 
-  return output.join(newLine());
+  return output.join('');
 }
 
 export function createLabelContext(props: LabelCoreProps): ZplElementContext {

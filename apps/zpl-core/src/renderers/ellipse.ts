@@ -1,4 +1,4 @@
-import { fieldOrigin, graphicEllipse, newLine } from '../commands';
+import { fieldOrigin, graphicEllipse } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
 
@@ -42,5 +42,5 @@ export function renderEllipse(props: EllipseCoreProps): string {
   output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
   output.push(graphicEllipse({ width, height, thickness, lineColor }));
 
-  return output.join(newLine());
+  return output.join('');
 }

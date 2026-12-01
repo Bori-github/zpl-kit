@@ -16,7 +16,7 @@ describe('QrCode', () => {
           },
           defaultLabelContext
         )
-      ).toBe('^FO40,60\\&^BQN,2,4,Q,7\\&^FDQA,https://example.com\\&^FS');
+      ).toBe('^FO40,60^BQN,2,4,Q,7^FDQA,https://example.com^FS');
     });
 
     it('빈 문자열 시 에러 throw', () => {
