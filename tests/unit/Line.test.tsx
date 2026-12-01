@@ -5,9 +5,7 @@ import { Line } from '@zpl-kit/react-zpl';
 describe('Line', () => {
   describe('renderLine - 수평선', () => {
     it('기본값으로 ^FO{x},{y}^GB{length},0,1,B,0^FS 생성', () => {
-      expect(renderLine({ length: 100, direction: 'horizontal' })).toBe(
-        '^FO0,0\\&^GB100,1,1,B,0^FS'
-      );
+      expect(renderLine({ length: 100, direction: 'horizontal' })).toBe('^FO0,0^GB100,1,1,B,0^FS');
     });
 
     it('fieldOrigin, thickness, lineColor 지정 시 올바른 ZPL 생성', () => {
@@ -20,7 +18,7 @@ describe('Line', () => {
           thickness: 2,
           lineColor: 'B',
         })
-      ).toBe('^FO10,20\\&^GB100,2,2,B,0^FS');
+      ).toBe('^FO10,20^GB100,2,2,B,0^FS');
     });
 
     it('흰색 라인(lineColor=W) 생성', () => {
@@ -32,7 +30,7 @@ describe('Line', () => {
 
   describe('renderLine - 수직선', () => {
     it('기본값으로 ^FO{x},{y}^GB0,{length},1,B,0^FS 생성', () => {
-      expect(renderLine({ length: 50, direction: 'vertical' })).toBe('^FO0,0\\&^GB1,50,1,B,0^FS');
+      expect(renderLine({ length: 50, direction: 'vertical' })).toBe('^FO0,0^GB1,50,1,B,0^FS');
     });
 
     it('fieldOrigin, thickness 지정 시 올바른 ZPL 생성', () => {
@@ -44,7 +42,7 @@ describe('Line', () => {
           fieldOriginY: 40,
           thickness: 3,
         })
-      ).toBe('^FO30,40\\&^GB3,80,3,B,0^FS');
+      ).toBe('^FO30,40^GB3,80,3,B,0^FS');
     });
   });
 

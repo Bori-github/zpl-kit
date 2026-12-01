@@ -4,8 +4,8 @@ import { Ellipse } from '@zpl-kit/react-zpl';
 
 describe('Ellipse', () => {
   describe('renderEllipse', () => {
-    it('기본값으로 ^FO0,0\\&^GE{width},{height},1,B^FS 생성', () => {
-      expect(renderEllipse({ width: 80, height: 40 })).toBe('^FO0,0\\&^GE80,40,1,B^FS');
+    it('기본값으로 ^FO0,0^GE{width},{height},1,B^FS 생성', () => {
+      expect(renderEllipse({ width: 80, height: 40 })).toBe('^FO0,0^GE80,40,1,B^FS');
     });
 
     it('fieldOrigin, thickness, lineColor 지정 시 올바른 ZPL 생성', () => {
@@ -18,7 +18,7 @@ describe('Ellipse', () => {
           thickness: 3,
           lineColor: 'B',
         })
-      ).toBe('^FO10,20\\&^GE100,60,3,B^FS');
+      ).toBe('^FO10,20^GE100,60,3,B^FS');
     });
 
     it('흰색 타원(lineColor=W) 생성', () => {

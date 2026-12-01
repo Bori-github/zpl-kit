@@ -1,4 +1,4 @@
-import { fieldOrigin, graphicDiagonal, newLine } from '../commands';
+import { fieldOrigin, graphicDiagonal } from '../commands';
 import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
 import { ObjectValues } from '../types';
 
@@ -42,5 +42,5 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
   output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
   output.push(graphicDiagonal({ width, height, thickness, lineColor, orientation }));
 
-  return output.join(newLine());
+  return output.join('');
 }
