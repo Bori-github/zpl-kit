@@ -1,6 +1,7 @@
-import { barcodeQR, fieldData, fieldOrigin, type QrErrorCorrection } from '../commands';
+import { barcodeQR, fieldOrigin, type QrErrorCorrection } from '../commands';
 import { ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
+import { escapedFieldData } from '../utils/escapedFieldData';
 
 export interface QrCodeCoreProps {
   text: string;
@@ -46,7 +47,7 @@ export function renderQrCode(props: QrCodeCoreProps, context: ZplElementContext)
       maskValue,
     })
   );
-  output.push(fieldData(`${errorCorrectionLevel}A,${text}`));
+  output.push(escapedFieldData(`${errorCorrectionLevel}A,${text}`));
 
   return output.join('');
 }

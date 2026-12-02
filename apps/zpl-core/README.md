@@ -72,14 +72,14 @@ const zpl = renderLabel({
 
 `children`에 넣을 수 있는 노드는 6종입니다.
 
-| `type`         | 렌더러               | ZPL        |
-| -------------- | -------------------- | ---------- |
-| `text`         | `renderText`         | `^A` `^FD` |
-| `line`         | `renderLine`         | `^GB`      |
-| `diagonalLine` | `renderDiagonalLine` | `^GD`      |
-| `circle`       | `renderCircle`       | `^GC`      |
-| `ellipse`      | `renderEllipse`      | `^GE`      |
-| `qrCode`       | `renderQrCode`       | `^BQ`      |
+| `type`         | 렌더러               | ZPL               |
+| -------------- | -------------------- | ----------------- |
+| `text`         | `renderText`         | `^A` `^FH` `^FD`  |
+| `line`         | `renderLine`         | `^GB`             |
+| `diagonalLine` | `renderDiagonalLine` | `^GD`             |
+| `circle`       | `renderCircle`       | `^GC`             |
+| `ellipse`      | `renderEllipse`      | `^GE`             |
+| `qrCode`       | `renderQrCode`       | `^BQ` `^FH` `^FD` |
 
 각 렌더러는 개별로도 호출할 수 있습니다. 조합을 직접 제어하고 싶을 때 씁니다.
 
@@ -89,6 +89,8 @@ import { createLabelContext, renderText } from '@zpl-kit/zpl-core';
 const context = createLabelContext({ width: 400, height: 300 });
 const field = renderText({ text: 'hello', fieldOriginX: 10, fieldOriginY: 10 }, context);
 ```
+
+`renderText`, `renderQrCode`는 데이터에 `^`, `~`가 있으면 `^FH`를 붙이고 16진수 값으로 이스케이프합니다.
 
 `renderText`·`renderQrCode`는 라벨의 기본 폰트·방향을 상속받으므로 두 번째 인자로 컨텍스트를 받습니다. 나머지 렌더러는 props만 받습니다.
 
@@ -109,9 +111,11 @@ const zpl = [
 // ^XA^PW400^FO10,10^FDhello...^XZ
 ```
 
-지원하는 커맨드 17개:
+커맨드 계층의 `fieldData`는 데이터를 이스케이프하지 않습니다. `^`, `~`가 들어간 데이터는 `fieldHexIndicator()`를 앞에 두고 16진수 값(`_5E`, `_7E`)으로 직접 작성합니다.
 
-`^XA` `^XZ` `^PW` `^LL` `^LH` `^FO` `^FD` `^FB` `^FW` `^A` `^CF` `^CI` `^GB` `^GC` `^GD` `^GE` `^BQ`
+지원하는 커맨드 18개:
+
+`^XA` `^XZ` `^PW` `^LL` `^LH` `^FO` `^FD` `^FH` `^FB` `^FW` `^A` `^CF` `^CI` `^GB` `^GC` `^GD` `^GE` `^BQ`
 
 > ZPL 명세 전체를 덮지는 않습니다. 위 목록에 없는 커맨드는 아직 지원하지 않습니다.
 

@@ -1,6 +1,7 @@
-import { fieldData, fieldFont, fieldOrigin } from '../commands';
+import { fieldFont, fieldOrigin } from '../commands';
 import { ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
+import { escapedFieldData } from '../utils/escapedFieldData';
 
 interface TextBaseCoreProps {
   text: string;
@@ -45,7 +46,7 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
 
   output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
   output.push(fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height }));
-  output.push(fieldData(text));
+  output.push(escapedFieldData(text));
 
   return output.join('');
 }
