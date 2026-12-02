@@ -1,0 +1,6 @@
+/** `^FH` 적용 시 `_`가 16진수 표시자(hexadecimal indicator)로 해석되므로 `_`도 이스케이프 */
+export function toFieldHex(text: string): string | undefined {
+  if (!/[\^~]/.test(text)) return undefined;
+
+  return text.replace(/[\^~_]/g, (char) => `_${char.charCodeAt(0).toString(16).toUpperCase()}`);
+}

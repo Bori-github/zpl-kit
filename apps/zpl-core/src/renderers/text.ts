@@ -1,6 +1,7 @@
-import { fieldData, fieldFont, fieldOrigin } from '../commands';
+import { fieldData, fieldFont, fieldHexIndicator, fieldOrigin } from '../commands';
 import { ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
+import { toFieldHex } from '../utils/toFieldHex';
 
 interface TextBaseCoreProps {
   text: string;
@@ -45,7 +46,9 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
 
   output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
   output.push(fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height }));
-  output.push(fieldData(text));
+  const hexText = toFieldHex(text);
+  if (hexText !== undefined) output.push(fieldHexIndicator());
+  output.push(fieldData(hexText ?? text));
 
   return output.join('');
 }
