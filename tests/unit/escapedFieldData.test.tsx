@@ -15,9 +15,9 @@ describe('^FH(Field Hexadecimal Indicator)', () => {
     );
   });
 
-  it('renderQrCode: ^FD 데이터의 ^, _를 16진수 값(_5E, _5F)으로 변환', () => {
-    expect(renderQrCode({ text: 'https://example.com/?a=1^2_3' }, defaultLabelContext)).toBe(
-      '^FO0,0^BQN,2,5,Q,7^FH^FDQA,https://example.com/?a=1_5E2_5F3^FS'
+  it('renderQrCode: ~만 포함된 ^FD 데이터도 16진수 값(_7E)으로 변환', () => {
+    expect(renderQrCode({ text: 'a~JAb' }, defaultLabelContext)).toBe(
+      '^FO0,0^BQN,2,5,Q,7^FH^FDQA,a_7EJAb^FS'
     );
   });
 });
