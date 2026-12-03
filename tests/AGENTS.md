@@ -36,14 +36,16 @@
 ## Import 규칙
 
 ```ts
+import { createElement } from 'react';
 import { describe, it, expect } from 'vitest';
 
 import { renderCircle } from '@zpl-kit/zpl-core';
-import { Circle } from '@zpl-kit/react-zpl';
+import { Circle, ZplLabel } from '@zpl-kit/react-zpl';
 ```
 
 - ZPL 출력은 `@zpl-kit/zpl-core`의 렌더러(예: `renderCircle`, `renderText`)와 명령 함수(예: `barcodeQR`)로 검증한다
 - `@zpl-kit/react-zpl`에서는 컴포넌트를 import해 `displayName`과 `ZplLabel.print`(React 트리 전체 변환)를 검증한다
+- `ZplLabel.print`에 넘길 엘리먼트는 `createElement`로 생성한다 (예: `tests/unit/ZplLabel.test.tsx`)
 
 ---
 
@@ -59,7 +61,7 @@ import { defaultLabelContext } from './fixtures/context';
 
 ## 테스트 구조
 
-각 컴포넌트 테스트는 아래 세 블록으로 구성한다.
+각 컴포넌트 테스트는 아래 세 블록을 기본으로 구성한다.
 
 ```ts
 describe('Circle', () => {
@@ -76,6 +78,9 @@ describe('Circle', () => {
   });
 });
 ```
+
+- 정상 동작 블록은 경우별로 나눌 수 있다 (예: `renderLine - 수평선`, `renderLine - 수직선`)
+- `ZplLabel`은 `renderLabel`, `print` 두 블록으로 구성한다
 
 ---
 
@@ -99,7 +104,9 @@ expect(renderCircle({ diameter: 60, lineColor: 'W' })).toContain('^GC60,1,W^FS')
 
 ### 에러 검증
 
-잘못된 입력은 `throw`를 기대하며, 에러 메시지를 한국어로 정확히 명시한다.
+- 잘못된 입력은 `throw`를 기대한다
+- 에러 메시지의 핵심 문장을 한국어 문자열로 지정한다
+- `toThrow('문자열')`은 메시지에 문자열이 포함되는지 확인한다
 
 ```ts
 expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
@@ -118,40 +125,11 @@ expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
 
 ### 컴포넌트 테스트
 
-`renderText`, `renderQrCode`처럼 라벨 기본값을 상속하는 렌더러는 두 번째 인자로 `defaultLabelContext`를 전달한다.
+실제 테스트 파일을 기준 예시로 따른다.
 
-```ts
-import { describe, it, expect } from 'vitest';
-
-import { renderQrCode } from '@zpl-kit/zpl-core';
-import { QrCode } from '@zpl-kit/react-zpl';
-
-import { defaultLabelContext } from './fixtures/context';
-
-describe('QrCode', () => {
-  describe('renderQrCode', () => {
-    it('기본값으로 ^FO, ^BQ, ^FD 순서로 생성', () => {
-      expect(renderQrCode({ text: 'https://example.com' }, defaultLabelContext)).toBe(
-        '^FO0,0^BQN,2,5,Q,7^FDQA,https://example.com^FS'
-      );
-    });
-  });
-
-  describe('renderQrCode - 검증', () => {
-    it('text가 빈 문자열이면 에러 throw', () => {
-      expect(() => renderQrCode({ text: '' }, defaultLabelContext)).toThrow(
-        'text는 빈 문자열일 수 없습니다'
-      );
-    });
-  });
-
-  describe('displayName', () => {
-    it('QrCode로 설정됨', () => {
-      expect(QrCode.displayName).toBe('QrCode');
-    });
-  });
-});
-```
+- `tests/unit/Circle.test.tsx`: 세 블록 구성
+- `tests/unit/QrCode.test.tsx`: 라벨 기본값을 상속하는 렌더러(`renderText`, `renderQrCode`)는 두 번째 인자로 `defaultLabelContext` 전달
+- `tests/unit/ZplLabel.test.tsx`: `renderLabel`과 `ZplLabel.print` 검증
 
 ### 케이스 이름 규칙
 
