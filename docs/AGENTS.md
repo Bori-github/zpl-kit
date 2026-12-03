@@ -15,13 +15,19 @@ You are an expert in JavaScript, TypeScript, React, and ZPL (Zebra Programming L
 ```
 zpl-kit/
 ├── apps/
-│   └── react-zpl/          # Core library: ZPL command generation via React
-│       └── src/
-│           ├── commands/   # ZPL command builders (graphicBox, text, etc.)
-│           ├── components/ # React components (ZplLabel, Text, Line, etc.)
-│           ├── constants/  # align, color, encoding, orientation
-│           ├── types/      # Shared TypeScript types
-│           └── utils/      # render, print utilities
+│   ├── zpl-core/           # Core library: ZPL command builders and renderers
+│   │   └── src/
+│   │       ├── commands/   # ZPL command builders (graphicBox, fieldData, etc.)
+│   │       ├── constants/  # align, color, encoding, orientation
+│   │       ├── renderers/  # LabelNode → ZPL string (renderLabel, renderText, etc.)
+│   │       ├── types/      # Shared TypeScript types (LabelNode, ZplElementContext)
+│   │       └── utils/
+│   ├── react-zpl/          # React adapter: React tree → zpl-core LabelNode
+│   │   └── src/
+│   │       ├── components/ # React components (ZplLabel, Text, Line, etc.)
+│   │       ├── types/
+│   │       └── utils/      # React tree → LabelRootNode
+│   └── zpl-viewer/         # ZPL preview web app
 │
 ├── demos/
 │   ├── web/                # Vite + React demo app
@@ -73,10 +79,10 @@ zpl-kit/
 ## Key Conventions
 
 - ZPL commands are generated at render time from React component trees
-- Components in `apps/react-zpl/src/components/` map 1:1 to ZPL commands
+- Each component in `apps/react-zpl/src/components/` converts to one zpl-core node type in `apps/react-zpl/src/utils/toNode.ts`. zpl-core renderers generate the ZPL.
 - All ZPL output should begin with `^XA` and end with `^XZ`
 - Use TypeScript strict mode; avoid `any` types
-- Shared types live in `apps/react-zpl/src/types/`
+- Shared types live in `apps/zpl-core/src/types/`
 
 ---
 

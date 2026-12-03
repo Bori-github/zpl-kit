@@ -1,8 +1,7 @@
 import { PropsWithChildren } from 'react';
 
-import { type QrErrorCorrection } from '@zpl-kit/zpl-core';
+import { ORIENTATION, type QrErrorCorrection } from '@zpl-kit/zpl-core';
 import { ObjectValues } from '../types';
-import { ORIENTATION } from '../constants';
 
 export interface QrCodeProps extends PropsWithChildren {
   fieldOriginX?: number;

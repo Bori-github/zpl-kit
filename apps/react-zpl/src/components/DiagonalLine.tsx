@@ -1,15 +1,6 @@
-import { ObjectValues } from '../types';
-import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
+import type { DiagonalLineCoreProps } from '@zpl-kit/zpl-core';
 
-export interface DiagonalLineProps {
-  width: number;
-  height: number;
-  orientation?: ObjectValues<typeof DIAGONAL_ORIENTATION>;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
+export type DiagonalLineProps = DiagonalLineCoreProps;
 
 export const DiagonalLine = (_props: DiagonalLineProps) => <span />;
 

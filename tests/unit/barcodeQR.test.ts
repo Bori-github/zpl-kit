@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { barcodeQR } from '../../apps/react-zpl/src/commands/barcodeQR';
+import { barcodeQR } from '@zpl-kit/zpl-core';
 
 describe('barcodeQR', () => {
   it('emits ^BQ with explicit orientation (Zebra-style)', () => {

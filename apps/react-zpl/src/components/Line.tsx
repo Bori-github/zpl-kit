@@ -1,14 +1,6 @@
-import { ObjectValues } from '../types';
-import { COLOR } from '../constants';
+import type { LineCoreProps } from '@zpl-kit/zpl-core';
 
-export interface LineProps {
-  direction: 'horizontal' | 'vertical';
-  length: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
+export type LineProps = LineCoreProps;
 
 export const Line = (_props: LineProps) => <span />;
 

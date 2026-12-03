@@ -1,7 +1,14 @@
 import { Children, isValidElement, ReactElement, ReactNode } from 'react';
 
-import { ChildLabelNode, LabelRootNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
+import {
+  ChildLabelNode,
+  LabelRootNode,
+  type LabelCoreProps,
+  type QrCodeCoreProps,
+  type TextCoreProps,
+} from '@zpl-kit/zpl-core';
 
+import type { QrCodeProps, TextProps } from '../components';
 import { renderReactElement } from './render';
 
 /**
@@ -48,8 +55,9 @@ function toChildNode(
 ): ChildLabelNode | undefined {
   switch (displayName) {
     case 'Text': {
-      const { children, ...rest } = node.props;
-      return { type: 'text', props: { text: children, ...rest } };
+      const { children, ...rest } = node.props as TextProps;
+      const props: TextCoreProps = { text: toText('Text', children), ...rest };
+      return { type: 'text', props };
     }
     case 'Line':
       return { type: 'line', props: node.props };
@@ -60,13 +68,23 @@ function toChildNode(
     case 'Ellipse':
       return { type: 'ellipse', props: node.props };
     case 'QrCode': {
-      const { children, errorCorrectionLevel, ...rest } = node.props;
-      return {
-        type: 'qrCode',
-        props: { text: children, errorCorrectionLevel, ...rest },
-      };
+      const { children, ...rest } = node.props as QrCodeProps;
+      const props: QrCodeCoreProps = { text: toText('QrCode', children), ...rest };
+      return { type: 'qrCode', props };
     }
     default:
       return undefined;
   }
+}
+
+/** React가 나눈 문자열, 숫자 자식(예: `합계 {n}개` → `['합계 ', n, '개']`)을 하나의 문자열로 결합 */
+function toText(displayName: string, children: ReactNode): string {
+  const text = Children.toArray(children)
+    .map((child) => {
+      if (typeof child === 'string' || typeof child === 'number') return String(child);
+      throw new Error(`${displayName}: 자식은 문자열 또는 숫자여야 합니다.`);
+    })
+    .join('');
+  if (text === '') throw new Error(`${displayName}: 자식은 비어 있을 수 없습니다.`);
+  return text;
 }

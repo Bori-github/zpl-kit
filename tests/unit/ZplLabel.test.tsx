@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
-import { Circle, Text, ZplLabel } from '@zpl-kit/react-zpl';
+import { Circle, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
 
 const children: ChildLabelNode[] = [
   { type: 'text', props: { text: 'A' } },
@@ -57,6 +57,39 @@ describe('ZplLabel', () => {
       );
 
       expect(ZplLabel.print(element)).toBe(defaultZpl);
+    });
+
+    const printField = (child: ReturnType<typeof createElement>) =>
+      ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^FO.*\^FS/)?.[0];
+
+    it('Text: 문자열, 숫자 자식(합계 {n}개)을 하나의 ^FD 데이터로 결합', () => {
+      expect(printField(createElement(Text, null, '합계 ', 5, '개'))).toBe(
+        '^FO0,0^AJN,30,30^FD합계 5개^FS'
+      );
+    });
+
+    it('QrCode: 문자열, 숫자 자식을 하나의 ^FD 데이터로 결합', () => {
+      expect(printField(createElement(QrCode, null, 'https://example.com/?id=', 5))).toBe(
+        '^FO0,0^BQN,2,5,Q,7^FDQA,https://example.com/?id=5^FS'
+      );
+    });
+
+    it('Text: 문자열, 숫자 외 자식은 에러 throw', () => {
+      expect(() => printField(createElement(Text, null, createElement('b', null, 'A')))).toThrow(
+        'Text: 자식은 문자열 또는 숫자여야 합니다.'
+      );
+    });
+
+    it('Text, QrCode: 자식이 없거나 빈 문자열이면 에러 throw', () => {
+      expect(() => printField(createElement(Text, null))).toThrow(
+        'Text: 자식은 비어 있을 수 없습니다.'
+      );
+      expect(() => printField(createElement(Text, null, ''))).toThrow(
+        'Text: 자식은 비어 있을 수 없습니다.'
+      );
+      expect(() => printField(createElement(QrCode, null))).toThrow(
+        'QrCode: 자식은 비어 있을 수 없습니다.'
+      );
     });
   });
 });
