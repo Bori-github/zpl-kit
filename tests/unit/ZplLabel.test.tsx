@@ -1,0 +1,62 @@
+import { createElement } from 'react';
+import { describe, expect, it } from 'vitest';
+import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
+import { Circle, Text, ZplLabel } from '@zpl-kit/react-zpl';
+
+const children: ChildLabelNode[] = [
+  { type: 'text', props: { text: 'A' } },
+  { type: 'circle', props: { diameter: 50 } },
+];
+
+const size = { width: 400, height: 300 };
+const defaultZpl =
+  '^XA^PW400^LL300^FWN^LH0,0^CI28^CFJ,30,30^FO0,0^AJN,30,30^FDA^FS^FO0,0^GC50,1,B^FS^XZ';
+
+const label = (props: LabelCoreProps) => renderLabel({ type: 'label', props, children });
+
+describe('ZplLabel', () => {
+  describe('renderLabel', () => {
+    it('기본값: ^FWN, ^LH0,0, ^CI28, ^CFJ,30,30 출력 후 자식 노드를 구분자 없이 연결', () => {
+      expect(label(size)).toBe(defaultZpl);
+    });
+
+    it('라벨 설정 지정 시 ^FW, ^CF와 자식 ^A가 같은 방향, 폰트 값 사용', () => {
+      expect(
+        label({
+          ...size,
+          offsetX: 10,
+          offsetY: 5,
+          labelOrientation: 'R',
+          defaultFontName: '0',
+          defaultFontWidth: 40,
+          defaultFontHeight: 50,
+        })
+      ).toBe(
+        '^XA^PW400^LL300^FWR^LH10,5^CI28^CF0,50,40^FO0,0^A0R,50,40^FDA^FS^FO0,0^GC50,1,B^FS^XZ'
+      );
+    });
+
+    it('방향, 폰트 설정이 null이면 기본값 사용', () => {
+      const props = {
+        ...size,
+        labelOrientation: null,
+        defaultFontName: null,
+      } as unknown as LabelCoreProps;
+
+      expect(label(props)).toBe(defaultZpl);
+    });
+  });
+
+  describe('print', () => {
+    it('React 트리를 renderLabel과 같은 ZPL로 변환', () => {
+      const element = createElement(
+        ZplLabel,
+        size,
+        createElement(Text, null, 'A'),
+        createElement(Circle, { diameter: 50 })
+      );
+
+      expect(ZplLabel.print(element)).toBe(defaultZpl);
+    });
+  });
+});
