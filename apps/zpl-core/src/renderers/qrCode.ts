@@ -35,19 +35,15 @@ export function renderQrCode(props: QrCodeCoreProps, context: ZplElementContext)
 
   const orientation = fieldOrientation ?? context.labelOrientation;
 
-  const output: string[] = [];
-
-  output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
-  output.push(
+  return (
+    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
     barcodeQR({
       orientation,
       model,
       magnification,
       errorCorrection: errorCorrectionLevel,
       maskValue,
-    })
+    }) +
+    escapedFieldData(`${errorCorrectionLevel}A,${text}`)
   );
-  output.push(escapedFieldData(`${errorCorrectionLevel}A,${text}`));
-
-  return output.join('');
 }

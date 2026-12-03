@@ -39,25 +39,21 @@ export function renderLabel(node: LabelRootNode): string {
 
   const context = createLabelContext(node.props);
 
-  const output: string[] = [];
-
-  output.push(startFormat());
-  output.push(printWidth(width));
-  output.push(labelLength(height));
-  output.push(fieldOrientation({ orientation: labelOrientation }));
-  output.push(labelHome({ offsetX, offsetY }));
-  output.push(changeInternationalEncoding(encoding));
-  output.push(
+  return (
+    startFormat() +
+    printWidth(width) +
+    labelLength(height) +
+    fieldOrientation({ orientation: labelOrientation }) +
+    labelHome({ offsetX, offsetY }) +
+    changeInternationalEncoding(encoding) +
     changeDefaultFont({
       fontName: defaultFontName,
       width: defaultFontWidth,
       height: defaultFontHeight,
-    })
+    }) +
+    renderChildren(node.children, context).join('') +
+    endFormat()
   );
-  output.push(...renderChildren(node.children, context));
-  output.push(endFormat());
-
-  return output.join('');
 }
 
 export function createLabelContext(props: LabelCoreProps): ZplElementContext {

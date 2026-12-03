@@ -37,10 +37,8 @@ export function renderEllipse(props: EllipseCoreProps): string {
     );
   }
 
-  const output: string[] = [];
-
-  output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
-  output.push(graphicEllipse({ width, height, thickness, lineColor }));
-
-  return output.join('');
+  return (
+    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    graphicEllipse({ width, height, thickness, lineColor })
+  );
 }
