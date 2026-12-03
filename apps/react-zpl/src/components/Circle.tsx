@@ -1,13 +1,6 @@
-import { COLOR } from '@zpl-kit/zpl-core';
-import { ObjectValues } from '../types';
+import type { CircleCoreProps } from '@zpl-kit/zpl-core';
 
-export interface CircleProps {
-  diameter: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
+export type CircleProps = CircleCoreProps;
 
 export const Circle = (_props: CircleProps) => <span />;
 

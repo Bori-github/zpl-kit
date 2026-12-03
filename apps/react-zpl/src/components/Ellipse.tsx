@@ -1,14 +1,6 @@
-import { COLOR } from '@zpl-kit/zpl-core';
-import { ObjectValues } from '../types';
+import type { EllipseCoreProps } from '@zpl-kit/zpl-core';
 
-export interface EllipseProps {
-  width: number;
-  height: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
+export type EllipseProps = EllipseCoreProps;
 
 export const Ellipse = (_props: EllipseProps) => <span />;
 
