@@ -1,7 +1,7 @@
 # Release Drafter: main 병합 PR 기준으로 GitHub "Draft" 릴리즈 본문을 갱신합니다.
 # npm/package.json 버전은 건드리지 않습니다 (버전·태그는 수동).
 #
-# PR에 GitHub 라벨을 달면 섹션으로 나눕니다: feature, fix, docs, chore
+# PR에 GitHub 라벨을 달면 섹션으로 나눕니다: feature, fix, refactor, docs, chore
 # 어느 카테고리에도 없는 라벨의 PR은 별도 섹션 없이 목록 상단에 나열됩니다.
 
 name-template: 'zpl-kit — main 병합분 (초안 · 버전/태그는 수동)'
@@ -19,6 +19,9 @@ categories:
   - title: '🐛 Fixes'
     labels:
       - 'fix'
+  - title: '♻️ Refactor'
+    labels:
+      - 'refactor'
   - title: '📚 Docs'
     labels:
       - 'docs'
