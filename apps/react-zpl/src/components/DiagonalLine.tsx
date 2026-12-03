@@ -1,5 +1,5 @@
+import { COLOR, DIAGONAL_ORIENTATION } from '@zpl-kit/zpl-core';
 import { ObjectValues } from '../types';
-import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
 
 export interface DiagonalLineProps {
   width: number;

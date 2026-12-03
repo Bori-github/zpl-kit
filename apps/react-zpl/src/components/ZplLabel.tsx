@@ -1,9 +1,8 @@
 import { PropsWithChildren, ReactElement } from 'react';
 
-import { renderLabel } from '@zpl-kit/zpl-core';
+import { ORIENTATION, renderLabel } from '@zpl-kit/zpl-core';
 import { toLabelNode } from '../utils';
 import { ObjectValues, ZplElement } from '../types';
-import { ORIENTATION } from '../constants';
 
 interface ZplLabelProps extends PropsWithChildren {
   width: number; // dots

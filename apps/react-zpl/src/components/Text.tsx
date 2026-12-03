@@ -1,7 +1,7 @@
 import { PropsWithChildren } from 'react';
 
+import { ORIENTATION } from '@zpl-kit/zpl-core';
 import { ObjectValues } from '../types';
-import { ORIENTATION } from '../constants';
 
 interface BaseTextProps extends PropsWithChildren {
   fieldOriginX?: number;

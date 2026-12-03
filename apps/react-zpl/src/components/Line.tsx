@@ -1,5 +1,5 @@
+import { COLOR } from '@zpl-kit/zpl-core';
 import { ObjectValues } from '../types';
-import { COLOR } from '../constants';
 
 export interface LineProps {
   direction: 'horizontal' | 'vertical';
