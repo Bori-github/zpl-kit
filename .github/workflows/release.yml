@@ -67,26 +67,21 @@ jobs:
             exit 0
           fi
 
-          # 같은 네임스페이스 안에서 버전 순 바로 앞 태그를 시작점으로 잡는다.
-          # versionsort.suffix=-rc: git 기본 정렬은 v0.1.0을 v0.1.0-rc.1보다
-          # 앞에 두는데 semver는 그 반대다.
+          # zpl-core/v*, react-zpl/v* 교차 배포. 접두어를 지정하여 타 패키지 태그가 시작점이 되지 않도록 함
+          # versionsort.suffix=-rc: rc 태그를 정식 버전 앞에 정렬하여 semver 순서를 따르도록 함
           PREFIX="${TAG%%/*}"
           PREV="$(git -c versionsort.suffix=-rc tag --list "${PREFIX}/v*" \
             --sort=v:refname | awk -v cur="$TAG" '$0==cur{print prev; exit} {prev=$0}')"
 
-          # --generate-notes는 범위 안의 모든 PR을 나열해 다른 패키지, CI 변경이 섞인다.
-          # 태그 prefix와 같은 apps/<패키지> 경로를 변경한 squash 커밋만 노트에 넣는다.
+          # --generate-notes 대신 apps/<패키지> 경로 변경 커밋만 사용하여 타 패키지, CI 변경이 섞이지 않도록 함
           RANGE="${PREV:+${PREV}..}${TAG}"
-          NOTES="$(mktemp)"
           {
             echo "## What's Changed"
-            # 커밋 제목을 Markdown 이스케이프. release-drafter.yml의 change-title-escapes와 같은 문자
-            git log "$RANGE" --format='%s' -- "apps/${PREFIX}" \
-              | sed -e 's/[\\<*_&]/\\&/g' -e 's/^/* /'
+            # release-drafter.yml change-title-escapes와 같은 문자를 이스케이프하여 커밋 제목이 Markdown으로 해석되지 않도록 함
+            git log "$RANGE" --reverse --format='%s' -- "apps/${PREFIX}" \
+              | sed -e '/^chore(release):/d' -e 's/[\\<*_&]/\\&/g' -e 's/^/* /'
             if [ -n "$PREV" ]; then
               echo
               echo "**Full Changelog**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${PREV}...${TAG}"
             fi
-          } > "$NOTES"
-
-          gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES"
+          } | gh release create "$TAG" --title "$TITLE" --notes-file -
