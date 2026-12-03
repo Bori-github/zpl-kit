@@ -6,8 +6,6 @@ on:
       - 'react-zpl/v*'
   workflow_dispatch:
 
-# 두 잡 모두 레포 쓰기 권한이 필요 없다. publish 잡은 NPM_TOKEN을 들고 있으므로
-# GITHUB_TOKEN 범위는 최소로 둔다.
 permissions:
   contents: read
 
@@ -36,24 +34,40 @@ jobs:
   publish:
     needs: test
     runs-on: ubuntu-latest
-    # provenance(--provenance)의 OIDC 서명에 id-token이 필요하다. test 잡은
-    # 쓰지 않으므로 워크플로 기본값(contents: read)을 두고 여기서만 부여한다.
+    # environment의 태그 배포 정책으로 임의 ref의 발행을 차단. 이름은 npmjs.com
+    # Trusted Publisher 등록 정보의 environment 필드와 일치 필요
+    environment: npm-publish
+    # Trusted Publishing(OIDC) 인증과 provenance 서명에 id-token 필요
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v6
 
+      # 실행 ref와 package.json 버전 대조를 설치, 빌드 전에 수행. 버전 불일치와
+      # 다른 패키지의 태그나 브랜치 ref에서의 발행을 차단
+      - name: Check release ref
+        run: |
+          VERSION="$(node -p "require('./apps/react-zpl/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "react-zpl/v${VERSION}" ]; then
+            echo "실행 ref(${GITHUB_REF_NAME})가 react-zpl/v${VERSION}이 아닙니다" >&2
+            exit 1
+          fi
+
       - uses: pnpm/action-setup@v4
 
+      # registry-url 미지정. 지정 시 setup-node가 ${NODE_AUTH_TOKEN}을 참조하는
+      # .npmrc를 생성하므로, OIDC 경로에서 무시되더라도 토큰 인증 경로를 남기지 않음
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          registry-url: 'https://registry.npmjs.org'
 
+      # id-token이 노출되는 잡에서 의존성 lifecycle 스크립트 실행 차단. --filter는
+      # 루트 개발 의존성을 설치 대상에서 제외하지 않으므로 --ignore-scripts로 차단.
+      # --filter는 데모의 Electron 다운로드를 발행 경로에서 제외
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter "@zpl-kit/react-zpl..."
 
       - name: Build zpl-core
         run: pnpm --filter @zpl-kit/zpl-core build
@@ -61,30 +75,31 @@ jobs:
       - name: Build react-zpl
         run: pnpm --filter @zpl-kit/react-zpl build
 
+      # Trusted Publishing은 npm 11.5.1 이상 필요. Node 22 기본 npm은 10.x.
+      # 발행 자격을 다루는 단계이므로 정확한 버전으로 고정
+      - name: Update npm for Trusted Publishing
+        run: npm install -g npm@11.18.0
+
+      # 인증은 npmjs.com에 등록된 Trusted Publisher(OIDC)가 담당. 등록 정보가
+      # 이 워크플로 파일명에 바인딩되어 있어 파일명 변경 시 발행 실패
       - name: Publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          # provenance 생성을 트리거하는 실제 스위치. pnpm 10.x의 --provenance
-          # 플래그는 npm CLI로 위임되며 no-op이라, env로 켜야 서명이 첨부된다.
+          # provenance 활성화 스위치(#31에서 검증). pnpm --filter publish 경로는
+          # --provenance 플래그를 npm에 전달하지 않으므로 환경 변수로 지정.
+          # Trusted Publishing은 provenance를 자동 생성하지만 첫 발행 검증 전까지 명시
           NPM_CONFIG_PROVENANCE: true
         run: |
           set -euo pipefail
-          NAME="$(node -p "require('./apps/react-zpl/package.json').name")"
           VERSION="$(node -p "require('./apps/react-zpl/package.json').version")"
-          # 이미 올라간 버전이면 재발행하지 않는다. npm은 덮어쓰기를 막으므로
-          # 재실행·재태그 시 잡 전체가 실패하는 걸 방지한다.
-          if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
-            echo "이미 publish된 버전: ${NAME}@${VERSION} — 스킵"
-            exit 0
-          fi
-          # 프리릴리즈(0.1.0-rc.1 등)는 latest가 아닌 rc dist-tag로 발행한다.
+          # --tag 미지정 시 npm은 프리릴리즈도 latest로 발행. 프리릴리즈는 rc 태그로 분리
           case "$VERSION" in
             *-*) NPM_TAG="rc" ;;
             *)   NPM_TAG="latest" ;;
           esac
-          # workspace:^ 의존성은 pnpm publish가 발행 시 범위 핀으로 치환한다.
-          # 공급 출처 증명은 위 NPM_CONFIG_PROVENANCE env가 켠다.
+          # workspace:^ 의존성은 pnpm publish가 발행 시 버전 범위로 치환
+          # 이미 발행된 버전은 pnpm --filter publish가 스킵
+          # --no-git-checks: 태그 체크아웃은 detached HEAD 상태라 pnpm 기본 git 검사
+          # (브랜치, 클린 트리 확인)가 항상 실패
           pnpm --filter @zpl-kit/react-zpl publish \
             --no-git-checks \
-            --provenance \
             --tag "${NPM_TAG}"
