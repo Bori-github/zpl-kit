@@ -25,17 +25,7 @@ export interface LabelCoreProps {
 }
 
 export function renderLabel(node: LabelRootNode): string {
-  const {
-    width,
-    height,
-    offsetX = 0,
-    offsetY = 0,
-    labelOrientation = ORIENTATION.NO_ROTATION,
-    encoding = [UTF8_ENCODING],
-    defaultFontName = 'J',
-    defaultFontWidth = 30,
-    defaultFontHeight = 30,
-  } = node.props;
+  const { width, height, offsetX = 0, offsetY = 0, encoding = [UTF8_ENCODING] } = node.props;
 
   const context = createLabelContext(node.props);
 
@@ -43,13 +33,13 @@ export function renderLabel(node: LabelRootNode): string {
     startFormat() +
     printWidth(width) +
     labelLength(height) +
-    fieldOrientation({ orientation: labelOrientation }) +
+    fieldOrientation({ orientation: context.labelOrientation }) +
     labelHome({ offsetX, offsetY }) +
     changeInternationalEncoding(encoding) +
     changeDefaultFont({
-      fontName: defaultFontName,
-      width: defaultFontWidth,
-      height: defaultFontHeight,
+      fontName: context.defaultFontName,
+      width: context.defaultFontWidth,
+      height: context.defaultFontHeight,
     }) +
     renderChildren(node.children, context).join('') +
     endFormat()
