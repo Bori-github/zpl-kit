@@ -43,7 +43,7 @@ import { ComponentName, type ZplElementContext } from '@zpl-kit/react-zpl';
 ```
 
 - 컴포넌트·타입은 `@zpl-kit/react-zpl`에서 import하는 것을 기본으로 한다
-- 패키지 진입점에 없는 심볼(예: `commands/barcodeQR`)은 `../../apps/react-zpl/src/...`로만 검증 가능하다
+- 명령 함수와 렌더러(예: `barcodeQR`, `renderText`)는 `@zpl-kit/zpl-core`에서 import한다
 
 ---
 
