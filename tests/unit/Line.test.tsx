@@ -4,7 +4,7 @@ import { Line } from '@zpl-kit/react-zpl';
 
 describe('Line', () => {
   describe('renderLine - 수평선', () => {
-    it('기본값으로 ^FO{x},{y}^GB{length},0,1,B,0^FS 생성', () => {
+    it('기본값으로 ^FO0,0^GB{length},1,1,B,0^FS 생성', () => {
       expect(renderLine({ length: 100, direction: 'horizontal' })).toBe('^FO0,0^GB100,1,1,B,0^FS');
     });
 
@@ -29,7 +29,7 @@ describe('Line', () => {
   });
 
   describe('renderLine - 수직선', () => {
-    it('기본값으로 ^FO{x},{y}^GB0,{length},1,B,0^FS 생성', () => {
+    it('기본값으로 ^FO0,0^GB1,{length},1,B,0^FS 생성', () => {
       expect(renderLine({ length: 50, direction: 'vertical' })).toBe('^FO0,0^GB1,50,1,B,0^FS');
     });
 
