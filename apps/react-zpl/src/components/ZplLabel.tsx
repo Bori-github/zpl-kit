@@ -1,20 +1,10 @@
 import { PropsWithChildren, ReactElement } from 'react';
 
-import { ORIENTATION, renderLabel } from '@zpl-kit/zpl-core';
+import { renderLabel, type LabelCoreProps } from '@zpl-kit/zpl-core';
 import { toLabelNode } from '../utils';
-import { ObjectValues, ZplElement } from '../types';
+import { ZplElement } from '../types';
 
-interface ZplLabelProps extends PropsWithChildren {
-  width: number; // dots
-  height: number; // dots
-  offsetX?: number; // dots
-  offsetY?: number; // dots
-  labelOrientation?: ObjectValues<typeof ORIENTATION>;
-  encoding?: string[];
-  defaultFontName?: string;
-  defaultFontWidth?: number;
-  defaultFontHeight?: number;
-}
+interface ZplLabelProps extends LabelCoreProps, PropsWithChildren {}
 
 interface ZplLabelComponent extends ZplElement<ZplLabelProps> {
   print: (element: ReactElement<ZplLabelProps>) => string;
