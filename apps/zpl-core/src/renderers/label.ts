@@ -25,39 +25,25 @@ export interface LabelCoreProps {
 }
 
 export function renderLabel(node: LabelRootNode): string {
-  const {
-    width,
-    height,
-    offsetX = 0,
-    offsetY = 0,
-    labelOrientation = ORIENTATION.NO_ROTATION,
-    encoding = [UTF8_ENCODING],
-    defaultFontName = 'J',
-    defaultFontWidth = 30,
-    defaultFontHeight = 30,
-  } = node.props;
+  const { width, height, offsetX = 0, offsetY = 0, encoding = [UTF8_ENCODING] } = node.props;
 
   const context = createLabelContext(node.props);
 
-  const output: string[] = [];
-
-  output.push(startFormat());
-  output.push(printWidth(width));
-  output.push(labelLength(height));
-  output.push(fieldOrientation({ orientation: labelOrientation }));
-  output.push(labelHome({ offsetX, offsetY }));
-  output.push(changeInternationalEncoding(encoding));
-  output.push(
+  return (
+    startFormat() +
+    printWidth(width) +
+    labelLength(height) +
+    fieldOrientation({ orientation: context.labelOrientation }) +
+    labelHome({ offsetX, offsetY }) +
+    changeInternationalEncoding(encoding) +
     changeDefaultFont({
-      fontName: defaultFontName,
-      width: defaultFontWidth,
-      height: defaultFontHeight,
-    })
+      fontName: context.defaultFontName,
+      width: context.defaultFontWidth,
+      height: context.defaultFontHeight,
+    }) +
+    renderChildren(node.children, context).join('') +
+    endFormat()
   );
-  output.push(...renderChildren(node.children, context));
-  output.push(endFormat());
-
-  return output.join('');
 }
 
 export function createLabelContext(props: LabelCoreProps): ZplElementContext {

@@ -37,10 +37,8 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
     );
   }
 
-  const output: string[] = [];
-
-  output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
-  output.push(graphicDiagonal({ width, height, thickness, lineColor, orientation }));
-
-  return output.join('');
+  return (
+    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    graphicDiagonal({ width, height, thickness, lineColor, orientation })
+  );
 }

@@ -38,10 +38,5 @@ export function renderLine(props: LineCoreProps): string {
       ? graphicBox({ width: length, height: thickness, borderThickness: thickness, lineColor })
       : graphicBox({ width: thickness, height: length, borderThickness: thickness, lineColor });
 
-  const output: string[] = [];
-
-  output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
-  output.push(graphic);
-
-  return output.join('');
+  return fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) + graphic;
 }

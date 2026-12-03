@@ -42,11 +42,9 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
 
   const _fieldOrientation = fieldOrientation ?? labelOrientation;
 
-  const output: string[] = [];
-
-  output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
-  output.push(fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height }));
-  output.push(escapedFieldData(text));
-
-  return output.join('');
+  return (
+    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height }) +
+    escapedFieldData(text)
+  );
 }

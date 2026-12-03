@@ -6,17 +6,5 @@
  */
 export type Command<P = void> = P extends void ? () => string : (params: P) => string;
 
-/**
- * 명령어 생성을 담당하는 실제 구현 함수 타입
- */
-export type Resolver<P> = P extends void ? () => string : (params: P) => string;
-
-/**
- * 명령어 정의 헬퍼 함수
- *
- * @param resolver - 실제 명령 문자열을 만드는 함수. 파라미터 유무를 자동으로 처리합니다.
- * @returns `Command<P>` - `resolver`와 동일한 시그니처의 호출 가능한 명령어 함수
- */
-export const defineCommand = <P = void>(resolver: Resolver<P>): Command<P> => {
-  return resolver as Command<P>;
-};
+/** `Command<P>` 타입 추론용 항등 함수. 런타임 처리 없음 */
+export const defineCommand = <P = void>(resolver: Command<P>): Command<P> => resolver;

@@ -1,8 +1,3 @@
-import { ORIENTATION, type ZplElementContext } from '@zpl-kit/zpl-core';
+import { createLabelContext } from '@zpl-kit/zpl-core';
 
-export const defaultLabelContext: ZplElementContext = {
-  labelOrientation: ORIENTATION.NO_ROTATION,
-  defaultFontName: 'J',
-  defaultFontWidth: 30,
-  defaultFontHeight: 30,
-};
+export const defaultLabelContext = createLabelContext({ width: 0, height: 0 });

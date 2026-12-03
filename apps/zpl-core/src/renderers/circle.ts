@@ -35,10 +35,8 @@ export function renderCircle(props: CircleCoreProps): string {
     );
   }
 
-  const output: string[] = [];
-
-  output.push(fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }));
-  output.push(graphicCircle({ diameter, thickness, lineColor }));
-
-  return output.join('');
+  return (
+    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    graphicCircle({ diameter, thickness, lineColor })
+  );
 }
