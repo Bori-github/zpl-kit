@@ -79,7 +79,7 @@ zpl-kit/
 ## Key Conventions
 
 - ZPL commands are generated at render time from React component trees
-- Components in `apps/react-zpl/src/components/` map 1:1 to ZPL commands
+- Each component in `apps/react-zpl/src/components/` converts to one zpl-core node type in `apps/react-zpl/src/utils/toNode.ts`. zpl-core renderers generate the ZPL.
 - All ZPL output should begin with `^XA` and end with `^XZ`
 - Use TypeScript strict mode; avoid `any` types
 - Shared types live in `apps/zpl-core/src/types/`
