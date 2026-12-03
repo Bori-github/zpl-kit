@@ -19,10 +19,6 @@ describe('QrCode', () => {
       ).toBe('^FO40,60^BQN,2,4,Q,7^FDQA,https://example.com^FS');
     });
 
-    it('빈 문자열 시 에러 throw', () => {
-      expect(() => renderQrCode({ text: '' }, defaultLabelContext)).toThrow(/빈 문자열/);
-    });
-
     it('fieldOrientation 지정 시 ^BQ에 반영', () => {
       const zpl = renderQrCode(
         {
@@ -35,6 +31,14 @@ describe('QrCode', () => {
       );
       expect(zpl).toContain('^BQR,2,2,M,7');
       expect(zpl).toContain('^FDMA,x');
+    });
+  });
+
+  describe('renderQrCode - 검증', () => {
+    it('빈 문자열 시 에러 throw', () => {
+      expect(() => renderQrCode({ text: '' }, defaultLabelContext)).toThrow(
+        'text는 빈 문자열일 수 없습니다'
+      );
     });
   });
 

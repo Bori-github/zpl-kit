@@ -4,7 +4,7 @@ import { DiagonalLine } from '@zpl-kit/react-zpl';
 
 describe('DiagonalLine', () => {
   describe('renderDiagonalLine - 대각선', () => {
-    it('기본값으로 ^FO{x},{y}^GD{w},{h},{t},{c},{o}^FS 생성', () => {
+    it('기본값으로 ^FO0,0^GD{width},{height},1,B,R^FS 생성', () => {
       expect(renderDiagonalLine({ width: 30, height: 30 })).toBe('^FO0,0^GD30,30,1,B,R^FS');
     });
 
