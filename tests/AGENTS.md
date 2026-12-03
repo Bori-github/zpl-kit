@@ -39,11 +39,13 @@
 import { createElement } from 'react';
 import { describe, it, expect } from 'vitest';
 
-import { ComponentName, type ZplElementContext } from '@zpl-kit/react-zpl';
+import { renderCircle } from '@zpl-kit/zpl-core';
+import { Circle, ZplLabel } from '@zpl-kit/react-zpl';
 ```
 
-- 컴포넌트·타입은 `@zpl-kit/react-zpl`에서 import하는 것을 기본으로 한다
-- 명령 함수와 렌더러(예: `barcodeQR`, `renderText`)는 `@zpl-kit/zpl-core`에서 import한다
+- ZPL 출력은 `@zpl-kit/zpl-core`의 렌더러(예: `renderCircle`, `renderText`)와 명령 함수(예: `barcodeQR`)로 검증한다
+- `@zpl-kit/react-zpl`에서는 컴포넌트를 import해 `displayName`과 `ZplLabel.print`(React 트리 전체 변환)를 검증한다
+- `ZplLabel.print`에 넘길 엘리먼트는 `createElement`로 생성한다 (예: `tests/unit/ZplLabel.test.tsx`)
 
 ---
 
@@ -59,23 +61,26 @@ import { defaultLabelContext } from './fixtures/context';
 
 ## 테스트 구조
 
-각 컴포넌트 테스트는 아래 세 블록으로 구성한다.
+각 컴포넌트 테스트는 아래 세 블록을 기본으로 구성한다.
 
 ```ts
-describe('ComponentName', () => {
-  describe('print', () => {
+describe('Circle', () => {
+  describe('renderCircle', () => {
     // 정상 동작: 기본값, 각 prop 조합
   });
 
-  describe('print - 검증', () => {
+  describe('renderCircle - 검증', () => {
     // 잘못된 입력 → throw 검증
   });
 
   describe('displayName', () => {
-    // displayName 고정값 확인
+    // react-zpl 컴포넌트의 displayName 고정값 확인
   });
 });
 ```
+
+- 정상 동작 블록은 경우별로 나눌 수 있다 (예: `renderLine - 수평선`, `renderLine - 수직선`)
+- `ZplLabel`은 `renderLabel`, `print` 두 블록으로 구성한다
 
 ---
 
@@ -86,7 +91,7 @@ describe('ComponentName', () => {
 ZPL 출력은 결정적(deterministic)이므로 `toBe()`로 전체 문자열을 검증한다.
 
 ```ts
-expect(Line.print(el, defaultLabelContext)).toBe('^FO0,0^GB100,1,1,B,0^FS');
+expect(renderLine({ length: 100, direction: 'horizontal' })).toBe('^FO0,0^GB100,1,1,B,0^FS');
 ```
 
 ### 부분 포함 검증 (보조)
@@ -94,15 +99,19 @@ expect(Line.print(el, defaultLabelContext)).toBe('^FO0,0^GB100,1,1,B,0^FS');
 출력이 길거나 일부만 확인할 때만 `toContain()`을 사용한다.
 
 ```ts
-expect(Circle.print(el, defaultLabelContext)).toContain('^GC60,1,W^FS');
+expect(renderCircle({ diameter: 60, lineColor: 'W' })).toContain('^GC60,1,W^FS');
 ```
 
 ### 에러 검증
 
-잘못된 입력은 `throw`를 기대하며, 에러 메시지를 한국어로 정확히 명시한다.
+- 잘못된 입력은 `throw`를 기대한다
+- 에러 메시지의 핵심 문장을 한국어 문자열로 지정한다
+- `toThrow('문자열')`은 메시지에 문자열이 포함되는지 확인한다
 
 ```ts
-expect(() => Line.print(el, defaultLabelContext)).toThrow('length는 1 이상이어야 합니다');
+expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
+  'length는 1 이상이어야 합니다'
+);
 ```
 
 ### 금지 사항
@@ -116,62 +125,11 @@ expect(() => Line.print(el, defaultLabelContext)).toThrow('length는 1 이상이
 
 ### 컴포넌트 테스트
 
-```ts
-import { createElement } from 'react';
-import { describe, it, expect } from 'vitest';
+실제 테스트 파일을 기준 예시로 따른다.
 
-import { Barcode } from '@zpl-kit/react-zpl';
-
-import { defaultLabelContext } from './fixtures/context';
-
-describe('Barcode', () => {
-  describe('print', () => {
-    it('code128 기본값 — ^FO, ^BC, ^FD, ^FS 순서로 생성', () => {
-      const el = createElement(Barcode, {
-        type: 'code128',
-        value: 'ABC',
-        fieldOriginX: 10,
-        fieldOriginY: 20,
-        height: 60,
-      });
-      expect(Barcode.print(el, defaultLabelContext)).toBe('^FO10,20^BCN,60,Y,N,N^FDABC^FS');
-    });
-
-    it('qr — ^BQ 명령어와 ^FD에 QA, 프리픽스 포함', () => {
-      const el = createElement(Barcode, {
-        type: 'qr',
-        value: 'https://example.com',
-        fieldOriginX: 0,
-        fieldOriginY: 0,
-        magnification: 3,
-      });
-      const zpl = Barcode.print(el, defaultLabelContext);
-      expect(zpl).toContain('^BQ');
-      expect(zpl).toContain('^FDQA,https://example.com^FS');
-    });
-  });
-
-  describe('print - 검증', () => {
-    it('value가 빈 문자열이면 에러 throw', () => {
-      const el = createElement(Barcode, { type: 'code128', value: '' });
-      expect(() => Barcode.print(el, defaultLabelContext)).toThrow('value는 비어있을 수 없습니다');
-    });
-
-    it('ean13에 13자리가 아닌 값을 전달하면 에러 throw', () => {
-      const el = createElement(Barcode, { type: 'ean13', value: '123' });
-      expect(() => Barcode.print(el, defaultLabelContext)).toThrow(
-        'EAN-13은 13자리 숫자여야 합니다'
-      );
-    });
-  });
-
-  describe('displayName', () => {
-    it('Barcode으로 설정됨', () => {
-      expect(Barcode.displayName).toBe('Barcode');
-    });
-  });
-});
-```
+- `tests/unit/Circle.test.tsx`: 세 블록 구성
+- `tests/unit/QrCode.test.tsx`: 라벨 기본값을 상속하는 렌더러(`renderText`, `renderQrCode`)는 두 번째 인자로 `defaultLabelContext` 전달
+- `tests/unit/ZplLabel.test.tsx`: `renderLabel`과 `ZplLabel.print` 검증
 
 ### 케이스 이름 규칙
 
@@ -185,7 +143,8 @@ describe('Barcode', () => {
 
 ```bash
 # tests/ 디렉터리에서
-pnpm test           # watch 모드
+pnpm test           # 1회 실행
+pnpm test:watch     # watch 모드
 pnpm test:ui        # UI 모드
 pnpm test:coverage  # 커버리지
 ```

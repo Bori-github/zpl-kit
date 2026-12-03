@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { barcodeQR } from '@zpl-kit/zpl-core';
 
 describe('barcodeQR', () => {
-  it('emits ^BQ with explicit orientation (Zebra-style)', () => {
+  it('orientation 지정 시 ^BQ{o},{model},{배율},{오류 정정},{마스크} 생성', () => {
     expect(
       barcodeQR({
         orientation: 'N',
@@ -15,7 +15,7 @@ describe('barcodeQR', () => {
     ).toBe('^BQN,2,5,Q,7');
   });
 
-  it('rejects magnification out of range', () => {
+  it('magnification 범위 밖 시 에러 throw', () => {
     expect(() =>
       barcodeQR({
         orientation: 'N',
@@ -24,7 +24,7 @@ describe('barcodeQR', () => {
         errorCorrection: 'M',
         maskValue: 7,
       })
-    ).toThrow(/magnification/);
+    ).toThrow('magnification은 1~100이어야 합니다');
 
     expect(() =>
       barcodeQR({
@@ -34,10 +34,10 @@ describe('barcodeQR', () => {
         errorCorrection: 'M',
         maskValue: 7,
       })
-    ).toThrow(/magnification/);
+    ).toThrow('magnification은 1~100이어야 합니다');
   });
 
-  it('rejects invalid maskValue', () => {
+  it('maskValue가 0~7 정수가 아닐 시 에러 throw', () => {
     expect(() =>
       barcodeQR({
         orientation: 'N',
@@ -46,6 +46,6 @@ describe('barcodeQR', () => {
         errorCorrection: 'H',
         maskValue: 8,
       })
-    ).toThrow(/maskValue/);
+    ).toThrow('maskValue는 0~7 정수여야 합니다');
   });
 });
