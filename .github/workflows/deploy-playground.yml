@@ -1,9 +1,9 @@
-name: Deploy zpl-viewer
+name: Deploy playground
 
 on:
   push:
     tags:
-      - 'zpl-viewer/v*'
+      - 'playground/v*'
   workflow_dispatch:
 
 permissions:
