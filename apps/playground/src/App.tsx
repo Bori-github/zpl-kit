@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from '@/components/Header';
-import { DownloadIcon } from '@/assets/icons';
+import { PreviewToolbar, type DownloadOption } from '@/components/PreviewToolbar';
 import { ZplInput } from '@/components/ZplInput';
-import { Button } from '@/shared/ui/Button';
 import { MediaSettings } from '@/components/MediaSettings';
 import { ZplPreview } from '@/components/ZplPreview';
 import { useZplPreview } from '@/hooks/use-zpl-preview';
@@ -12,6 +11,9 @@ import type {
   FetchLabelaryPngParams,
   LabelaryAccept,
   LabelaryDpmm,
+  LabelaryQuality,
+  LabelaryRotation,
+  ZplPreviewError,
 } from '@/types/zpl-preview';
 import examples from '@/data/examples.json';
 
@@ -33,9 +35,13 @@ export default function App() {
   const [widthMm, setWidthMm] = useState(75);
   const [heightMm, setHeightMm] = useState(50);
   const [dpmm, setDpmm] = useState<LabelaryDpmm>(8);
+  const [quality, setQuality] = useState<LabelaryQuality>('Grayscale');
+  const [rotation, setRotation] = useState<LabelaryRotation>(0);
 
   const lastTriggerRef = useRef(0);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const qualityRefreshRef = useRef(false);
 
   const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown } = useZplPreview();
 
@@ -55,11 +61,29 @@ export default function App() {
   };
 
   const handlePreview = useCallback(() => {
+    if (retryCountdown > 0) return;
     const now = Date.now();
     if (now - lastTriggerRef.current < THROTTLE_MS) return;
     lastTriggerRef.current = now;
-    trigger({ zpl, widthMm, heightMm, dpmm });
-  }, [trigger, zpl, widthMm, heightMm, dpmm]);
+    trigger({ zpl, widthMm, heightMm, dpmm, quality });
+  }, [trigger, zpl, widthMm, heightMm, dpmm, quality, retryCountdown]);
+
+  const handleMediaChange = (apply: () => void) => {
+    apply();
+    clearPreview();
+  };
+
+  const handleQualityChange = (value: LabelaryQuality) => {
+    qualityRefreshRef.current = imageUrl !== null || isPending;
+    setQuality(value);
+  };
+
+  useEffect(() => {
+    if (!qualityRefreshRef.current) return;
+    qualityRefreshRef.current = false;
+    const timer = setTimeout(handlePreview, THROTTLE_MS);
+    return () => clearTimeout(timer);
+  }, [quality, handlePreview]);
 
   // Cmd/Ctrl+Enter
   useEffect(() => {
@@ -76,22 +100,28 @@ export default function App() {
   const isPreviewDisabled = isPending || retryCountdown > 0 || !zpl.trim();
   const canDownload = !!zpl.trim() && !isPending && !isDownloading;
 
-  const handleDownloadZpl = () => {
+  const handleDownloadZpl = (filename: string) => {
     const blob = new Blob([zpl], { type: 'text/plain' });
-    downloadBlob(blob, 'label.zpl');
+    downloadBlob(blob, filename);
   };
 
   const handleDownloadLabelary = async (accept: LabelaryAccept, filename: string) => {
     setIsDownloading(true);
+    setDownloadError(null);
     try {
-      const params: FetchLabelaryPngParams = { zpl, widthMm, heightMm, dpmm };
+      const params: FetchLabelaryPngParams = { zpl, widthMm, heightMm, dpmm, quality, rotation };
       const blob = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
-    } catch {
-      // silent — preview error UI handles feedback
+    } catch (e) {
+      setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다');
     } finally {
       setIsDownloading(false);
     }
+  };
+
+  const handleDownload = ({ accept, filename }: DownloadOption) => {
+    if (accept) handleDownloadLabelary(accept, filename);
+    else handleDownloadZpl(filename);
   };
 
   const lineCount = zpl ? zpl.split('\n').length : 0;
@@ -116,36 +146,15 @@ export default function App() {
         </section>
 
         <section aria-label="미리보기" className="flex min-w-0 flex-col">
-          <div className="flex h-[42px] items-center justify-end gap-1 border-b border-gray-700 bg-gray-850 px-4">
-            <DownloadIcon aria-hidden className="mr-1 text-gray-400" />
-            <Button
-              size="sm"
-              disabled={!canDownload}
-              onClick={() => handleDownloadLabelary('image/png', 'label.png')}
-              aria-label="PNG 저장"
-              className="font-mono text-xs"
-            >
-              PNG
-            </Button>
-            <Button
-              size="sm"
-              disabled={!canDownload}
-              onClick={() => handleDownloadLabelary('application/pdf', 'label.pdf')}
-              aria-label="PDF 저장"
-              className="font-mono text-xs"
-            >
-              PDF
-            </Button>
-            <Button
-              size="sm"
-              disabled={!canDownload}
-              onClick={handleDownloadZpl}
-              aria-label="ZPL 저장"
-              className="font-mono text-xs"
-            >
-              ZPL
-            </Button>
-          </div>
+          <PreviewToolbar
+            rotation={rotation}
+            onRotationChange={setRotation}
+            quality={quality}
+            onQualityChange={handleQualityChange}
+            canDownload={canDownload}
+            onDownload={handleDownload}
+            downloadError={downloadError}
+          />
 
           <ZplPreview
             imageUrl={imageUrl}
@@ -155,15 +164,16 @@ export default function App() {
             widthMm={widthMm}
             heightMm={heightMm}
             dpmm={dpmm}
+            rotation={rotation}
           />
 
           <MediaSettings
             widthMm={widthMm}
             heightMm={heightMm}
             dpmm={dpmm}
-            onWidthChange={setWidthMm}
-            onHeightChange={setHeightMm}
-            onDpmmChange={setDpmm}
+            onWidthChange={(v) => handleMediaChange(() => setWidthMm(v))}
+            onHeightChange={(v) => handleMediaChange(() => setHeightMm(v))}
+            onDpmmChange={(v) => handleMediaChange(() => setDpmm(v))}
           />
         </section>
       </main>
