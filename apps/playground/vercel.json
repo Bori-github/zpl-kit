@@ -2,7 +2,7 @@
   "outputDirectory": "dist",
   "installCommand": "pnpm install",
   "buildCommand": "pnpm build",
-  "ignoreCommand": "git diff HEAD^ HEAD --quiet -- apps/playground/ apps/react-zpl/ package.json pnpm-workspace.yaml pnpm-lock.yaml",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- ':(top)apps/playground/' ':(top)package.json' ':(top)pnpm-workspace.yaml' ':(top)pnpm-lock.yaml' ':(top).npmrc'",
   "git": {
     "deploymentEnabled": {
       "main": false
