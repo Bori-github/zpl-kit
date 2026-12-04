@@ -10,8 +10,9 @@ export function ZplInput({ zpl, onZplChange }: ZplInputProps) {
       value={zpl}
       onChange={(e) => onZplChange(e.target.value)}
       placeholder="ZPL 코드를 입력하세요..."
+      aria-label="ZPL 코드"
       spellCheck={false}
-      className="h-64 w-full resize-none rounded-md border border-zinc-200 bg-white p-3 font-mono text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
+      className="min-h-64 w-full flex-1 resize-none bg-gray-900 px-4 py-3 font-mono text-sm leading-[22px] text-gray-200 placeholder:text-gray-500 focus:outline-none"
     />
   );
 }
