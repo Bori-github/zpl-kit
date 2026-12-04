@@ -10,7 +10,7 @@ export default {
       [
         'zpl-core',
         'react-zpl',
-        'zpl-viewer',
+        'playground',
         'demo-web',
         'demo-electron',
         'docs',

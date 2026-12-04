@@ -34,7 +34,7 @@ zpl-kit/
 ├── apps/
 │   ├── react-zpl/     # @zpl-kit/react-zpl
 │   ├── zpl-core/      # @zpl-kit/zpl-core
-│   └── zpl-viewer/    # ZPL 뷰어 웹
+│   └── playground/    # ZPL 플레이그라운드 웹
 ├── demos/
 │   ├── web/
 │   └── electron/

@@ -1,7 +1,7 @@
 name: CI
 
 # 경로 필터를 두지 않는다. 이전에는 apps/react-zpl·apps/zpl-core·tests만 트리거해서
-# docs·demos·zpl-viewer만 건드리는 PR이 검사 0건으로 통과했다.
+# docs·demos·playground만 건드리는 PR이 검사 0건으로 통과했다.
 on:
   pull_request:
   push:
