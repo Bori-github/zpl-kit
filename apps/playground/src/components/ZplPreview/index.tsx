@@ -1,4 +1,4 @@
-import type { LabelaryDpmm, ZplPreviewError } from '@/types/zpl-preview';
+import type { LabelaryDpmm, LabelaryRotation, ZplPreviewError } from '@/types/zpl-preview';
 
 interface ZplPreviewProps {
   imageUrl: string | null;
@@ -8,9 +8,10 @@ interface ZplPreviewProps {
   widthMm: number;
   heightMm: number;
   dpmm: LabelaryDpmm;
+  rotation: LabelaryRotation;
 }
 
-function PreviewContent({ imageUrl, isPending, error, retryCountdown }: ZplPreviewProps) {
+function PreviewContent({ imageUrl, isPending, error, retryCountdown, rotation }: ZplPreviewProps) {
   if (isPending) {
     return (
       <div
@@ -39,12 +40,19 @@ function PreviewContent({ imageUrl, isPending, error, retryCountdown }: ZplPrevi
 
   if (imageUrl) {
     return (
-      <img
-        data-testid="preview-image"
-        src={imageUrl}
-        alt="ZPL 미리보기"
-        className="h-full w-full object-contain"
-      />
+      <div className="absolute inset-0 overflow-hidden [container-type:size]">
+        <img
+          data-testid="preview-image"
+          src={imageUrl}
+          alt="ZPL 미리보기"
+          className="absolute top-1/2 left-1/2 max-w-none object-contain"
+          style={{
+            width: rotation % 180 ? '100cqh' : '100cqw',
+            height: rotation % 180 ? '100cqw' : '100cqh',
+            transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+          }}
+        />
+      </div>
     );
   }
 
@@ -54,8 +62,11 @@ function PreviewContent({ imageUrl, isPending, error, retryCountdown }: ZplPrevi
 }
 
 export function ZplPreview(props: ZplPreviewProps) {
-  const { widthMm, heightMm, dpmm, error } = props;
-  const dots = `${Math.round(widthMm * dpmm)} × ${Math.round(heightMm * dpmm)} dots`;
+  const { widthMm, heightMm, dpmm, error, rotation } = props;
+  const aspectRatio = rotation % 180 ? `${heightMm} / ${widthMm}` : `${widthMm} / ${heightMm}`;
+  const [widthDots, heightDots] = [Math.round(widthMm * dpmm), Math.round(heightMm * dpmm)];
+  const dots =
+    rotation % 180 ? `${heightDots} × ${widthDots} dots` : `${widthDots} × ${heightDots} dots`;
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-gray-850 bg-[radial-gradient(#2b2c30_1px,transparent_1px)] bg-[length:18px_18px] px-6 py-10">
@@ -67,8 +78,8 @@ export function ZplPreview(props: ZplPreviewProps) {
       </div>
       <div className="h-1.5 w-full max-w-[460px] bg-gray-950" />
       <div
-        className="flex w-full max-w-[430px] items-center justify-center bg-white shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
-        style={{ aspectRatio: `${widthMm} / ${heightMm}`, minHeight: 120 }}
+        className="relative flex w-full max-w-[430px] items-center justify-center bg-white shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+        style={{ aspectRatio, minHeight: 120 }}
       >
         <PreviewContent {...props} />
       </div>
