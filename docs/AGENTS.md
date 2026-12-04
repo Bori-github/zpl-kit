@@ -27,7 +27,7 @@ zpl-kit/
 │   │       ├── components/ # React components (ZplLabel, Text, Line, etc.)
 │   │       ├── types/
 │   │       └── utils/      # React tree → LabelRootNode
-│   └── zpl-viewer/         # ZPL preview web app
+│   └── playground/         # ZPL playground web app
 │
 ├── demos/
 │   ├── web/                # Vite + React demo app
