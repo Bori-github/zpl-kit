@@ -42,7 +42,7 @@ export async function fetchLabelaryPng(
   signal?: AbortSignal,
   accept: LabelaryAccept = 'image/png'
 ): Promise<Blob> {
-  const { zpl, widthMm, heightMm, dpmm } = params;
+  const { zpl, widthMm, heightMm, dpmm, quality, rotation } = params;
 
   if (!zpl.trim()) {
     const err: ZplPreviewError = { code: 'EMPTY_ZPL', message: 'ZPL을 입력해 주세요' };
@@ -75,7 +75,11 @@ export async function fetchLabelaryPng(
 
   try {
     const res = await labelaryClient.post<Blob>(path, zpl, {
-      headers: { Accept: accept },
+      headers: {
+        Accept: accept,
+        ...(quality && quality !== 'Grayscale' && { 'X-Quality': quality }),
+        ...(rotation && { 'X-Rotation': String(rotation) }),
+      },
       signal,
     });
 
