@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ZplInput } from '@/components/ZplInput';
-import { OptionsPanel } from '@/components/OptionsPanel';
+import { MediaSettings } from '@/components/MediaSettings';
 import { ZplPreview } from '@/components/ZplPreview';
 import { useZplPreview } from '@/hooks/use-zpl-preview';
 import { fetchLabelaryPng } from '@/api/labelary';
@@ -117,7 +117,7 @@ export default function App() {
             <div className="flex flex-col gap-4">
               <ZplInput zpl={zpl} onZplChange={handleZplChange} />
 
-              <OptionsPanel
+              <MediaSettings
                 widthMm={widthMm}
                 heightMm={heightMm}
                 dpmm={dpmm}

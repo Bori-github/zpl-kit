@@ -2,7 +2,7 @@ import type { LabelaryDpmm } from '@/types/zpl-preview';
 
 const DPMM_OPTIONS: LabelaryDpmm[] = [6, 8, 12, 24];
 
-interface OptionsPanelProps {
+interface MediaSettingsProps {
   widthMm: number;
   heightMm: number;
   dpmm: LabelaryDpmm;
@@ -11,14 +11,14 @@ interface OptionsPanelProps {
   onDpmmChange: (v: LabelaryDpmm) => void;
 }
 
-export function OptionsPanel({
+export function MediaSettings({
   widthMm,
   heightMm,
   dpmm,
   onWidthChange,
   onHeightChange,
   onDpmmChange,
-}: OptionsPanelProps) {
+}: MediaSettingsProps) {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <label className="flex items-center gap-2 text-sm text-zinc-600">
