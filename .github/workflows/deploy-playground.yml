@@ -25,6 +25,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: 태그 버전과 package.json 버전 대조
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          set -euo pipefail
+          VER="$(node -p "require('./apps/playground/package.json').version")"
+          TAG_VER="${GITHUB_REF_NAME#playground/v}"
+          if [ "$TAG_VER" != "$VER" ]; then
+            echo "태그 버전($TAG_VER)과 package.json 버전($VER)이 다릅니다: $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Build
+        run: pnpm --filter @zpl-kit/playground build
+
       # CLI 버전을 고정한다. `pnpm dlx vercel`은 매 실행마다 최신을 받아
       # 프로덕션 토큰을 바로 넘기는 구조라 락파일도 무결성 검사도 없었다.
       # 토큰은 --token= 인자 대신 VERCEL_TOKEN env로 넘긴다. 인자로 주면
