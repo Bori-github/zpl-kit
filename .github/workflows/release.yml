@@ -5,6 +5,7 @@ on:
     tags:
       - 'zpl-core/v*'
       - 'react-zpl/v*'
+      - 'playground/v*'
 
 permissions:
   contents: write
@@ -34,6 +35,10 @@ jobs:
             react-zpl/v*)
               NAME="$(node -p "require('./apps/react-zpl/package.json').name")"
               VER="$(node -p "require('./apps/react-zpl/package.json').version")"
+              ;;
+            playground/v*)
+              NAME="$(node -p "require('./apps/playground/package.json').name")"
+              VER="$(node -p "require('./apps/playground/package.json').version")"
               ;;
             *)
               echo "지원하지 않는 태그: $TAG"
@@ -67,7 +72,7 @@ jobs:
             exit 0
           fi
 
-          # zpl-core/v*, react-zpl/v* 교차 배포. 접두어를 지정하여 타 패키지 태그가 시작점이 되지 않도록 함
+          # zpl-core/v*, react-zpl/v*, playground/v* 교차 배포. 접두어를 지정하여 타 패키지 태그가 시작점이 되지 않도록 함
           # versionsort.suffix=-rc: rc 태그를 정식 버전 앞에 정렬하여 semver 순서를 따르도록 함
           PREFIX="${TAG%%/*}"
           PREV="$(git -c versionsort.suffix=-rc tag --list "${PREFIX}/v*" \
