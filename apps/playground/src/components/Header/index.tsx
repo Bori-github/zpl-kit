@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import logoUrl from '@/assets/logo.svg';
 import { PlayIcon } from '@/assets/icons';
 import { Button } from '@/shared/ui/Button';
@@ -11,6 +12,8 @@ interface HeaderProps {
   onPreview: () => void;
   isPreviewDisabled: boolean;
   retryCountdown: number;
+  saveLastLabel: boolean;
+  onSaveLastLabelChange: (saveLastLabel: boolean) => void;
 }
 
 export function Header({
@@ -20,7 +23,11 @@ export function Header({
   onPreview,
   isPreviewDisabled,
   retryCountdown,
+  saveLastLabel,
+  onSaveLastLabelChange,
 }: HeaderProps) {
+  const saveLastLabelHintId = useId();
+
   return (
     <header className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-gray-700 bg-gray-800 px-5 py-2.5">
       <div className="flex items-center gap-3">
@@ -55,6 +62,22 @@ export function Header({
         </SelectBox>
       </label>
 
+      <div className="ml-auto flex items-center gap-2">
+        <label className="flex items-center gap-2 text-sm text-gray-200">
+          <input
+            type="checkbox"
+            checked={saveLastLabel}
+            onChange={(e) => onSaveLastLabelChange(e.target.checked)}
+            aria-describedby={saveLastLabelHintId}
+            className="size-4 accent-lime-400"
+          />
+          마지막 라벨 저장하기
+        </label>
+        <span id={saveLastLabelHintId} className="text-xs text-gray-500">
+          이 브라우저에만 저장
+        </span>
+      </div>
+
       <Button
         variant="primary"
         data-testid="preview-button"
@@ -62,7 +85,6 @@ export function Header({
         aria-keyshortcuts="Meta+Enter Control+Enter"
         disabled={isPreviewDisabled}
         onClick={onPreview}
-        className="ml-auto"
       >
         <PlayIcon aria-hidden />
         {retryCountdown > 0 ? `${retryCountdown}초 후 재시도` : '미리보기'}

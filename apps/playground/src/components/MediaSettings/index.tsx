@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { NumberField } from '@/shared/ui/NumberField';
 import { SelectBox } from '@/shared/ui/SelectBox';
 import type { LabelaryDpmm } from '@/types/zpl-preview';
@@ -11,18 +10,20 @@ const UNITS = {
   cm: { label: 'cm', mmPerUnit: 10, step: 0.1 },
   in: { label: 'inch', mmPerUnit: 25.4, step: 0.01 },
 } as const;
-type Unit = keyof typeof UNITS;
+export type LengthUnit = keyof typeof UNITS;
 
-const toUnit = (mm: number, unit: Unit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(2));
-const toMm = (value: number, unit: Unit) => value * UNITS[unit].mmPerUnit;
+const toUnit = (mm: number, unit: LengthUnit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(2));
+const toMm = (value: number, unit: LengthUnit) => value * UNITS[unit].mmPerUnit;
 
 interface MediaSettingsProps {
   widthMm: number;
   heightMm: number;
   dpmm: LabelaryDpmm;
+  unit: LengthUnit;
   onWidthChange: (v: number) => void;
   onHeightChange: (v: number) => void;
   onDpmmChange: (v: LabelaryDpmm) => void;
+  onUnitChange: (v: LengthUnit) => void;
 }
 
 const labelClassName = 'flex flex-col gap-1 text-xs text-gray-400';
@@ -31,11 +32,12 @@ export function MediaSettings({
   widthMm,
   heightMm,
   dpmm,
+  unit,
   onWidthChange,
   onHeightChange,
   onDpmmChange,
+  onUnitChange,
 }: MediaSettingsProps) {
-  const [unit, setUnit] = useState<Unit>('mm');
   const { step } = UNITS[unit];
 
   return (
@@ -70,8 +72,12 @@ export function MediaSettings({
 
       <label className={labelClassName}>
         단위
-        <SelectBox value={unit} onChange={(e) => setUnit(e.target.value as Unit)} className="w-24">
-          {(Object.keys(UNITS) as Unit[]).map((u) => (
+        <SelectBox
+          value={unit}
+          onChange={(e) => onUnitChange(e.target.value as LengthUnit)}
+          className="w-24"
+        >
+          {(Object.keys(UNITS) as LengthUnit[]).map((u) => (
             <option key={u} value={u}>
               {UNITS[u].label}
             </option>

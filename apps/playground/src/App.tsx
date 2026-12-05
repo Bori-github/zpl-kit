@@ -4,10 +4,16 @@ import { Header } from '@/components/Header';
 import { PreviewToolbar, type DownloadOption } from '@/components/PreviewToolbar';
 import { ProblemPanel } from '@/components/ProblemPanel';
 import { ZplInput } from '@/components/ZplInput';
-import { MediaSettings } from '@/components/MediaSettings';
+import { MediaSettings, type LengthUnit } from '@/components/MediaSettings';
 import { ZplPreview } from '@/components/ZplPreview';
 import { useZplPreview } from '@/hooks/use-zpl-preview';
 import { fetchLabelaryPng } from '@/api/labelary';
+import {
+  loadLastLabel,
+  loadSaveLastLabel,
+  storeLastLabel,
+  storeSaveLastLabel,
+} from '@/lib/last-label';
 import type {
   Example,
   FetchLabelaryPngParams,
@@ -30,15 +36,33 @@ function downloadBlob(blob: Blob, filename: string) {
 
 const EXAMPLES = examples as Example[];
 const THROTTLE_MS = 400;
+const STORE_DELAY_MS = 300;
 
 export default function App() {
   const [exampleId, setExampleId] = useState('');
-  const [zpl, setZpl] = useState('');
-  const [widthMm, setWidthMm] = useState(75);
-  const [heightMm, setHeightMm] = useState(50);
-  const [dpmm, setDpmm] = useState<LabelaryDpmm>(8);
-  const [quality, setQuality] = useState<LabelaryQuality>('Grayscale');
-  const [rotation, setRotation] = useState<LabelaryRotation>(0);
+  const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
+  const [initial] = useState(() => (saveLastLabel ? loadLastLabel() : {}));
+  const [zpl, setZpl] = useState(initial.zpl ?? '');
+  const [widthMm, setWidthMm] = useState(initial.widthMm ?? 75);
+  const [heightMm, setHeightMm] = useState(initial.heightMm ?? 50);
+  const [dpmm, setDpmm] = useState<LabelaryDpmm>(initial.dpmm ?? 8);
+  const [unit, setUnit] = useState<LengthUnit>(initial.unit ?? 'mm');
+  const [quality, setQuality] = useState<LabelaryQuality>(initial.quality ?? 'Grayscale');
+  const [rotation, setRotation] = useState<LabelaryRotation>(initial.rotation ?? 0);
+
+  useEffect(() => {
+    if (!saveLastLabel) return;
+    const timer = setTimeout(
+      () => storeLastLabel({ zpl, widthMm, heightMm, dpmm, unit, quality, rotation }),
+      STORE_DELAY_MS
+    );
+    return () => clearTimeout(timer);
+  }, [saveLastLabel, zpl, widthMm, heightMm, dpmm, unit, quality, rotation]);
+
+  const handleSaveLastLabelChange = (value: boolean) => {
+    setSaveLastLabel(value);
+    storeSaveLastLabel(value);
+  };
 
   const lastTriggerRef = useRef(0);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -178,6 +202,8 @@ export default function App() {
         onPreview={handlePreview}
         isPreviewDisabled={isPreviewDisabled}
         retryCountdown={retryCountdown}
+        saveLastLabel={saveLastLabel}
+        onSaveLastLabelChange={handleSaveLastLabelChange}
       />
 
       <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
@@ -221,9 +247,11 @@ export default function App() {
             widthMm={widthMm}
             heightMm={heightMm}
             dpmm={dpmm}
+            unit={unit}
             onWidthChange={(v) => handleMediaChange(() => setWidthMm(v))}
             onHeightChange={(v) => handleMediaChange(() => setHeightMm(v))}
             onDpmmChange={(v) => handleMediaChange(() => setDpmm(v))}
+            onUnitChange={setUnit}
           />
         </section>
       </main>
