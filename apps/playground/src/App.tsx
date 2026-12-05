@@ -164,6 +164,7 @@ export default function App() {
             heightMm={heightMm}
             dpmm={dpmm}
             rotation={rotation}
+            warningCount={warnings.length}
           />
 
           <MediaSettings
