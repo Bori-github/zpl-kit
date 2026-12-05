@@ -15,11 +15,11 @@ const warningLineStarts = StateField.define<number[]>({
   },
 });
 
-class WarningIcon extends GutterMarker {
+class WarningDot extends GutterMarker {
   toDOM() {
-    const icon = document.createElement('span');
-    icon.textContent = '●';
-    return icon;
+    const dot = document.createElement('span');
+    dot.className = 'cm-warning-dot';
+    return dot;
   }
 }
 
@@ -27,7 +27,7 @@ class WarningLineClass extends GutterMarker {
   elementClass = 'cm-warning-line';
 }
 
-const warningIcon = new WarningIcon();
+const warningDot = new WarningDot();
 const warningLineClass = new WarningLineClass();
 const warningLineDecoration = Decoration.line({ class: 'cm-warning-line' });
 
@@ -42,6 +42,6 @@ export const warningLinesExtension = [
   gutter({
     class: 'cm-warning-gutter',
     markers: (view) =>
-      RangeSet.of(view.state.field(warningLineStarts).map((from) => warningIcon.range(from))),
+      RangeSet.of(view.state.field(warningLineStarts).map((from) => warningDot.range(from))),
   }),
 ];

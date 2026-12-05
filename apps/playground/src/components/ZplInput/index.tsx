@@ -42,11 +42,20 @@ const editorTheme = EditorView.theme(
       backgroundColor: 'color-mix(in srgb, var(--color-amber-400) 10%, transparent)',
     },
     '.cm-gutterElement.cm-warning-line': { color: 'var(--color-amber-400)' },
+    '.cm-warning-gutter': { width: '16px' },
     '.cm-warning-gutter .cm-gutterElement': {
-      color: 'var(--color-amber-400)',
-      fontSize: '10px',
-      paddingLeft: '6px',
+      display: 'flex',
+      alignItems: 'center',
+      paddingLeft: '8px',
     },
+    '.cm-warning-dot': {
+      width: '6px',
+      height: '6px',
+      borderRadius: '50%',
+      backgroundColor: 'var(--color-amber-400)',
+    },
+    '.cm-lineNumbers .cm-gutterElement': { minWidth: '36px', padding: '0 14px 0 0' },
+    '.cm-line': { padding: '0' },
   },
   { dark: true }
 );
