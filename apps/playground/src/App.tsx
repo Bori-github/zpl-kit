@@ -45,6 +45,7 @@ export default function App() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const qualityRefreshRef = useRef(false);
   const [isFormatting, setIsFormatting] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
 
   const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
@@ -62,6 +63,7 @@ export default function App() {
 
   const handleZplChange = (value: string) => {
     setZpl(value);
+    setIsCopied(false);
     setEditorError(null);
     clearPreview();
   };
@@ -90,6 +92,16 @@ export default function App() {
       );
     } finally {
       setIsFormatting(false);
+    }
+  };
+
+  const handleCopy = async () => {
+    setEditorError(null);
+    try {
+      await navigator.clipboard.writeText(zpl);
+      setIsCopied(true);
+    } catch {
+      setEditorError('복사 실패: 브라우저가 클립보드 접근을 허용하지 않습니다');
     }
   };
 
@@ -173,8 +185,10 @@ export default function App() {
           <EditorToolbar
             canEdit={!!zpl.trim()}
             isFormatting={isFormatting}
+            isCopied={isCopied}
             error={editorError}
             onFormat={handleFormat}
+            onCopy={handleCopy}
           />
           <ZplInput zpl={zpl} onZplChange={handleZplChange} warnings={warnings} />
           <ProblemPanel warnings={warnings} />
