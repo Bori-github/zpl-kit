@@ -259,7 +259,7 @@ export default function App() {
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
           <EditorToolbar
             canEdit={!!zpl.trim()}
-            isFormatting={isFormatting}
+            canFormat={!!zpl.trim() && !isFormatting && retryCountdown === 0}
             error={editorError}
             onFormat={handleFormat}
             onCopy={handleCopy}

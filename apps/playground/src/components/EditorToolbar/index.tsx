@@ -4,19 +4,13 @@ import { CopyButton } from '@/shared/ui/CopyButton';
 
 interface EditorToolbarProps {
   canEdit: boolean;
-  isFormatting: boolean;
+  canFormat: boolean;
   error: string | null;
   onFormat: () => void;
   onCopy: () => Promise<boolean>;
 }
 
-export function EditorToolbar({
-  canEdit,
-  isFormatting,
-  error,
-  onFormat,
-  onCopy,
-}: EditorToolbarProps) {
+export function EditorToolbar({ canEdit, canFormat, error, onFormat, onCopy }: EditorToolbarProps) {
   return (
     <div className="flex h-[42px] items-center gap-1 border-b border-gray-700 bg-gray-850 px-3">
       {error && (
@@ -24,7 +18,7 @@ export function EditorToolbar({
           {error}
         </p>
       )}
-      <Button size="sm" className="ml-auto" disabled={!canEdit || isFormatting} onClick={onFormat}>
+      <Button size="sm" className="ml-auto" disabled={!canFormat} onClick={onFormat}>
         <FormatIcon aria-hidden />
         포맷
       </Button>
