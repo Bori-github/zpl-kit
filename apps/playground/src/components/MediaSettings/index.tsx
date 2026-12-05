@@ -1,9 +1,20 @@
+import { useState } from 'react';
 import { NumberField } from '@/shared/ui/NumberField';
 import { SelectBox } from '@/shared/ui/SelectBox';
 import type { LabelaryDpmm } from '@/types/zpl-preview';
 
 const DPMM_OPTIONS: LabelaryDpmm[] = [6, 8, 12, 24];
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
+
+const UNITS = {
+  mm: { label: 'mm', mmPerUnit: 1, step: 1 },
+  cm: { label: 'cm', mmPerUnit: 10, step: 0.1 },
+  in: { label: 'inch', mmPerUnit: 25.4, step: 0.01 },
+} as const;
+type Unit = keyof typeof UNITS;
+
+const toUnit = (mm: number, unit: Unit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(2));
+const toMm = (value: number, unit: Unit) => value * UNITS[unit].mmPerUnit;
 
 interface MediaSettingsProps {
   widthMm: number;
@@ -24,32 +35,48 @@ export function MediaSettings({
   onHeightChange,
   onDpmmChange,
 }: MediaSettingsProps) {
+  const [unit, setUnit] = useState<Unit>('mm');
+  const { step } = UNITS[unit];
+
   return (
     <div className="flex flex-wrap items-end gap-3 border-t border-gray-700 bg-gray-850 px-4 py-3.5">
       <span className="self-center font-mono text-xs tracking-widest text-gray-500">MEDIA</span>
 
       <label className={labelClassName}>
-        너비 (mm)
+        너비
         <NumberField
           data-testid="width-input"
-          value={widthMm}
-          min={1}
-          max={381}
-          onChange={(e) => onWidthChange(Number(e.target.value))}
+          value={toUnit(widthMm, unit)}
+          min={toUnit(1, unit)}
+          max={toUnit(381, unit)}
+          step={step}
+          onChange={(e) => onWidthChange(toMm(Number(e.target.value), unit))}
           className="w-20"
         />
       </label>
 
       <label className={labelClassName}>
-        높이 (mm)
+        높이
         <NumberField
           data-testid="height-input"
-          value={heightMm}
-          min={1}
-          max={381}
-          onChange={(e) => onHeightChange(Number(e.target.value))}
+          value={toUnit(heightMm, unit)}
+          min={toUnit(1, unit)}
+          max={toUnit(381, unit)}
+          step={step}
+          onChange={(e) => onHeightChange(toMm(Number(e.target.value), unit))}
           className="w-20"
         />
+      </label>
+
+      <label className={labelClassName}>
+        단위
+        <SelectBox value={unit} onChange={(e) => setUnit(e.target.value as Unit)} className="w-24">
+          {(Object.keys(UNITS) as Unit[]).map((u) => (
+            <option key={u} value={u}>
+              {UNITS[u].label}
+            </option>
+          ))}
+        </SelectBox>
       </label>
 
       <label className={labelClassName}>
