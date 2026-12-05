@@ -13,6 +13,18 @@ export interface FetchLabelaryPngParams {
   dpmm: LabelaryDpmm;
   quality?: LabelaryQuality;
   rotation?: LabelaryRotation;
+  lint?: boolean;
+}
+
+export interface ZplWarning {
+  line: number;
+  command: string;
+  message: string;
+}
+
+export interface LabelaryResult {
+  blob: Blob;
+  warnings: ZplWarning[];
 }
 
 export type ZplPreviewError =

@@ -2,17 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { isCancel } from 'axios';
 import { fetchLabelaryPng } from '@/api/labelary';
-import type { FetchLabelaryPngParams, ZplPreviewError } from '@/types/zpl-preview';
+import type {
+  FetchLabelaryPngParams,
+  LabelaryResult,
+  ZplPreviewError,
+  ZplWarning,
+} from '@/types/zpl-preview';
+
+const NO_WARNINGS: ZplWarning[] = [];
 
 export function useZplPreview() {
   const isMountedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
   const imageUrlRef = useRef<string | null>(null);
-  const generationRef = useRef(0);
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [retryCountdown, setRetryCountdown] = useState(0);
+  const [warnings, setWarnings] = useState<ZplWarning[]>(NO_WARNINGS);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -41,7 +48,7 @@ export function useZplPreview() {
   };
 
   const { mutate, isPending, isError, error, reset } = useMutation<
-    Blob | null,
+    LabelaryResult | null,
     ZplPreviewError,
     FetchLabelaryPngParams
   >({
@@ -50,22 +57,22 @@ export function useZplPreview() {
       const controller = new AbortController();
       controllerRef.current = controller;
 
-      const generation = ++generationRef.current;
-      const blob = await fetchLabelaryPng(params, controller.signal);
+      const result = await fetchLabelaryPng({ ...params, lint: true }, controller.signal);
 
-      if (generation !== generationRef.current) return null;
-      return blob;
+      if (controller.signal.aborted) return null;
+      return result;
     },
-    onSuccess: (blob) => {
-      if (!blob) return;
+    onSuccess: (result) => {
+      if (!result) return;
 
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(result.blob);
       const prev = imageUrlRef.current;
       imageUrlRef.current = url;
       if (prev) URL.revokeObjectURL(prev);
 
       if (isMountedRef.current) {
         setImageUrl(url);
+        setWarnings(result.warnings);
       } else {
         URL.revokeObjectURL(url);
         imageUrlRef.current = null;
@@ -77,6 +84,7 @@ export function useZplPreview() {
         const name = (err as unknown as Error).name;
         if (name === 'AbortError' || name === 'TimeoutError') return;
       }
+      setWarnings(NO_WARNINGS);
       if (err.code === 'RATE_LIMIT') {
         startCountdown(err.retryAfterSeconds);
       }
@@ -85,12 +93,14 @@ export function useZplPreview() {
   });
 
   const clearPreview = () => {
+    controllerRef.current?.abort();
     reset();
     if (imageUrlRef.current) {
       URL.revokeObjectURL(imageUrlRef.current);
       imageUrlRef.current = null;
     }
     setImageUrl(null);
+    setWarnings(NO_WARNINGS);
   };
 
   return {
@@ -101,5 +111,6 @@ export function useZplPreview() {
     isError,
     error: isError ? (error as ZplPreviewError) : null,
     retryCountdown,
+    warnings,
   };
 }

@@ -110,7 +110,7 @@ export default function App() {
     setDownloadError(null);
     try {
       const params: FetchLabelaryPngParams = { zpl, widthMm, heightMm, dpmm, quality, rotation };
-      const blob = await fetchLabelaryPng(params, undefined, accept);
+      const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
       setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다');

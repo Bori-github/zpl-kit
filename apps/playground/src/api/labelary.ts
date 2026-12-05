@@ -1,10 +1,12 @@
 import axios, { isAxiosError, isCancel } from 'axios';
 
 import { mmToInch } from '@/lib/units';
+import { parseZplWarnings } from '@/lib/zpl-warnings';
 import type {
   FetchLabelaryPngParams,
   LabelaryAccept,
   LabelaryDpmm,
+  LabelaryResult,
   ZplPreviewError,
 } from '@/types/zpl-preview';
 
@@ -41,16 +43,16 @@ export async function fetchLabelaryPng(
   params: FetchLabelaryPngParams,
   signal?: AbortSignal,
   accept: LabelaryAccept = 'image/png'
-): Promise<Blob> {
-  const { zpl, widthMm, heightMm, dpmm, quality, rotation } = params;
+): Promise<LabelaryResult> {
+  const { zpl, widthMm, heightMm, dpmm, quality, rotation, lint } = params;
 
   if (!zpl.trim()) {
     const err: ZplPreviewError = { code: 'EMPTY_ZPL', message: 'ZPL을 입력해 주세요' };
     throw err;
   }
 
-  const byteLength = new TextEncoder().encode(zpl).length;
-  if (byteLength > 1024 * 1024) {
+  const bytes = new TextEncoder().encode(zpl);
+  if (bytes.length > 1024 * 1024) {
     const err: ZplPreviewError = { code: 'BAD_REQUEST', message: 'ZPL 크기가 1MB를 초과합니다' };
     throw err;
   }
@@ -79,11 +81,12 @@ export async function fetchLabelaryPng(
         Accept: accept,
         ...(quality && quality !== 'Grayscale' && { 'X-Quality': quality }),
         ...(rotation && { 'X-Rotation': String(rotation) }),
+        ...(lint && { 'X-Linter': 'On' }),
       },
       signal,
     });
 
-    return res.data;
+    return { blob: res.data, warnings: parseZplWarnings(res.headers['x-warnings'], bytes) };
   } catch (e) {
     if (isCancel(e) || (e instanceof Error && e.name === 'AbortError')) throw e;
 
