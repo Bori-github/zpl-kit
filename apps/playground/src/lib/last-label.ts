@@ -14,6 +14,24 @@ export interface LastLabel {
   rotation: LabelaryRotation;
 }
 
+const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= 381;
+
+export function sanitizeLabel(data: unknown): Partial<LastLabel> {
+  if (!data || typeof data !== 'object') return {};
+  const d = data as Record<string, unknown>;
+  const label: Partial<LastLabel> = {};
+  if (typeof d.zpl === 'string') label.zpl = d.zpl;
+  if (isSize(d.widthMm)) label.widthMm = d.widthMm;
+  if (isSize(d.heightMm)) label.heightMm = d.heightMm;
+  if ([6, 8, 12, 24].includes(d.dpmm as number)) label.dpmm = d.dpmm as LabelaryDpmm;
+  if (['mm', 'cm', 'in'].includes(d.unit as string)) label.unit = d.unit as LengthUnit;
+  if (['Grayscale', 'Bitonal'].includes(d.quality as string))
+    label.quality = d.quality as LabelaryQuality;
+  if ([0, 90, 180, 270].includes(d.rotation as number))
+    label.rotation = d.rotation as LabelaryRotation;
+  return label;
+}
+
 export function loadSaveLastLabel(): boolean {
   try {
     return localStorage.getItem(SAVE_LAST_LABEL_KEY) === 'true';
@@ -33,7 +51,7 @@ export function storeSaveLastLabel(saveLastLabel: boolean) {
 
 export function loadLastLabel(): Partial<LastLabel> {
   try {
-    return JSON.parse(localStorage.getItem(LAST_LABEL_KEY) ?? '{}') as Partial<LastLabel>;
+    return sanitizeLabel(JSON.parse(localStorage.getItem(LAST_LABEL_KEY) ?? '{}'));
   } catch {
     return {};
   }
