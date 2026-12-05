@@ -1,18 +1,17 @@
 import { Button } from '@/shared/ui/Button';
+import { CopyButton } from '@/shared/ui/CopyButton';
 
 interface EditorToolbarProps {
   canEdit: boolean;
   isFormatting: boolean;
-  isCopied: boolean;
   error: string | null;
   onFormat: () => void;
-  onCopy: () => void;
+  onCopy: () => Promise<boolean>;
 }
 
 export function EditorToolbar({
   canEdit,
   isFormatting,
-  isCopied,
   error,
   onFormat,
   onCopy,
@@ -27,9 +26,13 @@ export function EditorToolbar({
       <Button size="sm" className="ml-auto" disabled={!canEdit || isFormatting} onClick={onFormat}>
         포맷
       </Button>
-      <Button size="sm" disabled={!canEdit} onClick={onCopy}>
-        {isCopied ? '복사됨' : '복사'}
-      </Button>
+      <CopyButton
+        size="sm"
+        label="복사"
+        copiedMessage="ZPL을 복사했습니다"
+        disabled={!canEdit}
+        onCopy={onCopy}
+      />
     </div>
   );
 }
