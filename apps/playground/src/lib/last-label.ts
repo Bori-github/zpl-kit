@@ -1,3 +1,4 @@
+import { isValidDpmm, LABEL_MAX_MM } from '@/api/labelary';
 import type { LengthUnit } from '@/components/MediaSettings';
 import type { LabelaryDpmm, LabelaryQuality, LabelaryRotation } from '@/types/zpl-preview';
 
@@ -14,7 +15,7 @@ export interface LastLabel {
   rotation: LabelaryRotation;
 }
 
-const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= 381;
+const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= LABEL_MAX_MM;
 
 export function sanitizeLabel(data: unknown): Partial<LastLabel> {
   if (!data || typeof data !== 'object') return {};
@@ -23,7 +24,7 @@ export function sanitizeLabel(data: unknown): Partial<LastLabel> {
   if (typeof d.zpl === 'string') label.zpl = d.zpl;
   if (isSize(d.widthMm)) label.widthMm = d.widthMm;
   if (isSize(d.heightMm)) label.heightMm = d.heightMm;
-  if ([6, 8, 12, 24].includes(d.dpmm as number)) label.dpmm = d.dpmm as LabelaryDpmm;
+  if (isValidDpmm(d.dpmm)) label.dpmm = d.dpmm;
   if (['mm', 'cm', 'in'].includes(d.unit as string)) label.unit = d.unit as LengthUnit;
   if (['Grayscale', 'Bitonal'].includes(d.quality as string))
     label.quality = d.quality as LabelaryQuality;

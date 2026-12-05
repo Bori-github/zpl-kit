@@ -1,8 +1,8 @@
+import { DPMM_VALUES, LABEL_MAX_MM } from '@/api/labelary';
 import { NumberField } from '@/shared/ui/NumberField';
 import { SelectBox } from '@/shared/ui/SelectBox';
 import type { LabelaryDpmm } from '@/types/zpl-preview';
 
-const DPMM_OPTIONS: LabelaryDpmm[] = [6, 8, 12, 24];
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
 
 const UNITS = {
@@ -50,7 +50,7 @@ export function MediaSettings({
           data-testid="width-input"
           value={toUnit(widthMm, unit)}
           min={toUnit(1, unit)}
-          max={toUnit(381, unit)}
+          max={toUnit(LABEL_MAX_MM, unit)}
           step={step}
           onChange={(e) => onWidthChange(toMm(Number(e.target.value), unit))}
           className="w-20"
@@ -63,7 +63,7 @@ export function MediaSettings({
           data-testid="height-input"
           value={toUnit(heightMm, unit)}
           min={toUnit(1, unit)}
-          max={toUnit(381, unit)}
+          max={toUnit(LABEL_MAX_MM, unit)}
           step={step}
           onChange={(e) => onHeightChange(toMm(Number(e.target.value), unit))}
           className="w-20"
@@ -93,7 +93,7 @@ export function MediaSettings({
           onChange={(e) => onDpmmChange(Number(e.target.value) as LabelaryDpmm)}
           className="w-[180px]"
         >
-          {DPMM_OPTIONS.map((v) => (
+          {DPMM_VALUES.map((v) => (
             <option key={v} value={v}>
               {v} dpmm ({DPI[v]} dpi)
             </option>
