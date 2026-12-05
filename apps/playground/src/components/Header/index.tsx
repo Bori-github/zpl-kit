@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import logoUrl from '@/assets/logo.svg';
-import { LinkIcon, PlayIcon } from '@/assets/icons';
+import { CommandIcon, EnterIcon, LinkIcon, PlayIcon } from '@/assets/icons';
 import { Button } from '@/shared/ui/Button';
 import { CopyButton } from '@/shared/ui/CopyButton';
 import { SelectBox } from '@/shared/ui/SelectBox';
@@ -110,7 +110,16 @@ export function Header({
       >
         <PlayIcon aria-hidden />
         {retryCountdown > 0 ? `${retryCountdown}초 후 재시도` : '미리보기'}
-        <span className="font-mono text-xs font-normal opacity-70">⌘↵</span>
+        <span aria-hidden className="flex gap-0.5">
+          {[CommandIcon, EnterIcon].map((KeyIcon, index) => (
+            <kbd
+              key={index}
+              className="flex size-[18px] items-center justify-center rounded border border-b-2 border-current/30 bg-current/6"
+            >
+              <KeyIcon className="size-3" />
+            </kbd>
+          ))}
+        </span>
       </Button>
     </header>
   );
