@@ -10,6 +10,9 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/view": "^6.40.0",
     "@tanstack/react-query": "^5.0.0",
     "axios": "^1.13.6",
     "class-variance-authority": "^0.7.0",

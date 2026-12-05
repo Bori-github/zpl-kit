@@ -124,8 +124,6 @@ export default function App() {
     else handleDownloadZpl(filename);
   };
 
-  const lineCount = zpl ? zpl.split('\n').length : 0;
-
   return (
     <div className="flex min-h-screen flex-col bg-gray-850 text-gray-200">
       <Header
@@ -139,9 +137,7 @@ export default function App() {
 
       <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
-          <div className="flex h-[42px] items-center justify-end border-b border-gray-700 bg-gray-850 px-3">
-            <span className="font-mono text-xs text-gray-500">{lineCount}줄</span>
-          </div>
+          <div className="h-[42px] border-b border-gray-700 bg-gray-850" />
           <ZplInput zpl={zpl} onZplChange={handleZplChange} />
         </section>
 

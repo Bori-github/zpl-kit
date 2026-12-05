@@ -1,18 +1,86 @@
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { EditorState } from '@codemirror/state';
+import {
+  EditorView,
+  drawSelection,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+  placeholder,
+} from '@codemirror/view';
+import { useEffect, useRef } from 'react';
+
 interface ZplInputProps {
   zpl: string;
   onZplChange: (zpl: string) => void;
 }
 
+const editorTheme = EditorView.theme(
+  {
+    '&': {
+      height: '100%',
+      backgroundColor: 'var(--color-gray-900)',
+      color: 'var(--color-gray-200)',
+    },
+    '&.cm-focused': { outline: 'none' },
+    '.cm-scroller': { fontFamily: 'var(--font-mono)', fontSize: '14px', lineHeight: '22px' },
+    '.cm-content': { padding: '12px 0', caretColor: 'var(--color-gray-200)' },
+    '.cm-gutters': {
+      backgroundColor: 'var(--color-gray-900)',
+      color: 'var(--color-gray-500)',
+      border: 'none',
+    },
+    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'rgb(255 255 255 / 0.04)' },
+    '.cm-placeholder': { color: 'var(--color-gray-500)' },
+  },
+  { dark: true }
+);
+
 export function ZplInput({ zpl, onZplChange }: ZplInputProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const onZplChangeRef = useRef(onZplChange);
+  const lastEmittedRef = useRef(zpl);
+  onZplChangeRef.current = onZplChange;
+
+  useEffect(() => {
+    const view = new EditorView({
+      parent: containerRef.current!,
+      state: EditorState.create({
+        doc: zpl,
+        extensions: [
+          lineNumbers(),
+          highlightActiveLine(),
+          highlightActiveLineGutter(),
+          drawSelection(),
+          history(),
+          keymap.of([{ key: 'Mod-Enter', run: () => true }, ...defaultKeymap, ...historyKeymap]),
+          placeholder('ZPL 코드를 입력하세요...'),
+          EditorView.contentAttributes.of({ 'aria-label': 'ZPL 코드', 'data-testid': 'zpl-input' }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged) return;
+            lastEmittedRef.current = update.state.doc.toString();
+            onZplChangeRef.current(lastEmittedRef.current);
+          }),
+          editorTheme,
+        ],
+      }),
+    });
+    viewRef.current = view;
+    return () => view.destroy();
+  }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || zpl === lastEmittedRef.current) return;
+    lastEmittedRef.current = zpl;
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: zpl } });
+  }, [zpl]);
+
   return (
-    <textarea
-      data-testid="zpl-input"
-      value={zpl}
-      onChange={(e) => onZplChange(e.target.value)}
-      placeholder="ZPL 코드를 입력하세요..."
-      aria-label="ZPL 코드"
-      spellCheck={false}
-      className="min-h-64 w-full flex-1 resize-none bg-gray-900 px-4 py-3 font-mono text-sm leading-[22px] text-gray-200 placeholder:text-gray-500 focus:outline-none"
-    />
+    <div className="relative min-h-64 flex-1">
+      <div ref={containerRef} className="absolute inset-0" />
+    </div>
   );
 }
