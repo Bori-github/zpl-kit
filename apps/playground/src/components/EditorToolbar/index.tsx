@@ -1,3 +1,4 @@
+import { CopyIcon, FormatIcon } from '@/assets/icons';
 import { Button } from '@/shared/ui/Button';
 import { CopyButton } from '@/shared/ui/CopyButton';
 
@@ -24,11 +25,13 @@ export function EditorToolbar({
         </p>
       )}
       <Button size="sm" className="ml-auto" disabled={!canEdit || isFormatting} onClick={onFormat}>
+        <FormatIcon aria-hidden />
         포맷
       </Button>
       <CopyButton
         size="sm"
         label="복사"
+        icon={<CopyIcon />}
         copiedMessage="ZPL을 복사했습니다"
         disabled={!canEdit}
         onCopy={onCopy}
