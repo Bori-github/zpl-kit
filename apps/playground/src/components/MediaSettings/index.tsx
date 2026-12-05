@@ -12,7 +12,7 @@ const UNITS = {
 } as const;
 export type LengthUnit = keyof typeof UNITS;
 
-const toUnit = (mm: number, unit: LengthUnit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(2));
+const toUnit = (mm: number, unit: LengthUnit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(3));
 const toMm = (value: number, unit: LengthUnit) => value * UNITS[unit].mmPerUnit;
 
 interface MediaSettingsProps {
