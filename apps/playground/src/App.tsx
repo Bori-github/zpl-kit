@@ -43,7 +43,8 @@ export default function App() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const qualityRefreshRef = useRef(false);
 
-  const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown } = useZplPreview();
+  const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
+    useZplPreview();
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
@@ -138,7 +139,7 @@ export default function App() {
       <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
           <div className="h-[42px] border-b border-gray-700 bg-gray-850" />
-          <ZplInput zpl={zpl} onZplChange={handleZplChange} />
+          <ZplInput zpl={zpl} onZplChange={handleZplChange} warnings={warnings} />
         </section>
 
         <section aria-label="미리보기" className="flex min-w-0 flex-col">

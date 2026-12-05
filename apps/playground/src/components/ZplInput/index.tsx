@@ -11,11 +11,14 @@ import {
   placeholder,
 } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
+import type { ZplWarning } from '@/types/zpl-preview';
+import { setWarningLines, warningLinesExtension } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
 
 interface ZplInputProps {
   zpl: string;
   onZplChange: (zpl: string) => void;
+  warnings: ZplWarning[];
 }
 
 const editorTheme = EditorView.theme(
@@ -35,11 +38,20 @@ const editorTheme = EditorView.theme(
     },
     '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'rgb(255 255 255 / 0.04)' },
     '.cm-placeholder': { color: 'var(--color-gray-500)' },
+    '.cm-warning-line': {
+      backgroundColor: 'color-mix(in srgb, var(--color-amber-400) 10%, transparent)',
+    },
+    '.cm-gutterElement.cm-warning-line': { color: 'var(--color-amber-400)' },
+    '.cm-warning-gutter .cm-gutterElement': {
+      color: 'var(--color-amber-400)',
+      fontSize: '10px',
+      paddingLeft: '6px',
+    },
   },
   { dark: true }
 );
 
-export function ZplInput({ zpl, onZplChange }: ZplInputProps) {
+export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onZplChangeRef = useRef(onZplChange);
@@ -52,6 +64,7 @@ export function ZplInput({ zpl, onZplChange }: ZplInputProps) {
       state: EditorState.create({
         doc: zpl,
         extensions: [
+          warningLinesExtension,
           lineNumbers(),
           highlightActiveLine(),
           highlightActiveLineGutter(),
@@ -81,6 +94,12 @@ export function ZplInput({ zpl, onZplChange }: ZplInputProps) {
     lastEmittedRef.current = zpl;
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: zpl } });
   }, [zpl]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: setWarningLines.of([...new Set(warnings.map((w) => w.line))]),
+    });
+  }, [warnings]);
 
   return (
     <div className="relative min-h-64 flex-1">
