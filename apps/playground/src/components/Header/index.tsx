@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import logoUrl from '@/assets/logo.svg';
-import { PlayIcon } from '@/assets/icons';
+import { LinkIcon, PlayIcon } from '@/assets/icons';
 import { Button } from '@/shared/ui/Button';
+import { CopyButton } from '@/shared/ui/CopyButton';
 import { SelectBox } from '@/shared/ui/SelectBox';
 import type { Example } from '@/types/zpl-preview';
 
@@ -14,6 +15,9 @@ interface HeaderProps {
   retryCountdown: number;
   saveLastLabel: boolean;
   onSaveLastLabelChange: (saveLastLabel: boolean) => void;
+  canShare: boolean;
+  shareError: string | null;
+  onShare: () => Promise<boolean>;
 }
 
 export function Header({
@@ -25,6 +29,9 @@ export function Header({
   retryCountdown,
   saveLastLabel,
   onSaveLastLabelChange,
+  canShare,
+  shareError,
+  onShare,
 }: HeaderProps) {
   const saveLastLabelHintId = useId();
 
@@ -76,6 +83,21 @@ export function Header({
         <span id={saveLastLabelHintId} className="text-xs text-gray-500">
           이 브라우저에만 저장
         </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {shareError && (
+          <p role="alert" className="text-xs text-amber-300">
+            {shareError}
+          </p>
+        )}
+        <CopyButton
+          label="공유"
+          icon={<LinkIcon />}
+          copiedMessage="공유 링크를 복사했습니다"
+          disabled={!canShare}
+          onCopy={onShare}
+        />
       </div>
 
       <Button

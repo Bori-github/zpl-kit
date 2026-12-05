@@ -14,6 +14,12 @@ import {
   storeLastLabel,
   storeSaveLastLabel,
 } from '@/lib/last-label';
+import {
+  buildShareUrl,
+  clearSharedLabel,
+  readSharedLabel,
+  SHARE_URL_MAX_LENGTH,
+} from '@/lib/share-link';
 import type {
   Example,
   FetchLabelaryPngParams,
@@ -41,7 +47,7 @@ const STORE_DELAY_MS = 300;
 export default function App() {
   const [exampleId, setExampleId] = useState('');
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
-  const [initial] = useState(() => (saveLastLabel ? loadLastLabel() : {}));
+  const [initial] = useState(() => readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}));
   const [zpl, setZpl] = useState(initial.zpl ?? '');
   const [widthMm, setWidthMm] = useState(initial.widthMm ?? 75);
   const [heightMm, setHeightMm] = useState(initial.heightMm ?? 50);
@@ -59,6 +65,26 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [saveLastLabel, zpl, widthMm, heightMm, dpmm, unit, quality, rotation]);
 
+  const [shareError, setShareError] = useState<string | null>(null);
+
+  const handleShare = async () => {
+    const url = buildShareUrl({ zpl, widthMm, heightMm, dpmm, unit, quality, rotation });
+    if (url.length > SHARE_URL_MAX_LENGTH) {
+      setShareError(
+        `링크가 너무 깁니다 (${url.length.toLocaleString()}자, 최대 ${SHARE_URL_MAX_LENGTH.toLocaleString()}자)`
+      );
+      return false;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareError(null);
+      return true;
+    } catch {
+      setShareError('복사 실패: 브라우저가 클립보드 접근을 허용하지 않습니다');
+      return false;
+    }
+  };
+
   const handleSaveLastLabelChange = (value: boolean) => {
     setSaveLastLabel(value);
     storeSaveLastLabel(value);
@@ -75,6 +101,26 @@ export default function App() {
   const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
+  useEffect(() => {
+    clearSharedLabel();
+    const onHashChange = () => {
+      const shared = readSharedLabel();
+      if (!shared) return;
+      clearSharedLabel();
+      setExampleId('');
+      if (shared.zpl !== undefined) setZpl(shared.zpl);
+      if (shared.widthMm !== undefined) setWidthMm(shared.widthMm);
+      if (shared.heightMm !== undefined) setHeightMm(shared.heightMm);
+      if (shared.dpmm !== undefined) setDpmm(shared.dpmm);
+      if (shared.unit !== undefined) setUnit(shared.unit);
+      if (shared.quality !== undefined) setQuality(shared.quality);
+      if (shared.rotation !== undefined) setRotation(shared.rotation);
+      clearPreview();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [clearPreview]);
+
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
     if (!example) return;
@@ -89,6 +135,7 @@ export default function App() {
     setZpl(value);
     setIsCopied(false);
     setEditorError(null);
+    setShareError(null);
     clearPreview();
   };
 
@@ -204,6 +251,9 @@ export default function App() {
         retryCountdown={retryCountdown}
         saveLastLabel={saveLastLabel}
         onSaveLastLabelChange={handleSaveLastLabelChange}
+        canShare={!!zpl.trim()}
+        shareError={shareError}
+        onShare={handleShare}
       />
 
       <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
@@ -258,7 +308,7 @@ export default function App() {
 
       <footer className="border-t border-gray-750 bg-gray-900 px-5 py-1.5 font-mono text-xs text-gray-500">
         ZPL 데이터는 미리보기 생성을 위해 Labelary(labelary.com)로 전송되며 최대 60일간 보존될 수
-        있습니다.
+        있습니다. 공유 링크에는 ZPL 내용이 그대로 담깁니다.
       </footer>
     </div>
   );
