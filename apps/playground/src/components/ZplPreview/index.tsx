@@ -9,6 +9,7 @@ interface ZplPreviewProps {
   heightMm: number;
   dpmm: LabelaryDpmm;
   rotation: LabelaryRotation;
+  warningCount: number;
 }
 
 function PreviewContent({ imageUrl, isPending, error, retryCountdown, rotation }: ZplPreviewProps) {
@@ -62,7 +63,7 @@ function PreviewContent({ imageUrl, isPending, error, retryCountdown, rotation }
 }
 
 export function ZplPreview(props: ZplPreviewProps) {
-  const { widthMm, heightMm, dpmm, error, rotation } = props;
+  const { widthMm, heightMm, dpmm, error, rotation, warningCount } = props;
   const aspectRatio = rotation % 180 ? `${heightMm} / ${widthMm}` : `${widthMm} / ${heightMm}`;
   const [widthDots, heightDots] = [Math.round(widthMm * dpmm), Math.round(heightMm * dpmm)];
   const dots =
@@ -75,6 +76,12 @@ export function ZplPreview(props: ZplPreviewProps) {
           {dpmm} dpmm · {dots}
         </span>
         {error && <span className="text-amber-300">오류</span>}
+        {!error && warningCount > 0 && (
+          <span className="flex items-center gap-1.5 text-amber-300">
+            <span aria-hidden className="size-[7px] rounded-full bg-amber-400" />
+            경고 {warningCount}
+          </span>
+        )}
       </div>
       <div className="h-1.5 w-full max-w-[460px] bg-gray-950" />
       <div

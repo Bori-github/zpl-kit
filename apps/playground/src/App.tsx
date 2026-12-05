@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from '@/components/Header';
 import { PreviewToolbar, type DownloadOption } from '@/components/PreviewToolbar';
+import { ProblemPanel } from '@/components/ProblemPanel';
 import { ZplInput } from '@/components/ZplInput';
 import { MediaSettings } from '@/components/MediaSettings';
 import { ZplPreview } from '@/components/ZplPreview';
@@ -43,7 +44,8 @@ export default function App() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const qualityRefreshRef = useRef(false);
 
-  const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown } = useZplPreview();
+  const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
+    useZplPreview();
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
@@ -110,7 +112,7 @@ export default function App() {
     setDownloadError(null);
     try {
       const params: FetchLabelaryPngParams = { zpl, widthMm, heightMm, dpmm, quality, rotation };
-      const blob = await fetchLabelaryPng(params, undefined, accept);
+      const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
       setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다');
@@ -123,8 +125,6 @@ export default function App() {
     if (accept) handleDownloadLabelary(accept, filename);
     else handleDownloadZpl(filename);
   };
-
-  const lineCount = zpl ? zpl.split('\n').length : 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-850 text-gray-200">
@@ -139,10 +139,9 @@ export default function App() {
 
       <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
-          <div className="flex h-[42px] items-center justify-end border-b border-gray-700 bg-gray-850 px-3">
-            <span className="font-mono text-xs text-gray-500">{lineCount}줄</span>
-          </div>
-          <ZplInput zpl={zpl} onZplChange={handleZplChange} />
+          <div className="h-[42px] border-b border-gray-700 bg-gray-850" />
+          <ZplInput zpl={zpl} onZplChange={handleZplChange} warnings={warnings} />
+          <ProblemPanel warnings={warnings} />
         </section>
 
         <section aria-label="미리보기" className="flex min-w-0 flex-col">
@@ -165,6 +164,7 @@ export default function App() {
             heightMm={heightMm}
             dpmm={dpmm}
             rotation={rotation}
+            warningCount={warnings.length}
           />
 
           <MediaSettings
