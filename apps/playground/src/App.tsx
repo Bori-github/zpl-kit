@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from '@/components/Header';
 import { PreviewToolbar, type DownloadOption } from '@/components/PreviewToolbar';
+import { ProblemPanel } from '@/components/ProblemPanel';
 import { ZplInput } from '@/components/ZplInput';
 import { MediaSettings } from '@/components/MediaSettings';
 import { ZplPreview } from '@/components/ZplPreview';
@@ -140,6 +141,7 @@ export default function App() {
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
           <div className="h-[42px] border-b border-gray-700 bg-gray-850" />
           <ZplInput zpl={zpl} onZplChange={handleZplChange} warnings={warnings} />
+          <ProblemPanel warnings={warnings} />
         </section>
 
         <section aria-label="미리보기" className="flex min-w-0 flex-col">
