@@ -1,6 +1,6 @@
 export type LabelaryDpmm = 6 | 8 | 12 | 24;
 
-export type LabelaryAccept = 'image/png' | 'application/pdf';
+export type LabelaryAccept = 'image/png' | 'application/pdf' | 'application/zpl';
 
 export type LabelaryRotation = 0 | 90 | 180 | 270;
 
@@ -14,6 +14,7 @@ export interface FetchLabelaryPngParams {
   quality?: LabelaryQuality;
   rotation?: LabelaryRotation;
   lint?: boolean;
+  format?: boolean;
 }
 
 export interface ZplWarning {

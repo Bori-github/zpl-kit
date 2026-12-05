@@ -10,7 +10,8 @@ import type {
   ZplPreviewError,
 } from '@/types/zpl-preview';
 
-const LABEL_MAX_MM = 381;
+export const LABEL_MAX_MM = 381;
+export const DPMM_VALUES: readonly LabelaryDpmm[] = [6, 8, 12, 24];
 
 const labelaryClient = axios.create({
   baseURL: 'https://api.labelary.com/v1/printers',
@@ -30,8 +31,8 @@ function validateLabelDimensions(
   return { widthMm, heightMm };
 }
 
-function isValidDpmm(value: unknown): value is LabelaryDpmm {
-  return value === 6 || value === 8 || value === 12 || value === 24;
+export function isValidDpmm(value: unknown): value is LabelaryDpmm {
+  return DPMM_VALUES.includes(value as LabelaryDpmm);
 }
 
 export function parseRetryAfterSeconds(header: string | null): number {
@@ -44,7 +45,7 @@ export async function fetchLabelaryPng(
   signal?: AbortSignal,
   accept: LabelaryAccept = 'image/png'
 ): Promise<LabelaryResult> {
-  const { zpl, widthMm, heightMm, dpmm, quality, rotation, lint } = params;
+  const { zpl, widthMm, heightMm, dpmm, quality, rotation, lint, format } = params;
 
   if (!zpl.trim()) {
     const err: ZplPreviewError = { code: 'EMPTY_ZPL', message: 'ZPL을 입력해 주세요' };
@@ -73,7 +74,7 @@ export async function fetchLabelaryPng(
 
   const widthInch = mmToInch(dims.widthMm);
   const heightInch = mmToInch(dims.heightMm);
-  const path = `/${dpmm}dpmm/labels/${widthInch}x${heightInch}/0/`;
+  const path = `/${dpmm}dpmm/labels/${widthInch}x${heightInch}/${format ? '' : '0/'}`;
 
   try {
     const res = await labelaryClient.post<Blob>(path, zpl, {
@@ -82,6 +83,7 @@ export async function fetchLabelaryPng(
         ...(quality && quality !== 'Grayscale' && { 'X-Quality': quality }),
         ...(rotation && { 'X-Rotation': String(rotation) }),
         ...(lint && { 'X-Linter': 'On' }),
+        ...(format && { 'X-Formatter': 'On' }),
       },
       signal,
     });
