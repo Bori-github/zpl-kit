@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { EditorToolbar } from '@/components/EditorToolbar';
 import { Header } from '@/components/Header';
 import { PreviewToolbar, type DownloadOption } from '@/components/PreviewToolbar';
 import { ProblemPanel } from '@/components/ProblemPanel';
@@ -43,6 +44,8 @@ export default function App() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const qualityRefreshRef = useRef(false);
+  const [isFormatting, setIsFormatting] = useState(false);
+  const [editorError, setEditorError] = useState<string | null>(null);
 
   const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
@@ -59,7 +62,35 @@ export default function App() {
 
   const handleZplChange = (value: string) => {
     setZpl(value);
+    setEditorError(null);
     clearPreview();
+  };
+
+  const zplRef = useRef(zpl);
+  zplRef.current = zpl;
+
+  const handleFormat = async () => {
+    setIsFormatting(true);
+    setEditorError(null);
+    try {
+      const { blob } = await fetchLabelaryPng(
+        { zpl, widthMm, heightMm, dpmm, format: true },
+        undefined,
+        'application/zpl'
+      );
+      const formatted = (await blob.text()).trimEnd();
+      if (zplRef.current !== zpl) {
+        setEditorError('포맷하는 동안 내용이 바뀌어 결과를 적용하지 않았습니다');
+        return;
+      }
+      handleZplChange(formatted);
+    } catch (e) {
+      setEditorError(
+        `포맷 실패: ${(e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다'}`
+      );
+    } finally {
+      setIsFormatting(false);
+    }
   };
 
   const handlePreview = useCallback(() => {
@@ -139,7 +170,12 @@ export default function App() {
 
       <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
-          <div className="h-[42px] border-b border-gray-700 bg-gray-850" />
+          <EditorToolbar
+            canEdit={!!zpl.trim()}
+            isFormatting={isFormatting}
+            error={editorError}
+            onFormat={handleFormat}
+          />
           <ZplInput zpl={zpl} onZplChange={handleZplChange} warnings={warnings} />
           <ProblemPanel warnings={warnings} />
         </section>
