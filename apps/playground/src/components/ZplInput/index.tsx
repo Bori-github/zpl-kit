@@ -1,4 +1,5 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { syntaxHighlighting } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import {
   EditorView,
@@ -10,6 +11,7 @@ import {
   placeholder,
 } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
+import { zplHighlightStyle, zplLanguage } from './zpl-language';
 
 interface ZplInputProps {
   zpl: string;
@@ -28,7 +30,7 @@ const editorTheme = EditorView.theme(
     '.cm-content': { padding: '12px 0', caretColor: 'var(--color-gray-200)' },
     '.cm-gutters': {
       backgroundColor: 'var(--color-gray-900)',
-      color: 'var(--color-gray-500)',
+      color: 'var(--color-gray-600)',
       border: 'none',
     },
     '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'rgb(255 255 255 / 0.04)' },
@@ -56,6 +58,8 @@ export function ZplInput({ zpl, onZplChange }: ZplInputProps) {
           drawSelection(),
           history(),
           keymap.of([{ key: 'Mod-Enter', run: () => true }, ...defaultKeymap, ...historyKeymap]),
+          zplLanguage,
+          syntaxHighlighting(zplHighlightStyle),
           placeholder('ZPL 코드를 입력하세요...'),
           EditorView.contentAttributes.of({ 'aria-label': 'ZPL 코드', 'data-testid': 'zpl-input' }),
           EditorView.updateListener.of((update) => {

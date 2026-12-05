@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@codemirror/commands": "^6.10.3",
+    "@codemirror/language": "^6.12.2",
     "@codemirror/state": "^6.6.0",
     "@codemirror/view": "^6.40.0",
+    "@lezer/highlight": "^1.2.3",
     "@tanstack/react-query": "^5.0.0",
     "axios": "^1.13.6",
     "class-variance-authority": "^0.7.0",
