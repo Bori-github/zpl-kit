@@ -58,9 +58,9 @@ pnpm docs:dev       # 문서 (포트 8000)
 pnpm docs:build && pnpm docs:preview
 ```
 
-## ZPL 미리보기
+## 플레이그라운드
 
-[ZPL Kit Viewer](https://zpl-kit-viewer.vercel.app/)
+[zpl-kit playground](https://zpl-kit-playground.vercel.app/)
 
 ## 라이선스
 

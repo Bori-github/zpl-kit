@@ -140,7 +140,7 @@ renderCircle({ diameter: 5000, fieldOriginX: 0, fieldOriginY: 0 });
 
 - [가이드](https://bori-github.github.io/zpl-kit/guide/zpl-core-getting-started)
 - [API 레퍼런스](https://bori-github.github.io/zpl-kit/guide/zpl-core-api/render-label)
-- [ZPL 미리보기](https://zpl-kit-viewer.vercel.app/) — 생성한 ZPL을 브라우저에서 확인
+- [플레이그라운드](https://zpl-kit-playground.vercel.app/) — 생성한 ZPL을 브라우저에서 확인
 
 ## 라이선스
 

@@ -107,7 +107,7 @@ React 없이 쓰거나, 렌더러·커맨드 계층을 직접 다루고 싶다�
 - [가이드](https://bori-github.github.io/zpl-kit/guide/react-zpl-getting-started)
 - [컴포넌트](https://bori-github.github.io/zpl-kit/guide/react-zpl-components)
 - [API 레퍼런스](https://bori-github.github.io/zpl-kit/guide/react-zpl-api/zpl-label)
-- [ZPL 미리보기](https://zpl-kit-viewer.vercel.app/) — 생성한 ZPL을 브라우저에서 확인
+- [플레이그라운드](https://zpl-kit-playground.vercel.app/) — 생성한 ZPL을 브라우저에서 확인
 
 ## 라이선스
 
