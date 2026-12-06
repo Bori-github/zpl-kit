@@ -13,6 +13,7 @@ import {
   loadSaveLastLabel,
   storeLastLabel,
   storeSaveLastLabel,
+  type LastLabel,
 } from '@/lib/last-label';
 import {
   buildShareUrl,
@@ -100,6 +101,20 @@ export default function App() {
   const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
+  const applyLabel = useCallback(
+    (label: Partial<LastLabel>) => {
+      if (label.zpl !== undefined) setZpl(label.zpl);
+      if (label.widthMm !== undefined) setWidthMm(label.widthMm);
+      if (label.heightMm !== undefined) setHeightMm(label.heightMm);
+      if (label.dpmm !== undefined) setDpmm(label.dpmm);
+      if (label.unit !== undefined) setUnit(label.unit);
+      if (label.quality !== undefined) setQuality(label.quality);
+      if (label.rotation !== undefined) setRotation(label.rotation);
+      clearPreview();
+    },
+    [clearPreview]
+  );
+
   useEffect(() => {
     clearSharedLabel();
     const onHashChange = () => {
@@ -107,27 +122,17 @@ export default function App() {
       if (!shared) return;
       clearSharedLabel();
       setExampleId('');
-      if (shared.zpl !== undefined) setZpl(shared.zpl);
-      if (shared.widthMm !== undefined) setWidthMm(shared.widthMm);
-      if (shared.heightMm !== undefined) setHeightMm(shared.heightMm);
-      if (shared.dpmm !== undefined) setDpmm(shared.dpmm);
-      if (shared.unit !== undefined) setUnit(shared.unit);
-      if (shared.quality !== undefined) setQuality(shared.quality);
-      if (shared.rotation !== undefined) setRotation(shared.rotation);
-      clearPreview();
+      applyLabel(shared);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [clearPreview]);
+  }, [applyLabel]);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
     if (!example) return;
     setExampleId(id);
-    setZpl(example.zpl);
-    setWidthMm(example.widthMm);
-    setHeightMm(example.heightMm);
-    clearPreview();
+    applyLabel(example);
   };
 
   const handleZplChange = (value: string) => {
