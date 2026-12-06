@@ -3,12 +3,13 @@ import { Children, isValidElement, ReactElement, ReactNode } from 'react';
 import {
   ChildLabelNode,
   LabelRootNode,
+  type FieldBlockCoreProps,
   type LabelCoreProps,
   type QrCodeCoreProps,
   type TextCoreProps,
 } from '@zpl-kit/zpl-core';
 
-import type { QrCodeProps, TextProps } from '../components';
+import type { FieldBlockProps, QrCodeProps, TextProps } from '../components';
 import { renderReactElement } from './render';
 
 /**
@@ -58,6 +59,11 @@ function toChildNode(
       const { children, ...rest } = node.props as TextProps;
       const props: TextCoreProps = { text: toText('Text', children), ...rest };
       return { type: 'text', props };
+    }
+    case 'FieldBlock': {
+      const { children, ...rest } = node.props as FieldBlockProps;
+      const props: FieldBlockCoreProps = { text: toText('FieldBlock', children), ...rest };
+      return { type: 'fieldBlock', props };
     }
     case 'Line':
       return { type: 'line', props: node.props };
