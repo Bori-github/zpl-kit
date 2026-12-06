@@ -38,4 +38,5 @@ export interface Example {
   zpl: string;
   widthMm: number;
   heightMm: number;
+  dpmm: LabelaryDpmm;
 }
