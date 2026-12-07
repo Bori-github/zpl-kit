@@ -86,6 +86,19 @@ describe('FieldBlock', () => {
         'renderFieldBlock: indent는 0~9999 사이여야 합니다. (indent=-1)'
       );
     });
+
+    it('fieldOriginY, fontWidth가 범위 밖이면 에러 throw', () => {
+      const base = { text: 'A', blockWidth: 300, maxLine: 1 };
+      expect(() => renderFieldBlock({ ...base, fieldOriginY: NaN }, defaultLabelContext)).toThrow(
+        'renderFieldBlock: fieldOriginY는 0~32000 사이여야 합니다. (fieldOriginY=NaN)'
+      );
+      expect(() =>
+        renderFieldBlock(
+          { ...base, fontInherit: false, fontName: '0', fontWidth: Infinity, fontHeight: 30 },
+          defaultLabelContext
+        )
+      ).toThrow('renderFieldBlock: fontWidth는 0~32000 사이여야 합니다. (fontWidth=Infinity)');
+    });
   });
 
   describe('print', () => {
