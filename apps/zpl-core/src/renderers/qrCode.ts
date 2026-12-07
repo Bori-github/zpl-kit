@@ -1,6 +1,7 @@
-import { barcodeQR, fieldOrigin, type QrErrorCorrection } from '../commands';
+import { barcodeQR, type QrErrorCorrection } from '../commands';
 import { ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 import { escapedFieldData } from '../utils/escapedFieldData';
 
 export interface QrCodeCoreProps {
@@ -36,7 +37,7 @@ export function renderQrCode(props: QrCodeCoreProps, context: ZplElementContext)
   const orientation = fieldOrientation ?? context.labelOrientation;
 
   return (
-    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    renderFieldOrigin('renderQrCode', fieldOriginX, fieldOriginY) +
     barcodeQR({
       orientation,
       model,

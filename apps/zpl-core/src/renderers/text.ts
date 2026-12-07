@@ -1,7 +1,8 @@
-import { fieldBlock, fieldFont, fieldOrigin } from '../commands';
+import { fieldBlock, fieldFont } from '../commands';
 import { ALIGN, ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
-import { assertInRange } from '../utils/assertInRange';
+import { assertInRange, MAX_DOTS } from '../utils/assertInRange';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 import { escapedFieldData } from '../utils/escapedFieldData';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
@@ -42,7 +43,7 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
     throw new Error('renderText: text는 문자열이어야 합니다.');
   }
 
-  return renderFieldOriginAndFont(props, context) + escapedFieldData(props.text);
+  return renderFieldOriginAndFont('renderText', props, context) + escapedFieldData(props.text);
 }
 
 /**
@@ -72,15 +73,24 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
   const blockText = text.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\&');
 
   return (
-    renderFieldOriginAndFont(props, context) +
+    renderFieldOriginAndFont('renderFieldBlock', props, context) +
     fieldBlock({ blockWidth, maxLine, lineSpacing, align, indent }) +
     escapedFieldData(`${blockText}\\&`)
   );
 }
 
-function renderFieldOriginAndFont(props: TextCoreProps, context: ZplElementContext): string {
+function renderFieldOriginAndFont(
+  rendererName: string,
+  props: TextCoreProps,
+  context: ZplElementContext
+): string {
   const { fieldOriginX = 0, fieldOriginY = 0, fieldOrientation, fontInherit } = props;
   const { defaultFontName, defaultFontWidth, defaultFontHeight, labelOrientation } = context;
+
+  if (fontInherit === false) {
+    assertInRange(rendererName, 'fontWidth', props.fontWidth, 0, MAX_DOTS);
+    assertInRange(rendererName, 'fontHeight', props.fontHeight, 0, MAX_DOTS);
+  }
 
   const { fontName, width, height } =
     fontInherit === false
@@ -90,7 +100,7 @@ function renderFieldOriginAndFont(props: TextCoreProps, context: ZplElementConte
   const _fieldOrientation = fieldOrientation ?? labelOrientation;
 
   return (
-    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    renderFieldOrigin(rendererName, fieldOriginX, fieldOriginY) +
     fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height })
   );
 }
