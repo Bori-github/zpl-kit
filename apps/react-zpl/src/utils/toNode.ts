@@ -67,6 +67,8 @@ function toChildNode(
     }
     case 'Line':
       return { type: 'line', props: node.props };
+    case 'Box':
+      return { type: 'box', props: node.props };
     case 'DiagonalLine':
       return { type: 'diagonalLine', props: node.props };
     case 'Circle':
