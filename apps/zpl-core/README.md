@@ -77,6 +77,7 @@ const zpl = renderLabel({
 | `text`         | `renderText`         | `^A` `^FH` `^FD`       | 받음                  |
 | `fieldBlock`   | `renderFieldBlock`   | `^A` `^FB` `^FH` `^FD` | 받음                  |
 | `line`         | `renderLine`         | `^GB`                  | —                     |
+| `box`          | `renderBox`          | `^GB`                  | —                     |
 | `diagonalLine` | `renderDiagonalLine` | `^GD`                  | —                     |
 | `circle`       | `renderCircle`       | `^GC`                  | —                     |
 | `ellipse`      | `renderEllipse`      | `^GE`                  | —                     |

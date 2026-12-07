@@ -67,6 +67,7 @@ ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌
 | `Text`         | `^A` `^FH` `^FD`       | 텍스트                                      | 출력할 내용 |
 | `FieldBlock`   | `^A` `^FB` `^FH` `^FD` | 여러 줄 텍스트                              | 출력할 내용 |
 | `Line`         | `^GB`                  | 수평·수직선                                 | —           |
+| `Box`          | `^GB`                  | 상자                                        | —           |
 | `DiagonalLine` | `^GD`                  | 대각선                                      | —           |
 | `Circle`       | `^GC`                  | 원                                          | —           |
 | `Ellipse`      | `^GE`                  | 타원                                        | —           |
