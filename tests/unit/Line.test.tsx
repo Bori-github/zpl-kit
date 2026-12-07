@@ -76,6 +76,12 @@ describe('Line', () => {
         'renderLine: length는 1 이상이어야 합니다. (length=Infinity)'
       );
     });
+
+    it('fieldOriginX가 0~32000 밖이면 에러 throw', () => {
+      expect(() => renderLine({ length: 10, direction: 'horizontal', fieldOriginX: -5 })).toThrow(
+        'renderLine: fieldOriginX는 0~32000 사이여야 합니다. (fieldOriginX=-5)'
+      );
+    });
   });
 
   describe('displayName', () => {

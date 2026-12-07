@@ -1,7 +1,8 @@
-import { fieldOrigin, graphicDiagonal } from '../commands';
+import { graphicDiagonal } from '../commands';
 import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
 import { ObjectValues } from '../types';
 import { assertInRange, isInRange } from '../utils/assertInRange';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 
 const MIN_THICKNESS = 1;
 const DIAGONAL_MIN = 3;
@@ -35,7 +36,7 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
   assertInRange('renderDiagonalLine', 'thickness', thickness, MIN_THICKNESS);
 
   return (
-    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    renderFieldOrigin('renderDiagonalLine', fieldOriginX, fieldOriginY) +
     graphicDiagonal({ width, height, thickness, lineColor, orientation })
   );
 }

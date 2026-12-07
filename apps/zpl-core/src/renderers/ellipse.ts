@@ -1,7 +1,8 @@
-import { fieldOrigin, graphicEllipse } from '../commands';
+import { graphicEllipse } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
 import { assertInRange, isInRange } from '../utils/assertInRange';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 
 const MIN_SIZE = 3;
 const MAX_SIZE = 4095;
@@ -35,7 +36,7 @@ export function renderEllipse(props: EllipseCoreProps): string {
   assertInRange('renderEllipse', 'thickness', thickness, MIN_THICKNESS, MAX_THICKNESS);
 
   return (
-    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    renderFieldOrigin('renderEllipse', fieldOriginX, fieldOriginY) +
     graphicEllipse({ width, height, thickness, lineColor })
   );
 }

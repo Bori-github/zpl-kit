@@ -1,7 +1,8 @@
-import { fieldOrigin, graphicBox } from '../commands';
+import { graphicBox } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
 import { assertInRange } from '../utils/assertInRange';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 
 const MIN_LENGTH = 1;
 const MIN_THICKNESS = 1;
@@ -33,5 +34,5 @@ export function renderLine(props: LineCoreProps): string {
       ? graphicBox({ width: length, height: thickness, borderThickness: thickness, lineColor })
       : graphicBox({ width: thickness, height: length, borderThickness: thickness, lineColor });
 
-  return fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) + graphic;
+  return renderFieldOrigin('renderLine', fieldOriginX, fieldOriginY) + graphic;
 }

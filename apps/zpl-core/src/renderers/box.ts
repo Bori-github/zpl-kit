@@ -1,10 +1,10 @@
-import { fieldOrigin, graphicBox } from '../commands';
+import { graphicBox } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
-import { assertInRange } from '../utils/assertInRange';
+import { assertInRange, MAX_DOTS } from '../utils/assertInRange';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 
 const MIN_SIZE = 1;
-const MAX_SIZE = 32000;
 const MAX_RADIUS = 8;
 
 export interface BoxCoreProps {
@@ -29,14 +29,14 @@ export function renderBox(props: BoxCoreProps): string {
     radius = 0,
   } = props;
 
-  assertInRange('renderBox', 'thickness', thickness, MIN_SIZE, MAX_SIZE);
+  assertInRange('renderBox', 'thickness', thickness, MIN_SIZE, MAX_DOTS);
   // thickness보다 작은 변은 프린터가 thickness로 늘려 인쇄하므로 thickness를 하한으로 사용
-  assertInRange('renderBox', 'width', width, thickness, MAX_SIZE);
-  assertInRange('renderBox', 'height', height, thickness, MAX_SIZE);
+  assertInRange('renderBox', 'width', width, thickness, MAX_DOTS);
+  assertInRange('renderBox', 'height', height, thickness, MAX_DOTS);
   assertInRange('renderBox', 'radius', radius, 0, MAX_RADIUS);
 
   return (
-    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    renderFieldOrigin('renderBox', fieldOriginX, fieldOriginY) +
     graphicBox({ width, height, borderThickness: thickness, lineColor, radius })
   );
 }

@@ -1,7 +1,8 @@
-import { fieldOrigin, graphicCircle } from '../commands';
+import { graphicCircle } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
 import { assertInRange } from '../utils/assertInRange';
+import { renderFieldOrigin } from '../utils/renderFieldOrigin';
 
 const MIN_DIAMETER = 3;
 const MAX_DIAMETER = 4095;
@@ -29,7 +30,7 @@ export function renderCircle(props: CircleCoreProps): string {
   assertInRange('renderCircle', 'thickness', thickness, MIN_THICKNESS, MAX_THICKNESS);
 
   return (
-    fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
+    renderFieldOrigin('renderCircle', fieldOriginX, fieldOriginY) +
     graphicCircle({ diameter, thickness, lineColor })
   );
 }

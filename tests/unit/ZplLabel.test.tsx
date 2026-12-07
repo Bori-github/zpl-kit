@@ -45,6 +45,27 @@ describe('ZplLabel', () => {
 
       expect(label(props)).toBe(defaultZpl);
     });
+
+    it('offsetX, offsetY가 null이면 기본값 0 사용', () => {
+      const props = { ...size, offsetX: null, offsetY: null } as unknown as LabelCoreProps;
+
+      expect(label(props)).toBe(defaultZpl);
+    });
+
+    it('라벨 크기, 원점, 기본 폰트 크기가 범위 밖이면 에러 throw', () => {
+      expect(() => label({ ...size, width: 1 })).toThrow(
+        'renderLabel: width는 2 이상이어야 합니다. (width=1)'
+      );
+      expect(() => label({ ...size, height: 32001 })).toThrow(
+        'renderLabel: height는 1~32000 사이여야 합니다. (height=32001)'
+      );
+      expect(() => label({ ...size, offsetX: -1 })).toThrow(
+        'renderLabel: offsetX는 0~32000 사이여야 합니다. (offsetX=-1)'
+      );
+      expect(() => label({ ...size, defaultFontWidth: NaN })).toThrow(
+        'renderLabel: defaultFontWidth는 0~32000 사이여야 합니다. (defaultFontWidth=NaN)'
+      );
+    });
   });
 
   describe('print', () => {
