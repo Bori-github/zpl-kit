@@ -1,4 +1,5 @@
 import {
+  BoxCoreProps,
   CircleCoreProps,
   DiagonalLineCoreProps,
   EllipseCoreProps,
@@ -13,6 +14,7 @@ export type ChildLabelNode =
   | { type: 'text'; props: TextCoreProps }
   | { type: 'fieldBlock'; props: FieldBlockCoreProps }
   | { type: 'line'; props: LineCoreProps }
+  | { type: 'box'; props: BoxCoreProps }
   | { type: 'diagonalLine'; props: DiagonalLineCoreProps }
   | { type: 'circle'; props: CircleCoreProps }
   | { type: 'ellipse'; props: EllipseCoreProps }
