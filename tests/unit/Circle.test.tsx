@@ -49,6 +49,12 @@ describe('Circle', () => {
         'thickness는 1~4095 사이여야 합니다'
       );
     });
+
+    it('diameter가 NaN이면 에러 throw', () => {
+      expect(() => renderCircle({ diameter: NaN })).toThrow(
+        'renderCircle: diameter는 3~4095 사이여야 합니다. (diameter=NaN)'
+      );
+    });
   });
 
   describe('displayName', () => {

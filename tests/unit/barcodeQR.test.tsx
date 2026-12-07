@@ -37,6 +37,18 @@ describe('barcodeQR', () => {
     ).toThrow('magnification은 1~100이어야 합니다');
   });
 
+  it('magnification이 NaN이면 에러 throw', () => {
+    expect(() =>
+      barcodeQR({
+        orientation: 'N',
+        model: 2,
+        magnification: NaN,
+        errorCorrection: 'M',
+        maskValue: 7,
+      })
+    ).toThrow('magnification은 1~100이어야 합니다');
+  });
+
   it('maskValue가 0~7 정수가 아닐 시 에러 throw', () => {
     expect(() =>
       barcodeQR({

@@ -1,6 +1,7 @@
 import { fieldOrigin, graphicBox } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
+import { assertInRange } from '../utils/assertInRange';
 
 const MIN_SIZE = 1;
 const MAX_SIZE = 32000;
@@ -28,21 +29,14 @@ export function renderBox(props: BoxCoreProps): string {
     radius = 0,
   } = props;
 
-  assertBoxRange('thickness', thickness, MIN_SIZE, MAX_SIZE);
+  assertInRange('renderBox', 'thickness', thickness, MIN_SIZE, MAX_SIZE);
   // thickness보다 작은 변은 프린터가 thickness로 늘려 인쇄하므로 thickness를 하한으로 사용
-  assertBoxRange('width', width, thickness, MAX_SIZE);
-  assertBoxRange('height', height, thickness, MAX_SIZE);
-  assertBoxRange('radius', radius, 0, MAX_RADIUS);
+  assertInRange('renderBox', 'width', width, thickness, MAX_SIZE);
+  assertInRange('renderBox', 'height', height, thickness, MAX_SIZE);
+  assertInRange('renderBox', 'radius', radius, 0, MAX_RADIUS);
 
   return (
     fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
     graphicBox({ width, height, borderThickness: thickness, lineColor, radius })
   );
-}
-
-/** `!(a && b)` 형태로 NaN도 범위 밖으로 처리 */
-function assertBoxRange(name: string, value: number, min: number, max: number): void {
-  if (!(value >= min && value <= max)) {
-    throw new Error(`renderBox: ${name}는 ${min}~${max} 사이여야 합니다. (${name}=${value})`);
-  }
 }

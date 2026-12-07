@@ -1,6 +1,7 @@
 import { fieldOrigin, graphicEllipse } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
+import { assertInRange, isInRange } from '../utils/assertInRange';
 
 const MIN_SIZE = 3;
 const MAX_SIZE = 4095;
@@ -26,16 +27,12 @@ export function renderEllipse(props: EllipseCoreProps): string {
     lineColor = COLOR.BLACK,
   } = props;
 
-  if (width < MIN_SIZE || width > MAX_SIZE || height < MIN_SIZE || height > MAX_SIZE) {
+  if (!isInRange(width, MIN_SIZE, MAX_SIZE) || !isInRange(height, MIN_SIZE, MAX_SIZE)) {
     throw new Error(
       `renderEllipse: width와 height는 ${MIN_SIZE}~${MAX_SIZE} 사이여야 합니다. (width=${width}, height=${height})`
     );
   }
-  if (thickness < MIN_THICKNESS || thickness > MAX_THICKNESS) {
-    throw new Error(
-      `renderEllipse: thickness는 ${MIN_THICKNESS}~${MAX_THICKNESS} 사이여야 합니다. (thickness=${thickness})`
-    );
-  }
+  assertInRange('renderEllipse', 'thickness', thickness, MIN_THICKNESS, MAX_THICKNESS);
 
   return (
     fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +

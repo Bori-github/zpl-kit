@@ -1,6 +1,7 @@
 import { defineCommand } from './base';
 import { ORIENTATION } from '../constants';
 import type { ObjectValues } from '../types';
+import { isInRange } from '../utils/assertInRange';
 
 /** ZPL `^BQ`의 `d`(에러 정정). `^FD` QR 데이터 첫 문자와 반드시 일치해야 함 */
 export type QrErrorCorrection = 'H' | 'Q' | 'M' | 'L';
@@ -24,7 +25,7 @@ const MAX_MAGNIFICATION = 100;
 export const barcodeQR = defineCommand<BarcodeQRParams>((params) => {
   const { orientation, model, magnification, errorCorrection, maskValue } = params;
 
-  if (magnification < MIN_MAGNIFICATION || magnification > MAX_MAGNIFICATION) {
+  if (!isInRange(magnification, MIN_MAGNIFICATION, MAX_MAGNIFICATION)) {
     throw new Error(
       `barcodeQR: magnification은 ${MIN_MAGNIFICATION}~${MAX_MAGNIFICATION}이어야 합니다. (magnification=${magnification})`
     );

@@ -1,6 +1,7 @@
 import { fieldBlock, fieldFont, fieldOrigin } from '../commands';
 import { ALIGN, ORIENTATION } from '../constants';
 import { ObjectValues, ZplElementContext } from '../types';
+import { assertInRange } from '../utils/assertInRange';
 import { escapedFieldData } from '../utils/escapedFieldData';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
@@ -57,14 +58,16 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
   if (text.length === 0) {
     throw new Error('renderFieldBlock: text는 빈 문자열일 수 없습니다.');
   }
-  if (!(blockWidth >= 1)) {
-    throw new Error(
-      `renderFieldBlock: blockWidth는 1 이상이어야 합니다. (blockWidth=${blockWidth})`
-    );
-  }
-  assertFieldBlockRange('maxLine', maxLine, 1, MAX_FIELD_BLOCK_VALUE);
-  assertFieldBlockRange('lineSpacing', lineSpacing, -MAX_FIELD_BLOCK_VALUE, MAX_FIELD_BLOCK_VALUE);
-  assertFieldBlockRange('indent', indent, 0, MAX_FIELD_BLOCK_VALUE);
+  assertInRange('renderFieldBlock', 'blockWidth', blockWidth, 1);
+  assertInRange('renderFieldBlock', 'maxLine', maxLine, 1, MAX_FIELD_BLOCK_VALUE);
+  assertInRange(
+    'renderFieldBlock',
+    'lineSpacing',
+    lineSpacing,
+    -MAX_FIELD_BLOCK_VALUE,
+    MAX_FIELD_BLOCK_VALUE
+  );
+  assertInRange('renderFieldBlock', 'indent', indent, 0, MAX_FIELD_BLOCK_VALUE);
 
   const blockText = text.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\&');
 
@@ -73,15 +76,6 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
     fieldBlock({ blockWidth, maxLine, lineSpacing, align, indent }) +
     escapedFieldData(`${blockText}\\&`)
   );
-}
-
-/** `!(a && b)` 형태로 NaN도 범위 밖으로 처리 */
-function assertFieldBlockRange(name: string, value: number, min: number, max: number): void {
-  if (!(value >= min && value <= max)) {
-    throw new Error(
-      `renderFieldBlock: ${name}는 ${min}~${max} 사이여야 합니다. (${name}=${value})`
-    );
-  }
 }
 
 function renderFieldOriginAndFont(props: TextCoreProps, context: ZplElementContext): string {
