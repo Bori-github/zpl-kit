@@ -1,6 +1,5 @@
-/** `NaN`은 모든 비교 연산이 `false`를 반환하므로 범위 밖으로 판정 */
 export function isInRange(value: number, min: number, max = Infinity): boolean {
-  return value >= min && value <= max;
+  return Number.isFinite(value) && value >= min && value <= max;
 }
 
 export function assertInRange(

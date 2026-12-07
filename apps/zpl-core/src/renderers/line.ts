@@ -1,6 +1,7 @@
 import { fieldOrigin, graphicBox } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
+import { assertInRange } from '../utils/assertInRange';
 
 const MIN_LENGTH = 1;
 const MIN_THICKNESS = 1;
@@ -24,14 +25,8 @@ export function renderLine(props: LineCoreProps): string {
     lineColor = COLOR.BLACK,
   } = props;
 
-  if (length < MIN_LENGTH) {
-    throw new Error(`renderLine: length는 ${MIN_LENGTH} 이상이어야 합니다. (length=${length})`);
-  }
-  if (thickness < MIN_THICKNESS) {
-    throw new Error(
-      `renderLine: thickness는 ${MIN_THICKNESS} 이상이어야 합니다. (thickness=${thickness})`
-    );
-  }
+  assertInRange('renderLine', 'length', length, MIN_LENGTH);
+  assertInRange('renderLine', 'thickness', thickness, MIN_THICKNESS);
 
   const graphic =
     direction === 'horizontal'

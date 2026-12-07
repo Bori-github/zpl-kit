@@ -1,6 +1,7 @@
 import { fieldOrigin, graphicDiagonal } from '../commands';
 import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
 import { ObjectValues } from '../types';
+import { assertInRange, isInRange } from '../utils/assertInRange';
 
 const MIN_THICKNESS = 1;
 const DIAGONAL_MIN = 3;
@@ -26,16 +27,12 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
     lineColor = COLOR.BLACK,
   } = props;
 
-  if (width < DIAGONAL_MIN || height < DIAGONAL_MIN) {
+  if (!isInRange(width, DIAGONAL_MIN) || !isInRange(height, DIAGONAL_MIN)) {
     throw new Error(
       `renderDiagonalLine: width와 height는 ${DIAGONAL_MIN} 이상이어야 합니다. (width=${width}, height=${height})`
     );
   }
-  if (thickness < MIN_THICKNESS) {
-    throw new Error(
-      `renderDiagonalLine: thickness는 ${MIN_THICKNESS} 이상이어야 합니다. (thickness=${thickness})`
-    );
-  }
+  assertInRange('renderDiagonalLine', 'thickness', thickness, MIN_THICKNESS);
 
   return (
     fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +

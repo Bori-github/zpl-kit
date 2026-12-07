@@ -1,6 +1,7 @@
 import { fieldOrigin, graphicCircle } from '../commands';
 import { COLOR } from '../constants';
 import { ObjectValues } from '../types';
+import { assertInRange } from '../utils/assertInRange';
 
 const MIN_DIAMETER = 3;
 const MAX_DIAMETER = 4095;
@@ -24,16 +25,8 @@ export function renderCircle(props: CircleCoreProps): string {
     lineColor = COLOR.BLACK,
   } = props;
 
-  if (diameter < MIN_DIAMETER || diameter > MAX_DIAMETER) {
-    throw new Error(
-      `renderCircle: diameter는 ${MIN_DIAMETER}~${MAX_DIAMETER} 사이여야 합니다. (diameter=${diameter})`
-    );
-  }
-  if (thickness < MIN_THICKNESS || thickness > MAX_THICKNESS) {
-    throw new Error(
-      `renderCircle: thickness는 ${MIN_THICKNESS}~${MAX_THICKNESS} 사이여야 합니다. (thickness=${thickness})`
-    );
-  }
+  assertInRange('renderCircle', 'diameter', diameter, MIN_DIAMETER, MAX_DIAMETER);
+  assertInRange('renderCircle', 'thickness', thickness, MIN_THICKNESS, MAX_THICKNESS);
 
   return (
     fieldOrigin({ offsetX: fieldOriginX, offsetY: fieldOriginY }) +
