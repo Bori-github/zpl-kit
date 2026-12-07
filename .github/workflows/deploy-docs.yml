@@ -2,11 +2,8 @@ name: Deploy Docs
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - 'docs/**'
-      - '.github/workflows/deploy-docs.yml'
+    tags:
+      - 'docs/v*'
   workflow_dispatch:
 
 # deploy 잡이 pages·id-token 권한을 자체 선언하므로 최상위는 읽기만 준다.
@@ -25,6 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+
+      - name: Check release ref
+        run: |
+          VERSION="$(node -p "require('./docs/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "docs/v${VERSION}" ]; then
+            echo "실행 ref(${GITHUB_REF_NAME})가 docs/v${VERSION}이 아닙니다" >&2
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v4
 

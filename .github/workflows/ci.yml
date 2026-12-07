@@ -68,8 +68,6 @@ jobs:
       - name: Run tests
         run: pnpm test
 
-      # docs는 tsconfig가 없어 `pnpm -r type-check`가 조용히 건너뛴다.
-      # 빌드가 이 패키지의 유일한 검증 수단이고, 없으면 깨진 MDX·설정이
-      # 머지된 뒤 deploy-docs에서야 드러난다.
+      # docs는 tsconfig가 없어 `pnpm -r type-check` 대상이 아니므로 빌드로 검증
       - name: Build docs
         run: pnpm docs:build
