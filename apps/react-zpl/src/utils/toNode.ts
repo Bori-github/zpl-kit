@@ -25,16 +25,8 @@ export function toLabelNode(element: ReactElement): LabelRootNode {
   return {
     type: 'label',
     props: element.props as LabelCoreProps,
-    children: collectChildNodes(element),
+    children: renderReactElement(element).flatMap(extractNodes),
   };
-}
-
-function collectChildNodes(element: ReactElement): ChildLabelNode[] {
-  const nodes: ChildLabelNode[] = [];
-  for (const child of renderReactElement(element)) {
-    nodes.push(...extractNodes(child));
-  }
-  return nodes;
 }
 
 function extractNodes(node: ReactNode): ChildLabelNode[] {
@@ -50,6 +42,8 @@ function extractNodes(node: ReactNode): ChildLabelNode[] {
 function toChildNode(node: ReactElement): ChildLabelNode | undefined {
   const nodeType = (node.type as { [ZPL_NODE_TYPE]?: ChildLabelNode['type'] })[ZPL_NODE_TYPE];
   switch (nodeType) {
+    case undefined:
+      return undefined;
     case 'text': {
       const { children, ...rest } = node.props as TextProps;
       const props: TextCoreProps = { text: toText('Text', children), ...rest };
@@ -60,23 +54,14 @@ function toChildNode(node: ReactElement): ChildLabelNode | undefined {
       const props: FieldBlockCoreProps = { text: toText('FieldBlock', children), ...rest };
       return { type: 'fieldBlock', props };
     }
-    case 'line':
-      return { type: 'line', props: node.props };
-    case 'box':
-      return { type: 'box', props: node.props };
-    case 'diagonalLine':
-      return { type: 'diagonalLine', props: node.props };
-    case 'circle':
-      return { type: 'circle', props: node.props };
-    case 'ellipse':
-      return { type: 'ellipse', props: node.props };
     case 'qrCode': {
       const { children, ...rest } = node.props as QrCodeProps;
       const props: QrCodeCoreProps = { text: toText('QrCode', children), ...rest };
       return { type: 'qrCode', props };
     }
+    // 도형은 props를 그대로 전달
     default:
-      return undefined;
+      return { type: nodeType, props: node.props } as ChildLabelNode;
   }
 }
 
