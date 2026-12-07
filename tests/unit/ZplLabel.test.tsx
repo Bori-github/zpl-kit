@@ -1,7 +1,7 @@
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
-import { Circle, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
+import { Circle, DiagonalLine, Ellipse, Line, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
 
 const children: ChildLabelNode[] = [
   { type: 'text', props: { text: 'A' } },
@@ -83,6 +83,22 @@ describe('ZplLabel', () => {
     const printField = (child: ReturnType<typeof createElement>) =>
       ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^FO.*\^FS/)?.[0];
 
+    it.each([
+      [
+        'Line',
+        createElement(Line, { length: 100, direction: 'horizontal' }),
+        '^FO0,0^GB100,1,1,B,0^FS',
+      ],
+      [
+        'DiagonalLine',
+        createElement(DiagonalLine, { width: 30, height: 30 }),
+        '^FO0,0^GD30,30,1,B,R^FS',
+      ],
+      ['Ellipse', createElement(Ellipse, { width: 80, height: 40 }), '^FO0,0^GE80,40,1,B^FS'],
+    ])('%s: 해당 노드 타입으로 변환', (_name, element, zpl) => {
+      expect(printField(element)).toBe(zpl);
+    });
+
     it('Text: 문자열, 숫자 자식(합계 {n}개)을 하나의 ^FD 데이터로 결합', () => {
       expect(printField(createElement(Text, null, '합계 ', 5, '개'))).toBe(
         '^FO0,0^AJN,30,30^FD합계 5개^FS'
@@ -111,6 +127,30 @@ describe('ZplLabel', () => {
       expect(() => printField(createElement(QrCode, null))).toThrow(
         'QrCode: 자식은 비어 있을 수 없습니다.'
       );
+    });
+
+    it('displayName이 같은 다른 컴포넌트는 ZPL 요소로 처리하지 않고 자식만 변환', () => {
+      const OtherBox = ({ children }: { children?: ReactNode }) => children;
+      OtherBox.displayName = 'Box';
+
+      expect(printField(createElement(OtherBox, null, createElement(Text, null, 'A')))).toBe(
+        '^FO0,0^AJN,30,30^FDA^FS'
+      );
+    });
+
+    it('사용자 컴포넌트는 렌더링 결과의 ZPL 요소를 변환', () => {
+      const Price = ({ value }: { value: number }) => createElement(Text, null, value, '원');
+
+      expect(printField(createElement(Price, { value: 1000 }))).toBe(
+        '^FO0,0^AJN,30,30^FD1000원^FS'
+      );
+    });
+
+    it('다른 패키지 사본의 컴포넌트도 Symbol.for 표시로 변환', () => {
+      const CopiedText = () => null;
+      Object.assign(CopiedText, { [Symbol.for('zpl-kit.nodeType')]: 'text' });
+
+      expect(printField(createElement(CopiedText, null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
     });
   });
 });

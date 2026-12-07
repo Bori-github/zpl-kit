@@ -2,6 +2,7 @@ import { PropsWithChildren } from 'react';
 
 import { ORIENTATION } from '@zpl-kit/zpl-core';
 import { ObjectValues } from '../types';
+import { ZPL_NODE_TYPE } from '../utils';
 
 interface BaseTextProps extends PropsWithChildren {
   fieldOriginX?: number;
@@ -30,3 +31,4 @@ export const Text = ({ children }: TextProps) => {
 };
 
 Text.displayName = 'Text';
+Text[ZPL_NODE_TYPE] = 'text';
