@@ -29,7 +29,9 @@ argument-hint: '[base 브랜치 — 생략 시 main]'
 7. **공개 패키지 영향** — 템플릿 항목별 판정 기준
    - 공개 API 변경: 두 패키지의 `src/index.ts`와 재export 경로의 diff로 판단
    - ZPL 출력 변경: 이 저장소의 breaking change 판정 기준
-   - 버전 및 태그: `zpl-core/vX.Y.Z`, `react-zpl/vX.Y.Z` 태그 push가 npm 배포 워크플로를 실행
+   - 버전 및 태그
+     - `zpl-core/vX.Y.Z`, `react-zpl/vX.Y.Z`: 태그 push가 npm 배포 워크플로를 실행
+     - `docs/vX.Y.Z`: 태그 push가 문서 배포 워크플로를 실행
 8. **검증** — `pnpm verify` 실행. 실행하지 못했으면 그 사유를 기록. 통과 여부 추정 기록 금지
 9. **라벨** — `gh label list`로 조회한 저장소 라벨 중에서 선택. 적합한 라벨이 명확하지 않으면 임의로 선택하지 않고 사용자에게 확인
 10. **다이어그램(mermaid)** — 기본적으로 **포함하지 않음**. 변경 이해에 필요하지 않은 다이어그램은 리뷰 비용만 증가. 렌더링 파이프라인(React 트리 → `LabelRootNode` → ZPL 문자열)의 흐름 자체가 변경된 PR에 한해 `flowchart` 하나를 본문에 포함

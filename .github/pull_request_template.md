@@ -33,7 +33,7 @@
 
 - 공개 API 변경: <없음 / 추가 / 시그니처 변경 / 제거>
 - 생성되는 ZPL 출력 변경: <없음 / 있음 — 변경된 명령과 내용>
-- 버전, 태그 필요: <불필요 / `zpl-core/vX.Y.Z` / `react-zpl/vX.Y.Z`>
+- 버전, 태그 필요: <불필요 / `zpl-core/vX.Y.Z` / `react-zpl/vX.Y.Z` / `docs/vX.Y.Z`>
 
 ## 설계, 결정
 
