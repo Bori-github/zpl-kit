@@ -1,0 +1,31 @@
+# renderBox
+
+상자를 그립니다. 내부적으로 `^GB` (graphicBox) 명령어를 사용합니다.
+
+```ts
+function renderBox(props: BoxCoreProps): string;
+```
+
+## 사용 예시
+
+```ts
+import { renderBox } from '@zpl-kit/zpl-core';
+
+// 둥근 테두리 상자
+const outline = renderBox({ width: 120, height: 60, thickness: 2, radius: 4 });
+
+// 안쪽까지 채운 상자
+const filled = renderBox({ width: 120, height: 60, thickness: 60, fieldOriginY: 80 });
+```
+
+## Props
+
+| 속성           | 타입         | 기본값 | 설명                                                                               |
+| -------------- | ------------ | ------ | ---------------------------------------------------------------------------------- |
+| `width`        | `number`     | 필수   | 너비 (dots, `thickness`~32000)                                                     |
+| `height`       | `number`     | 필수   | 높이 (dots, `thickness`~32000)                                                     |
+| `fieldOriginX` | `number`     | `0`    | X 좌표                                                                             |
+| `fieldOriginY` | `number`     | `0`    | Y 좌표                                                                             |
+| `thickness`    | `number`     | `1`    | 테두리 두께 (dots, 1~32000). 짧은 변의 절반 이상이면 안쪽까지 `lineColor`로 채워짐 |
+| `lineColor`    | `'B' \| 'W'` | `'B'`  | 색상                                                                               |
+| `radius`       | `number`     | `0`    | 모서리 둥글기 (0~8, 0은 직각)                                                      |
