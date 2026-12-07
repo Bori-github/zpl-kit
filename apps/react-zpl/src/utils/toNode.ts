@@ -43,13 +43,8 @@ function extractNodes(node: ReactNode): ChildLabelNode[] {
   const childNode = toChildNode(node);
   if (childNode) return [childNode];
 
-  // ZPL 컴포넌트가 아닌 경우 (div 등) children을 재귀 탐색
-  const children = node.props?.children;
-  if (children) {
-    return Children.toArray(children).flatMap(extractNodes);
-  }
-
-  return [];
+  // ZPL 컴포넌트가 아니면 사용자 컴포넌트는 렌더링 결과를, div 등은 children을 재귀 탐색
+  return renderReactElement(node).flatMap(extractNodes);
 }
 
 function toChildNode(node: ReactElement): ChildLabelNode | undefined {

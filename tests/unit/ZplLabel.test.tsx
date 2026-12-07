@@ -122,6 +122,14 @@ describe('ZplLabel', () => {
       );
     });
 
+    it('사용자 컴포넌트는 렌더링 결과의 ZPL 요소를 변환', () => {
+      const Price = ({ value }: { value: number }) => createElement(Text, null, value, '원');
+
+      expect(printField(createElement(Price, { value: 1000 }))).toBe(
+        '^FO0,0^AJN,30,30^FD1000원^FS'
+      );
+    });
+
     it('다른 패키지 사본의 컴포넌트도 Symbol.for 표시로 변환', () => {
       const CopiedText = () => null;
       Object.assign(CopiedText, { [Symbol.for('zpl-kit.nodeType')]: 'text' });
