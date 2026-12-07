@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 import { Circle, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
@@ -111,6 +111,22 @@ describe('ZplLabel', () => {
       expect(() => printField(createElement(QrCode, null))).toThrow(
         'QrCode: 자식은 비어 있을 수 없습니다.'
       );
+    });
+
+    it('displayName이 같은 다른 컴포넌트는 ZPL 요소로 처리하지 않고 자식만 변환', () => {
+      const OtherBox = ({ children }: { children?: ReactNode }) => children;
+      OtherBox.displayName = 'Box';
+
+      expect(printField(createElement(OtherBox, null, createElement(Text, null, 'A')))).toBe(
+        '^FO0,0^AJN,30,30^FDA^FS'
+      );
+    });
+
+    it('다른 패키지 사본의 컴포넌트도 Symbol.for 표시로 변환', () => {
+      const CopiedText = () => null;
+      Object.assign(CopiedText, { [Symbol.for('zpl-kit.nodeType')]: 'text' });
+
+      expect(printField(createElement(CopiedText, null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
     });
   });
 });

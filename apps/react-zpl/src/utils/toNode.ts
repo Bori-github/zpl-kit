@@ -12,6 +12,9 @@ import {
 import type { FieldBlockProps, QrCodeProps, TextProps } from '../components';
 import { renderReactElement } from './render';
 
+/** 컴포넌트가 변환될 노드 타입. Symbol.for 키라 패키지 사본이 여러 개여도 같은 값 */
+export const ZPL_NODE_TYPE = Symbol.for('zpl-kit.nodeType');
+
 /**
  * ReactElement 트리를 LabelRootNode로 변환한다.
  *
@@ -37,8 +40,7 @@ function collectChildNodes(element: ReactElement): ChildLabelNode[] {
 function extractNodes(node: ReactNode): ChildLabelNode[] {
   if (!isValidElement(node)) return [];
 
-  const displayName = (node.type as { displayName?: string }).displayName;
-  const childNode = toChildNode(node, displayName);
+  const childNode = toChildNode(node);
   if (childNode) return [childNode];
 
   // ZPL 컴포넌트가 아닌 경우 (div 등) children을 재귀 탐색
@@ -50,32 +52,30 @@ function extractNodes(node: ReactNode): ChildLabelNode[] {
   return [];
 }
 
-function toChildNode(
-  node: ReactElement,
-  displayName: string | undefined
-): ChildLabelNode | undefined {
-  switch (displayName) {
-    case 'Text': {
+function toChildNode(node: ReactElement): ChildLabelNode | undefined {
+  const nodeType = (node.type as { [ZPL_NODE_TYPE]?: ChildLabelNode['type'] })[ZPL_NODE_TYPE];
+  switch (nodeType) {
+    case 'text': {
       const { children, ...rest } = node.props as TextProps;
       const props: TextCoreProps = { text: toText('Text', children), ...rest };
       return { type: 'text', props };
     }
-    case 'FieldBlock': {
+    case 'fieldBlock': {
       const { children, ...rest } = node.props as FieldBlockProps;
       const props: FieldBlockCoreProps = { text: toText('FieldBlock', children), ...rest };
       return { type: 'fieldBlock', props };
     }
-    case 'Line':
+    case 'line':
       return { type: 'line', props: node.props };
-    case 'Box':
+    case 'box':
       return { type: 'box', props: node.props };
-    case 'DiagonalLine':
+    case 'diagonalLine':
       return { type: 'diagonalLine', props: node.props };
-    case 'Circle':
+    case 'circle':
       return { type: 'circle', props: node.props };
-    case 'Ellipse':
+    case 'ellipse':
       return { type: 'ellipse', props: node.props };
-    case 'QrCode': {
+    case 'qrCode': {
       const { children, ...rest } = node.props as QrCodeProps;
       const props: QrCodeCoreProps = { text: toText('QrCode', children), ...rest };
       return { type: 'qrCode', props };
