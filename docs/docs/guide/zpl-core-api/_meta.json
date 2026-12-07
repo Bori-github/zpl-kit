@@ -3,6 +3,7 @@
   "render-text",
   "render-field-block",
   "render-line",
+  "render-box",
   "render-diagonal-line",
   "render-circle",
   "render-ellipse",

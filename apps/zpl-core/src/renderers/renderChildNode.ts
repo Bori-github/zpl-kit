@@ -1,4 +1,5 @@
 import { ChildLabelNode, ZplElementContext } from '../types';
+import { renderBox } from './box';
 import { renderCircle } from './circle';
 import { renderDiagonalLine } from './diagonalLine';
 import { renderEllipse } from './ellipse';
@@ -18,6 +19,8 @@ export function renderChildNode(node: ChildLabelNode, context: ZplElementContext
       return renderFieldBlock(node.props, context);
     case 'line':
       return renderLine(node.props);
+    case 'box':
+      return renderBox(node.props);
     case 'diagonalLine':
       return renderDiagonalLine(node.props);
     case 'circle':

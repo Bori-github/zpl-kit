@@ -1,6 +1,7 @@
 export * from './label';
 export * from './text';
 export * from './line';
+export * from './box';
 export * from './diagonalLine';
 export * from './circle';
 export * from './ellipse';
