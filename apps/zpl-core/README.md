@@ -70,16 +70,20 @@ const zpl = renderLabel({
 | `defaultFontName`                       | `string`      | `'J'`         | 기본 폰트             |
 | `defaultFontWidth`, `defaultFontHeight` | `number`      | `30`          | 기본 폰트 크기 (도트) |
 
-`children`에 넣을 수 있는 노드는 6종입니다.
+`children`에 넣을 수 있는 노드는 다음과 같습니다.
 
-| `type`         | 렌더러               | ZPL               |
-| -------------- | -------------------- | ----------------- |
-| `text`         | `renderText`         | `^A` `^FH` `^FD`  |
-| `line`         | `renderLine`         | `^GB`             |
-| `diagonalLine` | `renderDiagonalLine` | `^GD`             |
-| `circle`       | `renderCircle`       | `^GC`             |
-| `ellipse`      | `renderEllipse`      | `^GE`             |
-| `qrCode`       | `renderQrCode`       | `^BQ` `^FH` `^FD` |
+| `type`         | 렌더러               | ZPL                    | 두 번째 인자(context) |
+| -------------- | -------------------- | ---------------------- | --------------------- |
+| `text`         | `renderText`         | `^A` `^FH` `^FD`       | 받음                  |
+| `fieldBlock`   | `renderFieldBlock`   | `^A` `^FB` `^FH` `^FD` | 받음                  |
+| `line`         | `renderLine`         | `^GB`                  | —                     |
+| `diagonalLine` | `renderDiagonalLine` | `^GD`                  | —                     |
+| `circle`       | `renderCircle`       | `^GC`                  | —                     |
+| `ellipse`      | `renderEllipse`      | `^GE`                  | —                     |
+| `qrCode`       | `renderQrCode`       | `^BQ` `^FH` `^FD`      | 받음                  |
+
+- `^FH`는 데이터에 `^`, `~`가 있을 때만 붙고, 해당 문자를 16진수 값으로 이스케이프합니다.
+- context를 받는 렌더러는 라벨의 기본 폰트·방향을 상속받습니다.
 
 각 렌더러는 개별로도 호출할 수 있습니다. 조합을 직접 제어하고 싶을 때 씁니다.
 
@@ -89,10 +93,6 @@ import { createLabelContext, renderText } from '@zpl-kit/zpl-core';
 const context = createLabelContext({ width: 400, height: 300 });
 const field = renderText({ text: 'hello', fieldOriginX: 10, fieldOriginY: 10 }, context);
 ```
-
-`renderText`, `renderQrCode`는 데이터에 `^`, `~`가 있으면 `^FH`를 붙이고 16진수 값으로 이스케이프합니다.
-
-`renderText`·`renderQrCode`는 라벨의 기본 폰트·방향을 상속받으므로 두 번째 인자로 컨텍스트를 받습니다. 나머지 렌더러는 props만 받습니다.
 
 ## 커맨드 계층
 
