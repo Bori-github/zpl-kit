@@ -64,6 +64,18 @@ describe('Line', () => {
         'thickness는 1 이상이어야 합니다'
       );
     });
+
+    it('length가 NaN이면 에러 throw', () => {
+      expect(() => renderLine({ length: NaN, direction: 'horizontal' })).toThrow(
+        'renderLine: length는 1 이상이어야 합니다. (length=NaN)'
+      );
+    });
+
+    it('length가 Infinity이면 에러 throw', () => {
+      expect(() => renderLine({ length: Infinity, direction: 'horizontal' })).toThrow(
+        'renderLine: length는 1 이상이어야 합니다. (length=Infinity)'
+      );
+    });
   });
 
   describe('displayName', () => {

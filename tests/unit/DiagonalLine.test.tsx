@@ -52,6 +52,21 @@ describe('DiagonalLine', () => {
         'thickness는 1 이상이어야 합니다'
       );
     });
+
+    it('width, thickness가 NaN이면 에러 throw', () => {
+      expect(() => renderDiagonalLine({ width: NaN, height: 30 })).toThrow(
+        'width와 height는 3 이상이어야 합니다'
+      );
+      expect(() => renderDiagonalLine({ width: 30, height: 30, thickness: NaN })).toThrow(
+        'renderDiagonalLine: thickness는 1 이상이어야 합니다. (thickness=NaN)'
+      );
+    });
+
+    it('width가 Infinity이면 에러 throw', () => {
+      expect(() => renderDiagonalLine({ width: Infinity, height: 30 })).toThrow(
+        'width와 height는 3 이상이어야 합니다'
+      );
+    });
   });
 
   describe('displayName', () => {

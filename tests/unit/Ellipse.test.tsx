@@ -56,6 +56,15 @@ describe('Ellipse', () => {
         'thickness는 1~4095 사이여야 합니다'
       );
     });
+
+    it('width, thickness가 NaN이면 에러 throw', () => {
+      expect(() => renderEllipse({ width: NaN, height: 40 })).toThrow(
+        'width와 height는 3~4095 사이여야 합니다'
+      );
+      expect(() => renderEllipse({ width: 80, height: 40, thickness: NaN })).toThrow(
+        'renderEllipse: thickness는 1~4095 사이여야 합니다. (thickness=NaN)'
+      );
+    });
   });
 
   describe('displayName', () => {
