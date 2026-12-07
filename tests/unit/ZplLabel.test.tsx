@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
-import { Circle, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
+import { Circle, DiagonalLine, Ellipse, Line, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
 
 const children: ChildLabelNode[] = [
   { type: 'text', props: { text: 'A' } },
@@ -82,6 +82,22 @@ describe('ZplLabel', () => {
 
     const printField = (child: ReturnType<typeof createElement>) =>
       ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^FO.*\^FS/)?.[0];
+
+    it.each([
+      [
+        'Line',
+        createElement(Line, { length: 100, direction: 'horizontal' }),
+        '^FO0,0^GB100,1,1,B,0^FS',
+      ],
+      [
+        'DiagonalLine',
+        createElement(DiagonalLine, { width: 30, height: 30 }),
+        '^FO0,0^GD30,30,1,B,R^FS',
+      ],
+      ['Ellipse', createElement(Ellipse, { width: 80, height: 40 }), '^FO0,0^GE80,40,1,B^FS'],
+    ])('%s: 해당 노드 타입으로 변환', (_name, element, zpl) => {
+      expect(printField(element)).toBe(zpl);
+    });
 
     it('Text: 문자열, 숫자 자식(합계 {n}개)을 하나의 ^FD 데이터로 결합', () => {
       expect(printField(createElement(Text, null, '합계 ', 5, '개'))).toBe(
