@@ -2,6 +2,7 @@ import {
   CircleCoreProps,
   DiagonalLineCoreProps,
   EllipseCoreProps,
+  FieldBlockCoreProps,
   LabelCoreProps,
   LineCoreProps,
   QrCodeCoreProps,
@@ -10,6 +11,7 @@ import {
 
 export type ChildLabelNode =
   | { type: 'text'; props: TextCoreProps }
+  | { type: 'fieldBlock'; props: FieldBlockCoreProps }
   | { type: 'line'; props: LineCoreProps }
   | { type: 'diagonalLine'; props: DiagonalLineCoreProps }
   | { type: 'circle'; props: CircleCoreProps }

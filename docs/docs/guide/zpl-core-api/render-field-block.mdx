@@ -1,0 +1,44 @@
+# renderFieldBlock
+
+여러 줄 텍스트를 ZPL 필드 명령어로 변환합니다. `^FB` 명령어로 블록 너비를 넘는 텍스트를 자동으로 줄바꿈하고, 블록 안에서 정렬합니다.
+
+```ts
+function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElementContext): string;
+```
+
+## 사용 예시
+
+```ts
+import { renderFieldBlock, createLabelContext } from '@zpl-kit/zpl-core';
+
+const context = createLabelContext({ width: 400, height: 200 });
+
+const zpl = renderFieldBlock(
+  {
+    text: '첫째 줄\n둘째 줄',
+    fieldOriginX: 10,
+    fieldOriginY: 10,
+    blockWidth: 300,
+    maxLine: 2,
+    align: 'C',
+  },
+  context
+);
+```
+
+## 줄바꿈
+
+- `\n`(또는 `\r\n`)으로 줄을 나눕니다.
+- `maxLine`보다 줄이 많으면 넘치는 줄이 마지막 줄에 겹쳐 인쇄됩니다.
+
+## Props
+
+[renderText](/guide/zpl-core-api/render-text)의 Props와 아래 속성을 함께 사용합니다.
+
+| 속성          | 타입                       | 기본값 | 설명                                       |
+| ------------- | -------------------------- | ------ | ------------------------------------------ |
+| `blockWidth`  | `number`                   | 필수   | 블록 너비 (도트, 1 이상)                   |
+| `maxLine`     | `number`                   | 필수   | 최대 줄 수 (1~9999)                        |
+| `lineSpacing` | `number`                   | `0`    | 줄 사이에 더할 간격 (도트, -9999~9999)     |
+| `align`       | `'L' \| 'C' \| 'R' \| 'J'` | `'L'`  | 정렬 (왼쪽, 가운데, 오른쪽, 양쪽)          |
+| `indent`      | `number`                   | `0`    | 둘째 줄부터 적용할 들여쓰기 (도트, 0~9999) |

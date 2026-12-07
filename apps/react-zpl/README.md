@@ -61,15 +61,16 @@ ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌
 
 ## 컴포넌트
 
-| 컴포넌트       | ZPL               | 용도                                        |
-| -------------- | ----------------- | ------------------------------------------- |
-| `ZplLabel`     | `^XA` `^XZ`       | 라벨 루트. 크기·기본 폰트·인코딩을 정합니다 |
-| `Text`         | `^A` `^FH` `^FD`  | 텍스트                                      |
-| `Line`         | `^GB`             | 수평·수직선                                 |
-| `DiagonalLine` | `^GD`             | 대각선                                      |
-| `Circle`       | `^GC`             | 원                                          |
-| `Ellipse`      | `^GE`             | 타원                                        |
-| `QrCode`       | `^BQ` `^FH` `^FD` | QR 코드                                     |
+| 컴포넌트       | ZPL                    | 용도                                        | children    |
+| -------------- | ---------------------- | ------------------------------------------- | ----------- |
+| `ZplLabel`     | `^XA` `^XZ`            | 라벨 루트. 크기·기본 폰트·인코딩을 정합니다 | 컴포넌트    |
+| `Text`         | `^A` `^FH` `^FD`       | 텍스트                                      | 출력할 내용 |
+| `FieldBlock`   | `^A` `^FB` `^FH` `^FD` | 여러 줄 텍스트                              | 출력할 내용 |
+| `Line`         | `^GB`                  | 수평·수직선                                 | —           |
+| `DiagonalLine` | `^GD`                  | 대각선                                      | —           |
+| `Circle`       | `^GC`                  | 원                                          | —           |
+| `Ellipse`      | `^GE`                  | 타원                                        | —           |
+| `QrCode`       | `^BQ` `^FH` `^FD`      | QR 코드                                     | 담을 데이터 |
 
 `ZplLabel`의 주요 props:
 
@@ -80,8 +81,6 @@ ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌
 | `offsetX`, `offsetY`                    | `number` | `0`    | 라벨 원점 이동        |
 | `defaultFontName`                       | `string` | `'J'`  | 기본 폰트             |
 | `defaultFontWidth`, `defaultFontHeight` | `number` | `30`   | 기본 폰트 크기 (도트) |
-
-`Text`·`QrCode`는 내용을 children으로 받습니다. 나머지는 props만 씁니다.
 
 ## 검증
 

@@ -1,6 +1,7 @@
 [
   "render-label",
   "render-text",
+  "render-field-block",
   "render-line",
   "render-diagonal-line",
   "render-circle",
