@@ -1,20 +1,11 @@
-import { graphicBox } from '../commands';
-import { COLOR } from '../constants';
-import { ObjectValues } from '../types';
-import { assertInRange } from '../utils/assertInRange';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
+import { graphicBox } from '../../shared/commands';
+import { COLOR } from '../../shared/constants';
+import { assertInRange } from '../../shared/utils/assertInRange';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { LineCoreProps } from './types';
 
 const MIN_LENGTH = 1;
 const MIN_THICKNESS = 1;
-
-export interface LineCoreProps {
-  direction: 'horizontal' | 'vertical';
-  length: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
 
 export function renderLine(props: LineCoreProps): string {
   const {

@@ -1,21 +1,11 @@
-import { graphicBox } from '../commands';
-import { COLOR } from '../constants';
-import { ObjectValues } from '../types';
-import { assertInRange, MAX_DOTS } from '../utils/assertInRange';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
+import { graphicBox } from '../../shared/commands';
+import { COLOR } from '../../shared/constants';
+import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { BoxCoreProps } from './types';
 
 const MIN_SIZE = 1;
 const MAX_RADIUS = 8;
-
-export interface BoxCoreProps {
-  width: number;
-  height: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-  radius?: number;
-}
 
 /** 테두리는 안쪽으로 그려지므로 `thickness`가 짧은 변의 절반 이상이면 안쪽까지 `lineColor`로 채워짐 */
 export function renderBox(props: BoxCoreProps): string {
