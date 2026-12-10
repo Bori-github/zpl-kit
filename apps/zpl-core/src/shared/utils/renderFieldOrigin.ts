@@ -1,4 +1,4 @@
-import { fieldOrigin } from '../../commands';
+import { fieldOrigin } from '../commands';
 import { assertInRange, MAX_DOTS } from './assertInRange';
 
 export function renderFieldOrigin(rendererName: string, x: number, y: number): string {

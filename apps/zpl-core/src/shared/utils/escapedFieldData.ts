@@ -1,4 +1,4 @@
-import { fieldData, fieldHexIndicator } from '../../commands';
+import { fieldData, fieldHexIndicator } from '../commands';
 
 /** `^FH` 적용 시 `_`가 16진수 표시자(hexadecimal indicator)로 해석되므로 `_`도 이스케이프 */
 export function escapedFieldData(text: string): string {
