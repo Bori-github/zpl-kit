@@ -6,5 +6,5 @@ export const UNITS = {
 export type LengthUnit = keyof typeof UNITS;
 
 export function mmToInch(mm: number): number {
-  return mm / 25.4;
+  return mm / UNITS.in.mmPerUnit;
 }

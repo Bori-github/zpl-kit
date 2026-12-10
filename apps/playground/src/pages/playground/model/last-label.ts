@@ -1,5 +1,5 @@
 import { isValidDpmm, LABEL_MAX_MM } from '../api/labelary';
-import type { LengthUnit } from '../lib/units';
+import { UNITS, type LengthUnit } from '../lib/units';
 import type { LabelaryDpmm, LabelaryQuality, LabelaryRotation } from './types';
 
 const SAVE_LAST_LABEL_KEY = 'zpl-kit.save-last-label';
@@ -25,7 +25,7 @@ export function sanitizeLabel(data: unknown): Partial<LastLabel> {
   if (isSize(d.widthMm)) label.widthMm = d.widthMm;
   if (isSize(d.heightMm)) label.heightMm = d.heightMm;
   if (isValidDpmm(d.dpmm)) label.dpmm = d.dpmm;
-  if (['mm', 'cm', 'in'].includes(d.unit as string)) label.unit = d.unit as LengthUnit;
+  if (Object.keys(UNITS).includes(d.unit as string)) label.unit = d.unit as LengthUnit;
   if (['Grayscale', 'Bitonal'].includes(d.quality as string))
     label.quality = d.quality as LabelaryQuality;
   if ([0, 90, 180, 270].includes(d.rotation as number))
