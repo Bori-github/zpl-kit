@@ -1,7 +1,7 @@
-import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
-import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
-import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { ZplElementContext } from '../../shared/types';
+import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
+import { escapedFieldData } from '../../shared/utils/escapedFieldData';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { fieldBlock, fieldFont } from './commands';
 import { FieldBlockCoreProps, TextCoreProps } from './types';
 

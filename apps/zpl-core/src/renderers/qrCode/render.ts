@@ -1,7 +1,7 @@
 import { ORIENTATION } from '../../shared/constants';
 import { ZplElementContext } from '../../shared/types';
-import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { barcodeQR } from './commands';
 import { QrCodeCoreProps } from './types';
 
