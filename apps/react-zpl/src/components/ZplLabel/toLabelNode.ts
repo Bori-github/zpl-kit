@@ -2,7 +2,7 @@ import { isValidElement, ReactElement, ReactNode } from 'react';
 
 import { ChildLabelNode, LabelRootNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 
-import { ZPL_TO_NODE } from './nodeType';
+import { ZPL_TO_NODE } from '../../shared/nodeType';
 import { renderReactElement } from './render';
 
 /**

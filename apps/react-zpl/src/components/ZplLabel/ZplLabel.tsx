@@ -1,7 +1,7 @@
 import { ReactElement } from 'react';
 
 import { renderLabel } from '@zpl-kit/zpl-core';
-import { toLabelNode } from '../../shared/toNode';
+import { toLabelNode } from './toLabelNode';
 import type { ZplElement, ZplLabelProps } from './types';
 
 interface ZplLabelComponent extends ZplElement<ZplLabelProps> {
