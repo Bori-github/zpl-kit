@@ -1,6 +1,6 @@
 import axios, { isAxiosError, isCancel } from 'axios';
 
-import { mmToInch } from '@/shared/lib/units';
+import { mmToInch } from '@/shared/lib';
 import { parseZplWarnings } from '@/entities/label/zpl-warnings';
 import type {
   FetchLabelaryPngParams,

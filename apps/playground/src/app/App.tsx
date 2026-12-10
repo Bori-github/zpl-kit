@@ -5,7 +5,7 @@ import { PreviewToolbar, type DownloadOption } from '@/widgets/PreviewToolbar';
 import { ProblemPanel } from '@/widgets/ProblemPanel';
 import { ZplInput } from '@/widgets/ZplInput';
 import { MediaSettings } from '@/widgets/MediaSettings';
-import type { LengthUnit } from '@/shared/lib/units';
+import type { LengthUnit } from '@/shared/lib';
 import { ZplPreview } from '@/widgets/ZplPreview';
 import { useZplPreview } from '@/features/zpl-preview/use-zpl-preview';
 import { fetchLabelaryPng } from '@/entities/label/labelary';
