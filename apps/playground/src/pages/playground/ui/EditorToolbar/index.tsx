@@ -1,4 +1,5 @@
-import { CopyIcon, FormatIcon } from '@/shared/assets';
+import CopyIcon from './copy.svg?react';
+import FormatIcon from './format.svg?react';
 import { Button, CopyButton } from '@/shared/ui';
 
 interface EditorToolbarProps {
