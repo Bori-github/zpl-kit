@@ -1,6 +1,6 @@
 import { DownloadIcon } from '@/shared/assets';
 import { Button, SegmentedControl } from '@/shared/ui';
-import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '@/entities/label/types';
+import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '../../model/types';
 
 export interface DownloadOption {
   label: string;

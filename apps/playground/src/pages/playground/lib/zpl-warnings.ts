@@ -1,4 +1,4 @@
-import type { ZplWarning } from '@/entities/label/types';
+import type { ZplWarning } from '../model/types';
 
 const FIELDS_PER_WARNING = 5;
 const NEWLINE = 0x0a;

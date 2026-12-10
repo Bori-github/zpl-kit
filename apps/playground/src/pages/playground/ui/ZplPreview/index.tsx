@@ -1,4 +1,4 @@
-import type { LabelaryDpmm, LabelaryRotation, ZplPreviewError } from '@/entities/label/types';
+import type { LabelaryDpmm, LabelaryRotation, ZplPreviewError } from '../../model/types';
 
 interface ZplPreviewProps {
   imageUrl: string | null;

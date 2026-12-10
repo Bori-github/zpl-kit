@@ -1,5 +1,5 @@
 import { AlertTriangleIcon } from '@/shared/assets';
-import type { ZplWarning } from '@/entities/label/types';
+import type { ZplWarning } from '../../model/types';
 
 interface ProblemPanelProps {
   warnings: ZplWarning[];

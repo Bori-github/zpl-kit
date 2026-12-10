@@ -1,27 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EditorToolbar } from '@/widgets/EditorToolbar';
-import { Header } from '@/widgets/Header';
-import { PreviewToolbar, type DownloadOption } from '@/widgets/PreviewToolbar';
-import { ProblemPanel } from '@/widgets/ProblemPanel';
-import { ZplInput } from '@/widgets/ZplInput';
-import { MediaSettings } from '@/widgets/MediaSettings';
+import { EditorToolbar } from './EditorToolbar';
+import { Header } from './Header';
+import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
+import { ProblemPanel } from './ProblemPanel';
+import { ZplInput } from './ZplInput';
+import { MediaSettings } from './MediaSettings';
 import type { LengthUnit } from '@/shared/lib';
-import { ZplPreview } from '@/widgets/ZplPreview';
-import { useZplPreview } from '@/features/zpl-preview/use-zpl-preview';
-import { fetchLabelaryPng } from '@/entities/label/labelary';
+import { ZplPreview } from './ZplPreview';
+import { useZplPreview } from '../model/use-zpl-preview';
+import { fetchLabelaryPng } from '../api/labelary';
 import {
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
   storeSaveLastLabel,
   type LastLabel,
-} from '@/entities/label/last-label';
+} from '../model/last-label';
 import {
   buildShareUrl,
   clearSharedLabel,
   readSharedLabel,
   SHARE_URL_MAX_LENGTH,
-} from '@/entities/label/share-link';
+} from '../model/share-link';
 import type {
   Example,
   FetchLabelaryPngParams,
@@ -30,8 +30,8 @@ import type {
   LabelaryQuality,
   LabelaryRotation,
   ZplPreviewError,
-} from '@/entities/label/types';
-import examples from '@/entities/label/examples.json';
+} from '../model/types';
+import examples from '../config/examples.json';
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -46,7 +46,7 @@ const EXAMPLES = examples as Example[];
 const THROTTLE_MS = 400;
 const STORE_DELAY_MS = 300;
 
-export default function App() {
+export function PlaygroundPage() {
   const [exampleId, setExampleId] = useState('');
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
   const [initial] = useState(() => readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}));
