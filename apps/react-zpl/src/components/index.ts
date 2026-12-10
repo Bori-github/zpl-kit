@@ -9,4 +9,5 @@ export * from './FieldBlock/FieldBlock';
 export type * from './FieldBlock/types';
 export * from './Circle';
 export * from './Ellipse';
-export * from './QrCode';
+export * from './QrCode/QrCode';
+export type * from './QrCode/types';
