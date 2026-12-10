@@ -4,7 +4,7 @@ import { Children, ComponentClass, FunctionComponent, ReactElement, ReactNode } 
  * React 엘리먼트를 렌더링하여 ReactNode 배열로 변환하는 함수
  *
  * 이 함수는 React 엘리먼트를 받아서 실제 렌더링된 결과를 배열 형태로 반환합니다.
- * 함수 컴포넌트, 클래스 컴포넌트, 그리고 일반 엘리먼트를 모두 처리할 수 있습니다.
+ * 함수 컴포넌트, 클래스 컴포넌트, 그리고 일반 엘리먼트를 모두 처리합니다.
  * 단순히 JSX를 렌더링하는 용도로 사용되며, 실제 React 렌더링 트리와는 별개입니다.
  *
  * ### 동작 방식
