@@ -1,6 +1,4 @@
 export { default as AlertTriangleIcon } from './icons/alert-triangle.svg?react';
-export { default as CheckIcon } from './icons/check.svg?react';
-export { default as ChevronDownIcon } from './icons/chevron-down.svg?react';
 export { default as CommandIcon } from './icons/command.svg?react';
 export { default as CopyIcon } from './icons/copy.svg?react';
 export { default as DownloadIcon } from './icons/download.svg?react';
