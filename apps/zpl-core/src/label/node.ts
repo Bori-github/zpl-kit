@@ -1,0 +1,59 @@
+import { ZplElementContext } from '../shared/types';
+import { renderBox } from '../renderers/box/render';
+import { BoxCoreProps } from '../renderers/box/types';
+import { renderCircle } from '../renderers/circle/render';
+import { CircleCoreProps } from '../renderers/circle/types';
+import { renderDiagonalLine } from '../renderers/diagonalLine/render';
+import { DiagonalLineCoreProps } from '../renderers/diagonalLine/types';
+import { renderEllipse } from '../renderers/ellipse/render';
+import { EllipseCoreProps } from '../renderers/ellipse/types';
+import { renderLine } from '../renderers/line/render';
+import { LineCoreProps } from '../renderers/line/types';
+import { renderQrCode } from '../renderers/qrCode/render';
+import { QrCodeCoreProps } from '../renderers/qrCode/types';
+import { renderFieldBlock, renderText } from '../renderers/text/render';
+import { FieldBlockCoreProps, TextCoreProps } from '../renderers/text/types';
+import { LabelCoreProps } from './types';
+
+export type ChildLabelNode =
+  | { type: 'text'; props: TextCoreProps }
+  | { type: 'fieldBlock'; props: FieldBlockCoreProps }
+  | { type: 'line'; props: LineCoreProps }
+  | { type: 'box'; props: BoxCoreProps }
+  | { type: 'diagonalLine'; props: DiagonalLineCoreProps }
+  | { type: 'circle'; props: CircleCoreProps }
+  | { type: 'ellipse'; props: EllipseCoreProps }
+  | { type: 'qrCode'; props: QrCodeCoreProps };
+
+export interface LabelRootNode {
+  type: 'label';
+  props: LabelCoreProps;
+  children: ChildLabelNode[];
+}
+
+export type LabelNode = LabelRootNode | ChildLabelNode;
+
+export function renderChildren(nodes: ChildLabelNode[], context: ZplElementContext): string[] {
+  return nodes.map((node) => renderChildNode(node, context));
+}
+
+export function renderChildNode(node: ChildLabelNode, context: ZplElementContext): string {
+  switch (node.type) {
+    case 'text':
+      return renderText(node.props, context);
+    case 'fieldBlock':
+      return renderFieldBlock(node.props, context);
+    case 'line':
+      return renderLine(node.props);
+    case 'box':
+      return renderBox(node.props);
+    case 'diagonalLine':
+      return renderDiagonalLine(node.props);
+    case 'circle':
+      return renderCircle(node.props);
+    case 'ellipse':
+      return renderEllipse(node.props);
+    case 'qrCode':
+      return renderQrCode(node.props, context);
+  }
+}

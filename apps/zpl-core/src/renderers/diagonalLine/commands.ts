@@ -1,0 +1,18 @@
+import { defineCommand } from '../../shared/commands/base';
+
+import { COLOR } from '../../shared/constants';
+import { ObjectValues } from '../../shared/types';
+import { DIAGONAL_ORIENTATION } from './constants';
+
+interface GraphicDiagonalParams {
+  width: number;
+  height: number;
+  thickness?: number;
+  lineColor?: ObjectValues<typeof COLOR>;
+  orientation?: ObjectValues<typeof DIAGONAL_ORIENTATION>;
+}
+
+export const graphicDiagonal = defineCommand<GraphicDiagonalParams>(
+  ({ width, height, thickness = 1, lineColor = 'B', orientation = 'R' }) =>
+    `^GD${width},${height},${thickness},${lineColor},${orientation}^FS`
+);
