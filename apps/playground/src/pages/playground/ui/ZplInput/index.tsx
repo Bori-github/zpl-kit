@@ -70,8 +70,10 @@ export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
   }, [onZplChange]);
 
   useEffect(() => {
+    const parent = containerRef.current;
+    if (!parent) return;
     const view = new EditorView({
-      parent: containerRef.current!,
+      parent,
       state: EditorState.create({
         doc: lastEmittedRef.current,
         extensions: [

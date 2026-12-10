@@ -22,6 +22,6 @@ export function parseZplWarnings(
   let line = 1;
   return entries.map(({ start, command, message }) => {
     for (; byte < start; byte++) if (bytes[byte] === NEWLINE) line++;
-    return { line, command, message };
+    return { byteOffset: start, line, command, message };
   });
 }

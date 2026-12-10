@@ -11,8 +11,11 @@ export function ProblemPanel({ warnings }: ProblemPanelProps) {
   return (
     <div className="shrink-0 border-t border-gray-700 bg-gray-850">
       <ul aria-label="문제" className="max-h-44 overflow-y-auto py-1.5">
-        {warnings.map((warning, index) => (
-          <li key={index} className="flex items-start gap-2.5 px-4 py-1.5 hover:bg-white/4">
+        {warnings.map((warning) => (
+          <li
+            key={`${warning.byteOffset}:${warning.message}`}
+            className="flex items-start gap-2.5 px-4 py-1.5 hover:bg-white/4"
+          >
             <span className="flex h-5 shrink-0 items-center">
               <AlertTriangleIcon aria-hidden className="text-amber-400" />
             </span>

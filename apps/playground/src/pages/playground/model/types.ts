@@ -18,6 +18,7 @@ export interface FetchLabelaryPngParams {
 }
 
 export interface ZplWarning {
+  byteOffset: number;
   line: number;
   command: string;
   message: string;

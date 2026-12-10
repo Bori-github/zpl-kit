@@ -112,9 +112,12 @@ export function Header({
         <PlayIcon aria-hidden />
         {retryCountdown > 0 ? `${retryCountdown}초 후 재시도` : '미리보기'}
         <span aria-hidden className="flex gap-0.5">
-          {[CommandIcon, EnterIcon].map((KeyIcon, index) => (
+          {[
+            { name: 'command', KeyIcon: CommandIcon },
+            { name: 'enter', KeyIcon: EnterIcon },
+          ].map(({ name, KeyIcon }) => (
             <kbd
-              key={index}
+              key={name}
               className="flex size-[18px] items-center justify-center rounded border border-b-2 border-current/30 bg-current/6"
             >
               <KeyIcon className="size-3" />
