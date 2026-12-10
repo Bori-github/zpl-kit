@@ -1,7 +1,7 @@
 import { defineCommand } from '../../shared/commands/base';
 import { ORIENTATION } from '../../shared/constants';
-import { ObjectValues } from '../../shared/types';
-import { ALIGN } from './constants';
+import type { ObjectValues } from '../../shared/types';
+import type { ALIGN } from './constants';
 
 interface FieldFontParams {
   fontName?: string; // A-Z, 0-9, downloaded font

@@ -1,5 +1,5 @@
 import { defineCommand } from '../../shared/commands/base';
-import { ORIENTATION } from '../../shared/constants';
+import type { ORIENTATION } from '../../shared/constants';
 import { isInRange } from '../../shared/utils/assertInRange';
 import type { QrErrorCorrection } from './types';
 

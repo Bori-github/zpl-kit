@@ -1,6 +1,6 @@
 import { defineCommand } from '../../shared/commands/base';
 import { COLOR } from '../../shared/constants';
-import { ObjectValues } from '../../shared/types';
+import type { ObjectValues } from '../../shared/types';
 import { DIAGONAL_ORIENTATION } from './constants';
 
 interface GraphicDiagonalParams {

@@ -1,9 +1,9 @@
-import { ZplElementContext } from '../../shared/types';
+import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { fieldBlock, fieldFont } from './commands';
-import { FieldBlockCoreProps, TextCoreProps } from './types';
+import type { FieldBlockCoreProps, TextCoreProps } from './types';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
 
