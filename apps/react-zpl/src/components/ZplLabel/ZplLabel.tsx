@@ -1,14 +1,8 @@
-import { ReactElement } from 'react';
-
 import { renderLabel } from '@zpl-kit/zpl-core';
 import { toLabelNode } from './toLabelNode';
 import type { ZplElement, ZplLabelProps } from './types';
 
-interface ZplLabelComponent extends ZplElement<ZplLabelProps> {
-  print: (element: ReactElement<ZplLabelProps>) => string;
-}
-
-export const ZplLabel: ZplLabelComponent = ({ children }) => {
+export const ZplLabel: ZplElement<ZplLabelProps> = ({ children }) => {
   return <div>{children}</div>;
 };
 
