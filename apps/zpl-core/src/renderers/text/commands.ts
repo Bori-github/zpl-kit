@@ -1,5 +1,4 @@
 import { defineCommand } from '../../shared/commands/base';
-
 import { ORIENTATION } from '../../shared/constants';
 import { ObjectValues } from '../../shared/types';
 import { ALIGN } from './constants';
