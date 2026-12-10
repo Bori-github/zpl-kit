@@ -1,7 +1,7 @@
 import { ChildLabelNode, ZplElementContext } from '../types';
 import { renderBox } from './box/render';
 import { renderCircle } from './circle/render';
-import { renderDiagonalLine } from './diagonalLine';
+import { renderDiagonalLine } from './diagonalLine/render';
 import { renderEllipse } from './ellipse/render';
 import { renderLine } from './line/render';
 import { renderQrCode } from './qrCode';

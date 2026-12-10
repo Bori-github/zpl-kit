@@ -1,21 +1,12 @@
-import { graphicDiagonal } from '../commands';
-import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
-import { ObjectValues } from '../types';
-import { assertInRange, isInRange } from '../utils/assertInRange';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
+import { COLOR } from '../../shared/constants';
+import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { graphicDiagonal } from './commands';
+import { DIAGONAL_ORIENTATION } from './constants';
+import { DiagonalLineCoreProps } from './types';
 
 const MIN_THICKNESS = 1;
 const DIAGONAL_MIN = 3;
-
-export interface DiagonalLineCoreProps {
-  width: number;
-  height: number;
-  orientation?: ObjectValues<typeof DIAGONAL_ORIENTATION>;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
 
 export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
   const {

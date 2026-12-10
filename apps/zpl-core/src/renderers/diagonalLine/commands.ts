@@ -1,7 +1,8 @@
-import { defineCommand } from './base';
+import { defineCommand } from '../../shared/commands/base';
 
-import { COLOR, DIAGONAL_ORIENTATION } from '../constants';
-import { ObjectValues } from '../types';
+import { COLOR } from '../../shared/constants';
+import { ObjectValues } from '../../shared/types';
+import { DIAGONAL_ORIENTATION } from './constants';
 
 interface GraphicDiagonalParams {
   width: number;

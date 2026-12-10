@@ -9,6 +9,5 @@ export * from './fieldOrientation';
 export * from './fieldFont';
 export * from './changeDefaultFont';
 export * from './changeInternationalEncoding';
-export * from './graphicDiagonal';
 export * from './barcodeQR';
 export * from '../shared/commands';
