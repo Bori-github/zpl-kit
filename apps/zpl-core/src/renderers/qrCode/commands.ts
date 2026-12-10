@@ -1,11 +1,11 @@
 import { defineCommand } from '../../shared/commands/base';
 import { ORIENTATION } from '../../shared/constants';
-import type { ObjectValues } from '../../shared/types';
 import { isInRange } from '../../shared/utils/assertInRange';
 import type { QrErrorCorrection } from './types';
 
 export interface BarcodeQRParams {
-  orientation: ObjectValues<typeof ORIENTATION>;
+  /** `^BQ`는 회전 미지원. Zebra 매뉴얼 기준 N만 허용 */
+  orientation: typeof ORIENTATION.NO_ROTATION;
   model: 1 | 2;
   magnification: number;
   errorCorrection: QrErrorCorrection;

@@ -1,11 +1,10 @@
 import { ORIENTATION } from '../../shared/constants';
-import { ZplElementContext } from '../../shared/types';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { barcodeQR } from './commands';
 import { QrCodeCoreProps } from './types';
 
-export function renderQrCode(props: QrCodeCoreProps, _context: ZplElementContext): string {
+export function renderQrCode(props: QrCodeCoreProps): string {
   const {
     text,
     fieldOriginX = 0,
@@ -25,7 +24,6 @@ export function renderQrCode(props: QrCodeCoreProps, _context: ZplElementContext
 
   return (
     renderFieldOrigin('renderQrCode', fieldOriginX, fieldOriginY) +
-    // ^BQ 방향은 N만 허용 (Zebra 매뉴얼)
     barcodeQR({
       orientation: ORIENTATION.NO_ROTATION,
       model,
