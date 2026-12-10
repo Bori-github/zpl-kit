@@ -6,5 +6,4 @@ export * from './labelHome';
 export * from './fieldOrientation';
 export * from './changeDefaultFont';
 export * from './changeInternationalEncoding';
-export * from './barcodeQR';
 export * from '../shared/commands';

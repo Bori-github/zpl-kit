@@ -1,19 +1,8 @@
-import { barcodeQR, type QrErrorCorrection } from '../commands';
-import { ORIENTATION } from '../constants';
-import { ObjectValues, ZplElementContext } from '../types';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
-import { escapedFieldData } from '../utils/escapedFieldData';
-
-export interface QrCodeCoreProps {
-  text: string;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  fieldOrientation?: ObjectValues<typeof ORIENTATION>;
-  model?: 1 | 2;
-  magnification?: number;
-  errorCorrectionLevel?: QrErrorCorrection;
-  maskValue?: number;
-}
+import { ZplElementContext } from '../../shared/types';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { escapedFieldData } from '../../shared/utils/escapedFieldData';
+import { barcodeQR } from './commands';
+import { QrCodeCoreProps } from './types';
 
 export function renderQrCode(props: QrCodeCoreProps, context: ZplElementContext): string {
   const {
