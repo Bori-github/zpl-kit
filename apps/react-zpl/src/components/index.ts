@@ -1,6 +1,7 @@
 export * from './ZplLabel/ZplLabel';
 export type { ZplElement, ZplElementContext } from './ZplLabel/types';
-export * from './DiagonalLine';
+export * from './DiagonalLine/DiagonalLine';
+export type * from './DiagonalLine/types';
 export * from './Line/Line';
 export type * from './Line/types';
 export * from './Box/Box';
@@ -11,6 +12,7 @@ export * from './FieldBlock/FieldBlock';
 export type * from './FieldBlock/types';
 export * from './Circle/Circle';
 export type * from './Circle/types';
-export * from './Ellipse';
+export * from './Ellipse/Ellipse';
+export type * from './Ellipse/types';
 export * from './QrCode/QrCode';
 export type * from './QrCode/types';

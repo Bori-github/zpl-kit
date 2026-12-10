@@ -1,7 +1,6 @@
-import type { ChildLabelNode, DiagonalLineCoreProps } from '@zpl-kit/zpl-core';
-import { ZPL_TO_NODE } from '../utils';
-
-export type DiagonalLineProps = DiagonalLineCoreProps;
+import type { ChildLabelNode } from '@zpl-kit/zpl-core';
+import { ZPL_TO_NODE } from '../../shared/nodeType';
+import type { DiagonalLineProps } from './types';
 
 export const DiagonalLine = (_props: DiagonalLineProps) => <span />;
 
