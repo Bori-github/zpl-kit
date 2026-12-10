@@ -1,7 +1,6 @@
-import type { ChildLabelNode, LineCoreProps } from '@zpl-kit/zpl-core';
-import { ZPL_TO_NODE } from '../utils';
-
-export type LineProps = LineCoreProps;
+import type { ChildLabelNode } from '@zpl-kit/zpl-core';
+import { ZPL_TO_NODE } from '../../shared/nodeType';
+import type { LineProps } from './types';
 
 export const Line = (_props: LineProps) => <span />;
 

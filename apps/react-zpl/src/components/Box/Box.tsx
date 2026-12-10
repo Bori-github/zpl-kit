@@ -1,7 +1,6 @@
-import type { ChildLabelNode, BoxCoreProps } from '@zpl-kit/zpl-core';
-import { ZPL_TO_NODE } from '../utils';
-
-export type BoxProps = BoxCoreProps;
+import type { ChildLabelNode } from '@zpl-kit/zpl-core';
+import { ZPL_TO_NODE } from '../../shared/nodeType';
+import type { BoxProps } from './types';
 
 export const Box = (_props: BoxProps) => <span />;
 
