@@ -2,7 +2,7 @@ import { isValidElement, ReactElement, ReactNode } from 'react';
 
 import { ChildLabelNode, LabelRootNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 
-import { ZPL_TO_NODE } from '../../shared/toNode';
+import { ZPL_TO_NODE, type ToNode } from '../../shared/toNode';
 import { renderReactElement } from './render';
 
 /**
@@ -22,14 +22,9 @@ export function toLabelNode(element: ReactElement): LabelRootNode {
 function extractNodes(node: ReactNode): ChildLabelNode[] {
   if (!isValidElement(node)) return [];
 
-  const childNode = toChildNode(node);
-  if (childNode) return [childNode];
+  const toNode = (node.type as { [ZPL_TO_NODE]?: ToNode })[ZPL_TO_NODE];
+  if (toNode) return [toNode(node.props)];
 
   // ZPL 컴포넌트가 아니면 사용자 컴포넌트는 렌더링 결과를, div 등은 children을 재귀 탐색
   return renderReactElement(node).flatMap(extractNodes);
-}
-
-function toChildNode(node: ReactElement): ChildLabelNode | undefined {
-  const toNode = (node.type as { [ZPL_TO_NODE]?: (props: unknown) => ChildLabelNode })[ZPL_TO_NODE];
-  return toNode?.(node.props);
 }
