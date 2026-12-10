@@ -1,4 +1,4 @@
-import { DownloadIcon } from '@/shared/assets/icons';
+import { DownloadIcon } from '@/shared/assets';
 import { Button, SegmentedControl } from '@/shared/ui';
 import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '@/entities/label/types';
 

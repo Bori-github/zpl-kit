@@ -1,4 +1,4 @@
-import { CopyIcon, FormatIcon } from '@/shared/assets/icons';
+import { CopyIcon, FormatIcon } from '@/shared/assets';
 import { Button, CopyButton } from '@/shared/ui';
 
 interface EditorToolbarProps {
