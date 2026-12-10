@@ -1,5 +1,9 @@
 import { useId } from 'react';
-import { CommandIcon, EnterIcon, LinkIcon, logoUrl, PlayIcon } from '@/shared/assets';
+import CommandIcon from './command.svg?react';
+import EnterIcon from './enter.svg?react';
+import LinkIcon from './link.svg?react';
+import logoUrl from './logo.svg';
+import PlayIcon from './play.svg?react';
 import { Button, CopyButton, SelectBox } from '@/shared/ui';
 import type { Example } from '../../model/types';
 
