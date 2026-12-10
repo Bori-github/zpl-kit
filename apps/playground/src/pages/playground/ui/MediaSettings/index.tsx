@@ -1,12 +1,11 @@
 import { DPMM_VALUES, LABEL_MAX_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
-import { UNITS, type LengthUnit } from '../../lib/units';
+import { fromMm, toMm, UNITS, type LengthUnit } from '../../lib/units';
 import type { LabelaryDpmm } from '../../model/types';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
 
-const toUnit = (mm: number, unit: LengthUnit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(3));
-const toMm = (value: number, unit: LengthUnit) => value * UNITS[unit].mmPerUnit;
+const toUnit = (mm: number, unit: LengthUnit) => Number(fromMm(mm, unit).toFixed(3));
 
 interface MediaSettingsProps {
   widthMm: number;

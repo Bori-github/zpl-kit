@@ -1,6 +1,6 @@
 import axios, { isAxiosError, isCancel } from 'axios';
 
-import { mmToInch } from '../lib/units';
+import { fromMm } from '../lib/units';
 import { parseZplWarnings } from '../lib/zpl-warnings';
 import type {
   FetchLabelaryPngParams,
@@ -72,8 +72,8 @@ export async function fetchLabelaryPng(
     throw err;
   }
 
-  const widthInch = mmToInch(dims.widthMm);
-  const heightInch = mmToInch(dims.heightMm);
+  const widthInch = fromMm(dims.widthMm, 'in');
+  const heightInch = fromMm(dims.heightMm, 'in');
   const path = `/${dpmm}dpmm/labels/${widthInch}x${heightInch}/${format ? '' : '0/'}`;
 
   try {
