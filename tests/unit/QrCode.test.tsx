@@ -19,7 +19,7 @@ describe('QrCode', () => {
       ).toBe('^FO40,60^BQN,2,4,Q,7^FDQA,https://example.com^FS');
     });
 
-    it('fieldOrientation 지정 시 ^BQ에 반영', () => {
+    it('fieldOrientation 지정 시에도 ^BQN 출력', () => {
       const zpl = renderQrCode(
         {
           text: 'x',
@@ -29,8 +29,13 @@ describe('QrCode', () => {
         },
         defaultLabelContext
       );
-      expect(zpl).toContain('^BQR,2,2,M,7');
+      expect(zpl).toContain('^BQN,2,2,M,7');
       expect(zpl).toContain('^FDMA,x');
+    });
+
+    it('라벨 방향이 회전이어도 ^BQN 출력', () => {
+      const zpl = renderQrCode({ text: 'x' }, { ...defaultLabelContext, labelOrientation: 'R' });
+      expect(zpl).toContain('^BQN,');
     });
   });
 

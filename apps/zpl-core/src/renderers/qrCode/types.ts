@@ -8,6 +8,7 @@ export interface QrCodeCoreProps {
   text: string;
   fieldOriginX?: number;
   fieldOriginY?: number;
+  /** @deprecated `^BQ`는 회전 미지원 */
   fieldOrientation?: ObjectValues<typeof ORIENTATION>;
   model?: 1 | 2;
   magnification?: number;
