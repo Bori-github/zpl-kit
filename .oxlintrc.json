@@ -1,0 +1,187 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "unicorn", "typescript", "oxc", "import", "vitest", "jsx-a11y", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "import/no-cycle": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "off",
+    "react/no-array-index-key": "error",
+    "react/hook-use-state": "error",
+    "react/react-in-jsx-scope": "off",
+    "promise/prefer-await-to-then": "error",
+    "jsx-a11y/label-has-associated-control": ["error", { "controlComponents": ["NumberField"] }],
+    "import/no-unassigned-import": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "no-underscore-dangle": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^@zpl-kit/[^/]+/src(/.*)?$",
+            "message": "다른 패키지는 패키지 이름으로만 import"
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["apps/zpl-core/src/**", "apps/react-zpl/src/**", "demos/**"],
+      "rules": { "no-console": "error" }
+    },
+    {
+      "files": ["apps/zpl-core/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^react(-dom)?(/.*)?$", "message": "zpl-core는 react를 import하지 않음" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/zpl-core/src/renderers/*/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^react(-dom)?(/.*)?$", "message": "zpl-core는 react를 import하지 않음" },
+              {
+                "regex": "^\\.\\./[^.]",
+                "message": "렌더러 폴더는 다른 렌더러 폴더를 import하지 않음"
+              },
+              {
+                "regex": "^\\.\\./\\.\\./label(/.*)?$",
+                "message": "렌더러 폴더는 label을 import하지 않음"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/zpl-core/src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^react(-dom)?(/.*)?$", "message": "zpl-core는 react를 import하지 않음" },
+              {
+                "regex": "^\\.\\./\\.\\./(label|renderers)(/.*)?$",
+                "message": "shared는 label, renderers를 import하지 않음"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/react-zpl/src/components/*/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@zpl-kit/[^/]+/src(/.*)?$",
+                "message": "다른 패키지는 패키지 이름으로만 import"
+              },
+              {
+                "regex": "^\\.\\./[A-Z]",
+                "message": "컴포넌트 폴더는 다른 컴포넌트 폴더를 import하지 않음"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/react-zpl/src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@zpl-kit/[^/]+/src(/.*)?$",
+                "message": "다른 패키지는 패키지 이름으로만 import"
+              },
+              {
+                "regex": "^\\.\\./components(/.*)?$",
+                "message": "shared는 components를 import하지 않음"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/playground/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/(pages|shared)/[^/]+/.+$",
+                "message": "slice, segment는 공개 API(index)로만 import"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/playground/src/pages/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/(pages|shared)/[^/]+/.+$",
+                "message": "slice, segment는 공개 API(index)로만 import"
+              },
+              { "regex": "^@/app(/.*)?$", "message": "pages는 app을 import하지 않음" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/playground/src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/(pages|shared)/[^/]+/.+$",
+                "message": "slice, segment는 공개 API(index)로만 import"
+              },
+              {
+                "regex": "^@/(app|pages)(/.*)?$",
+                "message": "shared는 app, pages를 import하지 않음"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
