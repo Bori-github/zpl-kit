@@ -1,5 +1,8 @@
 export * from './label';
-export * from './text';
+export { fieldBlock, fieldFont, newLine } from './text/commands';
+export { ALIGN } from './text/constants';
+export { renderFieldBlock, renderText } from './text/render';
+export type { FieldBlockCoreProps, TextCoreProps } from './text/types';
 export * from './line/render';
 export * from './line/types';
 export * from './box/render';

@@ -5,7 +5,7 @@ import { renderDiagonalLine } from './diagonalLine/render';
 import { renderEllipse } from './ellipse/render';
 import { renderLine } from './line/render';
 import { renderQrCode } from './qrCode';
-import { renderFieldBlock, renderText } from './text';
+import { renderFieldBlock, renderText } from './text/render';
 
 export function renderChildren(nodes: ChildLabelNode[], context: ZplElementContext): string[] {
   return nodes.map((node) => renderChildNode(node, context));

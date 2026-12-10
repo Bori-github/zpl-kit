@@ -1,42 +1,11 @@
-import { fieldBlock, fieldFont } from '../commands';
-import { ALIGN, ORIENTATION } from '../constants';
-import { ObjectValues, ZplElementContext } from '../types';
-import { assertInRange, MAX_DOTS } from '../utils/assertInRange';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
-import { escapedFieldData } from '../utils/escapedFieldData';
+import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { escapedFieldData } from '../../shared/utils/escapedFieldData';
+import { ZplElementContext } from '../../shared/types';
+import { fieldBlock, fieldFont } from './commands';
+import { FieldBlockCoreProps, TextCoreProps } from './types';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
-
-interface TextBaseCoreProps {
-  text: string;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  fieldOrientation?: ObjectValues<typeof ORIENTATION>;
-}
-
-interface TextFontInheritCoreProps extends TextBaseCoreProps {
-  fontInherit?: true;
-  fontName?: never;
-  fontWidth?: never;
-  fontHeight?: never;
-}
-
-interface TextFontOwnCoreProps extends TextBaseCoreProps {
-  fontInherit: false;
-  fontName: string;
-  fontWidth: number;
-  fontHeight: number;
-}
-
-export type TextCoreProps = TextFontInheritCoreProps | TextFontOwnCoreProps;
-
-export type FieldBlockCoreProps = TextCoreProps & {
-  blockWidth: number;
-  maxLine: number;
-  lineSpacing?: number;
-  align?: ObjectValues<typeof ALIGN>;
-  indent?: number;
-};
 
 export function renderText(props: TextCoreProps, context: ZplElementContext): string {
   if (typeof props.text !== 'string') {

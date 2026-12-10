@@ -1,0 +1,37 @@
+import { defineCommand } from '../../shared/commands/base';
+
+import { ORIENTATION } from '../../shared/constants';
+import { ObjectValues } from '../../shared/types';
+import { ALIGN } from './constants';
+
+interface FieldFontParams {
+  fontName?: string; // A-Z, 0-9, downloaded font
+  fieldOrientation?: ObjectValues<typeof ORIENTATION>;
+  height: number; // scalable: 10 - 32000
+  width: number; // scalable: 10 - 32000
+}
+
+export const fieldFont = defineCommand<FieldFontParams>(
+  ({ fontName = '0', fieldOrientation = 'N', height, width }) =>
+    `^A${fontName}${fieldOrientation},${height},${width}`
+);
+
+interface FieldBlockParams {
+  blockWidth?: number;
+  maxLine?: number;
+  lineSpacing?: number;
+  align?: ObjectValues<typeof ALIGN>;
+  indent?: number;
+}
+
+export const fieldBlock = defineCommand<FieldBlockParams>(
+  ({ blockWidth = 0, maxLine = 1, lineSpacing = 0, align = 'L', indent = 0 }) =>
+    `^FB${blockWidth},${maxLine},${lineSpacing},${align},${indent}`
+);
+
+/**
+ * `^FB`(Field Block) 내 `^FD`(Field Data)에서만 줄바꿈(CR/LF)으로 해석되는 이스케이프 시퀀스
+ *
+ * @see https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-fb.html
+ */
+export const newLine = defineCommand(() => '\\&');
