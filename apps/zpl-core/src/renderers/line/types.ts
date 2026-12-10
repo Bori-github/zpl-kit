@@ -1,5 +1,5 @@
-import { COLOR } from '../../shared/constants';
-import { ObjectValues } from '../../shared/types';
+import type { COLOR } from '../../shared/constants';
+import type { ObjectValues } from '../../shared/types';
 
 export interface LineCoreProps {
   direction: 'horizontal' | 'vertical';

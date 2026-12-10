@@ -2,7 +2,7 @@ import { graphicBox } from '../../shared/commands';
 import { COLOR } from '../../shared/constants';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
-import { BoxCoreProps } from './types';
+import type { BoxCoreProps } from './types';
 
 const MIN_SIZE = 1;
 const MAX_RADIUS = 8;
