@@ -1,5 +1,5 @@
-import { ObjectValues } from './common';
-import { ORIENTATION } from '../constants';
+import type { ObjectValues } from './common';
+import type { ORIENTATION } from '../constants';
 
 /**
  * ZPL 명령어 생성에 필요한 컨텍스트 정보

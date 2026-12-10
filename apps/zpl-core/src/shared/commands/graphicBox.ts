@@ -1,7 +1,7 @@
 import { defineCommand } from './base';
 
 import { COLOR } from '../constants';
-import { ObjectValues } from '../types';
+import type { ObjectValues } from '../types';
 
 interface GraphicBoxParams {
   width: number;
