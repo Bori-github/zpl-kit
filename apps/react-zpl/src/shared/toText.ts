@@ -1,4 +1,5 @@
-import { Children, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Children } from 'react';
 
 /** React가 나눈 문자열, 숫자 자식(예: `합계 {n}개` → `['합계 ', n, '개']`)을 하나의 문자열로 결합 */
 export function toText(componentName: string, children: ReactNode): string {

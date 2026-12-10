@@ -1,4 +1,4 @@
-import { PropsWithChildren, ReactElement } from 'react';
+import type { PropsWithChildren, ReactElement } from 'react';
 import type { LabelCoreProps } from '@zpl-kit/zpl-core';
 
 export interface ZplLabelProps extends LabelCoreProps, PropsWithChildren {}
