@@ -10,7 +10,5 @@ export * from './fieldFont';
 export * from './changeDefaultFont';
 export * from './changeInternationalEncoding';
 export * from './graphicDiagonal';
-export * from './graphicCircle';
-export * from './graphicEllipse';
 export * from './barcodeQR';
 export * from '../shared/commands';

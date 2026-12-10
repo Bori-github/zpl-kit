@@ -1,21 +1,13 @@
-import { graphicCircle } from '../commands';
-import { COLOR } from '../constants';
-import { ObjectValues } from '../types';
-import { assertInRange } from '../utils/assertInRange';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
+import { COLOR } from '../../shared/constants';
+import { assertInRange } from '../../shared/utils/assertInRange';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { graphicCircle } from './commands';
+import { CircleCoreProps } from './types';
 
 const MIN_DIAMETER = 3;
 const MAX_DIAMETER = 4095;
 const MIN_THICKNESS = 1;
 const MAX_THICKNESS = 4095;
-
-export interface CircleCoreProps {
-  diameter: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
 
 export function renderCircle(props: CircleCoreProps): string {
   const {

@@ -1,7 +1,7 @@
-import { defineCommand } from './base';
+import { defineCommand } from '../../shared/commands/base';
 
-import { COLOR } from '../constants';
-import { ObjectValues } from '../types';
+import { COLOR } from '../../shared/constants';
+import { ObjectValues } from '../../shared/types';
 
 interface GraphicCircleParams {
   diameter: number;

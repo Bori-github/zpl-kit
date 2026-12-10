@@ -1,22 +1,13 @@
-import { graphicEllipse } from '../commands';
-import { COLOR } from '../constants';
-import { ObjectValues } from '../types';
-import { assertInRange, isInRange } from '../utils/assertInRange';
-import { renderFieldOrigin } from '../utils/renderFieldOrigin';
+import { COLOR } from '../../shared/constants';
+import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { graphicEllipse } from './commands';
+import { EllipseCoreProps } from './types';
 
 const MIN_SIZE = 3;
 const MAX_SIZE = 4095;
 const MIN_THICKNESS = 1;
 const MAX_THICKNESS = 4095;
-
-export interface EllipseCoreProps {
-  width: number;
-  height: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  thickness?: number;
-  lineColor?: ObjectValues<typeof COLOR>;
-}
 
 export function renderEllipse(props: EllipseCoreProps): string {
   const {
