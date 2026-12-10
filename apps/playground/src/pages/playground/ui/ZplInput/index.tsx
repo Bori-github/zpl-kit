@@ -10,7 +10,7 @@ import {
   lineNumbers,
   placeholder,
 } from '@codemirror/view';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { ZplWarning } from '../../model/types';
 import { setWarningLines, warningLinesExtension } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
@@ -65,13 +65,15 @@ export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
   const viewRef = useRef<EditorView | null>(null);
   const onZplChangeRef = useRef(onZplChange);
   const lastEmittedRef = useRef(zpl);
-  onZplChangeRef.current = onZplChange;
+  useLayoutEffect(() => {
+    onZplChangeRef.current = onZplChange;
+  }, [onZplChange]);
 
   useEffect(() => {
     const view = new EditorView({
       parent: containerRef.current!,
       state: EditorState.create({
-        doc: zpl,
+        doc: lastEmittedRef.current,
         extensions: [
           warningLinesExtension,
           lineNumbers(),
