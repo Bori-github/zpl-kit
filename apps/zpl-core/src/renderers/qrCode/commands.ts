@@ -2,9 +2,7 @@ import { defineCommand } from '../../shared/commands/base';
 import { ORIENTATION } from '../../shared/constants';
 import type { ObjectValues } from '../../shared/types';
 import { isInRange } from '../../shared/utils/assertInRange';
-
-/** ZPL `^BQ`의 `d`(에러 정정). `^FD` QR 데이터 첫 문자와 반드시 일치해야 함 */
-export type QrErrorCorrection = 'H' | 'Q' | 'M' | 'L';
+import type { QrErrorCorrection } from './types';
 
 export interface BarcodeQRParams {
   orientation: ObjectValues<typeof ORIENTATION>;
