@@ -1,5 +1,4 @@
-import type { ChildLabelNode } from '@zpl-kit/zpl-core';
-import { ZPL_TO_NODE } from '../../shared/nodeType';
+import { registerToNode } from '../../shared/toNode';
 import { toText } from '../../shared/toText';
 import type { TextProps } from './types';
 
@@ -9,8 +8,7 @@ export const Text = ({ children }: TextProps) => {
 
 Text.displayName = 'Text';
 
-const toNode = ({ children, ...rest }: TextProps): ChildLabelNode => ({
+registerToNode(Text, ({ children, ...rest }) => ({
   type: 'text',
-  props: { text: toText('Text', children), ...rest },
-});
-Text[ZPL_TO_NODE] = toNode;
+  props: { text: toText(Text.displayName, children), ...rest },
+}));
