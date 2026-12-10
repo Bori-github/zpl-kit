@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 import { Circle, DiagonalLine, Ellipse, Line, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
 
-const children: ChildLabelNode[] = [
+const childNodes: ChildLabelNode[] = [
   { type: 'text', props: { text: 'A' } },
   { type: 'circle', props: { diameter: 50 } },
 ];
@@ -12,7 +12,8 @@ const size = { width: 400, height: 300 };
 const defaultZpl =
   '^XA^PW400^LL300^FWN^LH0,0^CI28^CFJ,30,30^FO0,0^AJN,30,30^FDA^FS^FO0,0^GC50,1,B^FS^XZ';
 
-const label = (props: LabelCoreProps) => renderLabel({ type: 'label', props, children });
+const label = (props: LabelCoreProps) =>
+  renderLabel({ type: 'label', props, children: childNodes });
 
 describe('ZplLabel', () => {
   describe('renderLabel', () => {
