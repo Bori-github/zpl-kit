@@ -1,3 +1,6 @@
+import { ORIENTATION } from '../shared/constants';
+import { ZplElementContext } from '../shared/types';
+import { assertInRange, MAX_DOTS } from '../shared/utils/assertInRange';
 import {
   changeDefaultFont,
   changeInternationalEncoding,
@@ -7,23 +10,10 @@ import {
   labelLength,
   printWidth,
   startFormat,
-} from '../commands';
-import { ORIENTATION, UTF8_ENCODING } from '../constants';
-import { LabelRootNode, ObjectValues, ZplElementContext } from '../types';
-import { assertInRange, MAX_DOTS } from '../utils/assertInRange';
-import { renderChildren } from './renderChildNode';
-
-export interface LabelCoreProps {
-  width: number;
-  height: number;
-  offsetX?: number;
-  offsetY?: number;
-  labelOrientation?: ObjectValues<typeof ORIENTATION>;
-  encoding?: string[];
-  defaultFontName?: string;
-  defaultFontWidth?: number;
-  defaultFontHeight?: number;
-}
+} from './commands';
+import { UTF8_ENCODING } from './constants';
+import { LabelRootNode, renderChildren } from './node';
+import { LabelCoreProps } from './types';
 
 export function renderLabel(node: LabelRootNode): string {
   const { width, height, encoding = [UTF8_ENCODING] } = node.props;

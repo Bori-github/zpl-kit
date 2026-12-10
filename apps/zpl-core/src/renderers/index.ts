@@ -1,4 +1,3 @@
-export * from './label';
 export { fieldBlock, fieldFont, newLine } from './text/commands';
 export { ALIGN } from './text/constants';
 export { renderFieldBlock, renderText } from './text/render';
@@ -21,4 +20,3 @@ export { barcodeQR } from './qrCode/commands';
 export type { BarcodeQRParams, QrErrorCorrection } from './qrCode/commands';
 export { renderQrCode } from './qrCode/render';
 export type { QrCodeCoreProps } from './qrCode/types';
-export * from './renderChildNode';
