@@ -1,4 +1,4 @@
-import { DownloadIcon } from '@/shared/assets';
+import DownloadIcon from './download.svg?react';
 import { Button, SegmentedControl } from '@/shared/ui';
 import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '../../model/types';
 

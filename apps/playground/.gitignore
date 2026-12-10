@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 .vercel
 .env*.local
+
+# 외부 에이전트 Skill. skills-lock.json 기준으로 복원
+/.agents/skills/
+/.claude/skills/feature-sliced-design

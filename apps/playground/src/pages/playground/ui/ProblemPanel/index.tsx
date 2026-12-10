@@ -1,4 +1,4 @@
-import { AlertTriangleIcon } from '@/shared/assets';
+import AlertTriangleIcon from './alert-triangle.svg?react';
 import type { ZplWarning } from '../../model/types';
 
 interface ProblemPanelProps {

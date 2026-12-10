@@ -10,6 +10,7 @@ pnpm-lock.yaml
 
 # 벤더링된 서드파티 참고 구현 — 원본 그대로 유지한다
 references
+apps/playground/.agents
 
 # 빌드 산출물
 out

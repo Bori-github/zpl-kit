@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CheckIcon } from '@/shared/assets';
+import CheckIcon from './check.svg?react';
 import { cn } from '@/shared/lib';
 import { Button, type ButtonProps } from '../Button';
 
