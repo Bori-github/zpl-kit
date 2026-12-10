@@ -1,6 +1,6 @@
 import { DPMM_VALUES, LABEL_MAX_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
-import { UNITS, type LengthUnit } from '@/shared/lib';
+import { UNITS, type LengthUnit } from '../../lib/units';
 import type { LabelaryDpmm } from '../../model/types';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
