@@ -1,10 +1,10 @@
 import { useId } from 'react';
-import logoUrl from '@/assets/logo.svg';
-import { CommandIcon, EnterIcon, LinkIcon, PlayIcon } from '@/assets/icons';
+import logoUrl from '@/shared/assets/logo.svg';
+import { CommandIcon, EnterIcon, LinkIcon, PlayIcon } from '@/shared/assets/icons';
 import { Button } from '@/shared/ui/Button';
 import { CopyButton } from '@/shared/ui/CopyButton';
 import { SelectBox } from '@/shared/ui/SelectBox';
-import type { Example } from '@/types/zpl-preview';
+import type { Example } from '@/shared/types/zpl-preview';
 
 interface HeaderProps {
   examples: Example[];

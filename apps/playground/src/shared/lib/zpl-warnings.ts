@@ -1,4 +1,4 @@
-import type { ZplWarning } from '@/types/zpl-preview';
+import type { ZplWarning } from '@/shared/types/zpl-preview';
 
 const FIELDS_PER_WARNING = 5;
 const NEWLINE = 0x0a;

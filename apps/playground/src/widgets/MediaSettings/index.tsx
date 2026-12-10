@@ -1,8 +1,8 @@
-import { DPMM_VALUES, LABEL_MAX_MM } from '@/api/labelary';
+import { DPMM_VALUES, LABEL_MAX_MM } from '@/shared/api/labelary';
 import { NumberField } from '@/shared/ui/NumberField';
 import { SelectBox } from '@/shared/ui/SelectBox';
-import { UNITS, type LengthUnit } from '@/lib/units';
-import type { LabelaryDpmm } from '@/types/zpl-preview';
+import { UNITS, type LengthUnit } from '@/shared/lib/units';
+import type { LabelaryDpmm } from '@/shared/types/zpl-preview';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
 

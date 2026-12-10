@@ -1,27 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EditorToolbar } from '@/components/EditorToolbar';
-import { Header } from '@/components/Header';
-import { PreviewToolbar, type DownloadOption } from '@/components/PreviewToolbar';
-import { ProblemPanel } from '@/components/ProblemPanel';
-import { ZplInput } from '@/components/ZplInput';
-import { MediaSettings } from '@/components/MediaSettings';
-import type { LengthUnit } from '@/lib/units';
-import { ZplPreview } from '@/components/ZplPreview';
-import { useZplPreview } from '@/hooks/use-zpl-preview';
-import { fetchLabelaryPng } from '@/api/labelary';
+import { EditorToolbar } from '@/widgets/EditorToolbar';
+import { Header } from '@/widgets/Header';
+import { PreviewToolbar, type DownloadOption } from '@/widgets/PreviewToolbar';
+import { ProblemPanel } from '@/widgets/ProblemPanel';
+import { ZplInput } from '@/widgets/ZplInput';
+import { MediaSettings } from '@/widgets/MediaSettings';
+import type { LengthUnit } from '@/shared/lib/units';
+import { ZplPreview } from '@/widgets/ZplPreview';
+import { useZplPreview } from '@/features/zpl-preview/use-zpl-preview';
+import { fetchLabelaryPng } from '@/shared/api/labelary';
 import {
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
   storeSaveLastLabel,
   type LastLabel,
-} from '@/lib/last-label';
+} from '@/shared/lib/last-label';
 import {
   buildShareUrl,
   clearSharedLabel,
   readSharedLabel,
   SHARE_URL_MAX_LENGTH,
-} from '@/lib/share-link';
+} from '@/shared/lib/share-link';
 import type {
   Example,
   FetchLabelaryPngParams,
@@ -30,8 +30,8 @@ import type {
   LabelaryQuality,
   LabelaryRotation,
   ZplPreviewError,
-} from '@/types/zpl-preview';
-import examples from '@/data/examples.json';
+} from '@/shared/types/zpl-preview';
+import examples from '@/shared/data/examples.json';
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);

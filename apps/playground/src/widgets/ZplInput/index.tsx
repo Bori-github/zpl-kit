@@ -11,7 +11,7 @@ import {
   placeholder,
 } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
-import type { ZplWarning } from '@/types/zpl-preview';
+import type { ZplWarning } from '@/shared/types/zpl-preview';
 import { setWarningLines, warningLinesExtension } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
 

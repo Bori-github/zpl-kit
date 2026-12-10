@@ -1,4 +1,4 @@
-import { CopyIcon, FormatIcon } from '@/assets/icons';
+import { CopyIcon, FormatIcon } from '@/shared/assets/icons';
 import { Button } from '@/shared/ui/Button';
 import { CopyButton } from '@/shared/ui/CopyButton';
 

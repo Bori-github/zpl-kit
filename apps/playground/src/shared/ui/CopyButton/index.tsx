@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CheckIcon } from '@/assets/icons';
-import { cn } from '@/lib/utils';
+import { CheckIcon } from '@/shared/assets/icons';
+import { cn } from '@/shared/lib/utils';
 import { Button, type ButtonProps } from '@/shared/ui/Button';
 
 const COPIED_DURATION_MS = 2000;

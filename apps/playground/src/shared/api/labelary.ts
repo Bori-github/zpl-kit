@@ -1,14 +1,14 @@
 import axios, { isAxiosError, isCancel } from 'axios';
 
-import { mmToInch } from '@/lib/units';
-import { parseZplWarnings } from '@/lib/zpl-warnings';
+import { mmToInch } from '@/shared/lib/units';
+import { parseZplWarnings } from '@/shared/lib/zpl-warnings';
 import type {
   FetchLabelaryPngParams,
   LabelaryAccept,
   LabelaryDpmm,
   LabelaryResult,
   ZplPreviewError,
-} from '@/types/zpl-preview';
+} from '@/shared/types/zpl-preview';
 
 export const LABEL_MAX_MM = 381;
 export const DPMM_VALUES: readonly LabelaryDpmm[] = [6, 8, 12, 24];

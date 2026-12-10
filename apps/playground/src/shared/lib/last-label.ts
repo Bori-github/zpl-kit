@@ -1,6 +1,6 @@
-import { isValidDpmm, LABEL_MAX_MM } from '@/api/labelary';
-import type { LengthUnit } from '@/lib/units';
-import type { LabelaryDpmm, LabelaryQuality, LabelaryRotation } from '@/types/zpl-preview';
+import { isValidDpmm, LABEL_MAX_MM } from '@/shared/api/labelary';
+import type { LengthUnit } from '@/shared/lib/units';
+import type { LabelaryDpmm, LabelaryQuality, LabelaryRotation } from '@/shared/types/zpl-preview';
 
 const SAVE_LAST_LABEL_KEY = 'zpl-kit.save-last-label';
 const LAST_LABEL_KEY = 'zpl-kit.last-label';
