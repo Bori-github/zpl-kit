@@ -12,6 +12,11 @@ interface GraphicDiagonalParams {
 }
 
 export const graphicDiagonal = defineCommand<GraphicDiagonalParams>(
-  ({ width, height, thickness = 1, lineColor = 'B', orientation = 'R' }) =>
-    `^GD${width},${height},${thickness},${lineColor},${orientation}^FS`
+  ({
+    width,
+    height,
+    thickness = 1,
+    lineColor = COLOR.BLACK,
+    orientation = DIAGONAL_ORIENTATION.RIGHT_DOWN,
+  }) => `^GD${width},${height},${thickness},${lineColor},${orientation}^FS`
 );

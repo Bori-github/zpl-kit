@@ -12,6 +12,6 @@ interface GraphicBoxParams {
 }
 
 export const graphicBox = defineCommand<GraphicBoxParams>(
-  ({ width, height, borderThickness = 1, lineColor = 'B', radius = 0 }) =>
+  ({ width, height, borderThickness = 1, lineColor = COLOR.BLACK, radius = 0 }) =>
     `^GB${width},${height},${borderThickness},${lineColor},${radius}^FS`
 );
