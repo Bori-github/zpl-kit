@@ -1,4 +1,5 @@
-export * from './ZplLabel';
+export * from './ZplLabel/ZplLabel';
+export type { ZplElement, ZplElementContext } from './ZplLabel/types';
 export * from './DiagonalLine';
 export * from './Line';
 export * from './Box';

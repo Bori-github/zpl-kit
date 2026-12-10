@@ -1,10 +1,8 @@
-import { PropsWithChildren, ReactElement } from 'react';
+import { ReactElement } from 'react';
 
-import { renderLabel, type LabelCoreProps } from '@zpl-kit/zpl-core';
-import { toLabelNode } from '../utils';
-import { ZplElement } from '../types';
-
-interface ZplLabelProps extends LabelCoreProps, PropsWithChildren {}
+import { renderLabel } from '@zpl-kit/zpl-core';
+import { toLabelNode } from '../../shared/toNode';
+import type { ZplElement, ZplLabelProps } from './types';
 
 interface ZplLabelComponent extends ZplElement<ZplLabelProps> {
   print: (element: ReactElement<ZplLabelProps>) => string;
