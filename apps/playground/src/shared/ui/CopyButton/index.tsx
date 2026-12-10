@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CheckIcon } from '@/assets/icons';
-import { cn } from '@/lib/utils';
-import { Button, type ButtonProps } from '@/shared/ui/Button';
+import { CheckIcon } from '@/shared/assets';
+import { cn } from '@/shared/lib';
+import { Button, type ButtonProps } from '../Button';
 
 const COPIED_DURATION_MS = 2000;
 const ICON_SWAP_CLASS =

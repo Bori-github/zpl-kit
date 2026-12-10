@@ -1,6 +1,6 @@
 import type { SelectHTMLAttributes } from 'react';
-import { ChevronDownIcon } from '@/assets/icons';
-import { cn } from '@/lib/utils';
+import { ChevronDownIcon } from '@/shared/assets';
+import { cn } from '@/shared/lib';
 
 export function SelectBox({
   className,
