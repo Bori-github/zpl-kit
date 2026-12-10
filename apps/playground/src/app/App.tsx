@@ -8,20 +8,20 @@ import { MediaSettings } from '@/widgets/MediaSettings';
 import type { LengthUnit } from '@/shared/lib/units';
 import { ZplPreview } from '@/widgets/ZplPreview';
 import { useZplPreview } from '@/features/zpl-preview/use-zpl-preview';
-import { fetchLabelaryPng } from '@/shared/api/labelary';
+import { fetchLabelaryPng } from '@/entities/label/labelary';
 import {
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
   storeSaveLastLabel,
   type LastLabel,
-} from '@/shared/lib/last-label';
+} from '@/entities/label/last-label';
 import {
   buildShareUrl,
   clearSharedLabel,
   readSharedLabel,
   SHARE_URL_MAX_LENGTH,
-} from '@/shared/lib/share-link';
+} from '@/entities/label/share-link';
 import type {
   Example,
   FetchLabelaryPngParams,
@@ -30,8 +30,8 @@ import type {
   LabelaryQuality,
   LabelaryRotation,
   ZplPreviewError,
-} from '@/shared/types/zpl-preview';
-import examples from '@/shared/data/examples.json';
+} from '@/entities/label/types';
+import examples from '@/entities/label/examples.json';
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);

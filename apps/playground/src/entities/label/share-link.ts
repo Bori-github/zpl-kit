@@ -1,4 +1,4 @@
-import { sanitizeLabel, type LastLabel } from '@/shared/lib/last-label';
+import { sanitizeLabel, type LastLabel } from '@/entities/label/last-label';
 
 export const SHARE_URL_MAX_LENGTH = 32_000;
 const HASH_PREFIX = '#label=';

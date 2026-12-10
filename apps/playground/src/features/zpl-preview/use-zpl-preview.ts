@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { isCancel } from 'axios';
-import { fetchLabelaryPng } from '@/shared/api/labelary';
+import { fetchLabelaryPng } from '@/entities/label/labelary';
 import type {
   FetchLabelaryPngParams,
   LabelaryResult,
   ZplPreviewError,
   ZplWarning,
-} from '@/shared/types/zpl-preview';
+} from '@/entities/label/types';
 
 const NO_WARNINGS: ZplWarning[] = [];
 

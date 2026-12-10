@@ -4,7 +4,7 @@ import { CommandIcon, EnterIcon, LinkIcon, PlayIcon } from '@/shared/assets/icon
 import { Button } from '@/shared/ui/Button';
 import { CopyButton } from '@/shared/ui/CopyButton';
 import { SelectBox } from '@/shared/ui/SelectBox';
-import type { Example } from '@/shared/types/zpl-preview';
+import type { Example } from '@/entities/label/types';
 
 interface HeaderProps {
   examples: Example[];

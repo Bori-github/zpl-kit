@@ -1,7 +1,7 @@
 import { DownloadIcon } from '@/shared/assets/icons';
 import { Button } from '@/shared/ui/Button';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
-import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '@/shared/types/zpl-preview';
+import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '@/entities/label/types';
 
 export interface DownloadOption {
   label: string;
