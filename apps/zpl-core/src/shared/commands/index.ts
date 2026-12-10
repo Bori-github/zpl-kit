@@ -1,4 +1,4 @@
-export * from './fieldData';
-export * from './fieldHexIndicator';
-export * from './fieldOrigin';
-export * from './graphicBox';
+export { fieldData } from './fieldData';
+export { fieldHexIndicator } from './fieldHexIndicator';
+export { fieldOrigin } from './fieldOrigin';
+export { graphicBox } from './graphicBox';

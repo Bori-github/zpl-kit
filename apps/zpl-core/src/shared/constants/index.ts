@@ -1,2 +1,2 @@
-export * from './color';
-export * from './orientation';
+export { COLOR } from './color';
+export { ORIENTATION } from './orientation';
