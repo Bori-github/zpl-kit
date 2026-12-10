@@ -1,11 +1,9 @@
-import { Children, isValidElement, ReactElement, ReactNode } from 'react';
+import { isValidElement, ReactElement, ReactNode } from 'react';
 
 import { ChildLabelNode, LabelRootNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 
+import { ZPL_TO_NODE } from './nodeType';
 import { renderReactElement } from './render';
-
-/** 전역 심볼 레지스트리(Symbol.for) 키. 패키지 중복 설치 시에도 동일 심볼 */
-export const ZPL_TO_NODE = Symbol.for('zpl-kit.toNode');
 
 /**
  * ReactElement 트리를 LabelRootNode로 변환한다.
@@ -34,16 +32,4 @@ function extractNodes(node: ReactNode): ChildLabelNode[] {
 function toChildNode(node: ReactElement): ChildLabelNode | undefined {
   const toNode = (node.type as { [ZPL_TO_NODE]?: (props: unknown) => ChildLabelNode })[ZPL_TO_NODE];
   return toNode?.(node.props);
-}
-
-/** React가 나눈 문자열, 숫자 자식(예: `합계 {n}개` → `['합계 ', n, '개']`)을 하나의 문자열로 결합 */
-export function toText(componentName: string, children: ReactNode): string {
-  const text = Children.toArray(children)
-    .map((child) => {
-      if (typeof child === 'string' || typeof child === 'number') return String(child);
-      throw new Error(`${componentName}: 자식은 문자열 또는 숫자여야 합니다.`);
-    })
-    .join('');
-  if (text === '') throw new Error(`${componentName}: 자식은 비어 있을 수 없습니다.`);
-  return text;
 }

@@ -36,8 +36,10 @@ src/
 // components/Text/Text.tsx
 export const Text = ({ children }: TextProps) => <span>{children}</span>;
 Text.displayName = 'Text';
-Text[ZPL_TO_NODE] = ({ children, ...rest }: TextProps): ChildLabelNode => ({
+
+const toNode = ({ children, ...rest }: TextProps): ChildLabelNode => ({
   type: 'text',
   props: { text: toText('Text', children), ...rest },
 });
+Text[ZPL_TO_NODE] = toNode;
 ```
