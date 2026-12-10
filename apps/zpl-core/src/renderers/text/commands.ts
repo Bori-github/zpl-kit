@@ -1,5 +1,4 @@
 import { defineCommand } from '../../shared/commands/base';
-
 import { ORIENTATION } from '../../shared/constants';
 import { ObjectValues } from '../../shared/types';
 import { ALIGN } from './constants';
@@ -12,7 +11,7 @@ interface FieldFontParams {
 }
 
 export const fieldFont = defineCommand<FieldFontParams>(
-  ({ fontName = '0', fieldOrientation = 'N', height, width }) =>
+  ({ fontName = '0', fieldOrientation = ORIENTATION.NO_ROTATION, height, width }) =>
     `^A${fontName}${fieldOrientation},${height},${width}`
 );
 

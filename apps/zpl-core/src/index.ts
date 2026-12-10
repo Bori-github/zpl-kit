@@ -22,9 +22,9 @@ export { renderLine } from './renderers/line/render';
 export type { LineCoreProps } from './renderers/line/types';
 
 export { barcodeQR } from './renderers/qrCode/commands';
-export type { BarcodeQRParams, QrErrorCorrection } from './renderers/qrCode/commands';
+export type { BarcodeQRParams } from './renderers/qrCode/commands';
 export { renderQrCode } from './renderers/qrCode/render';
-export type { QrCodeCoreProps } from './renderers/qrCode/types';
+export type { QrCodeCoreProps, QrErrorCorrection } from './renderers/qrCode/types';
 
 export { fieldBlock, fieldFont, newLine } from './renderers/text/commands';
 export { ALIGN } from './renderers/text/constants';

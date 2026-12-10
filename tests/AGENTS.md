@@ -24,7 +24,7 @@
 
 ## `ZplElementContext` 픽스처
 
-라벨 기본값을 상속하는 렌더러(`renderText`, `renderFieldBlock`, `renderQrCode`)는 두 번째 인자로 `tests/unit/fixtures/context`의 `defaultLabelContext`를 전달한다.
+라벨 기본값을 상속하는 렌더러(`renderText`, `renderFieldBlock`)는 두 번째 인자로 `tests/unit/fixtures/context`의 `defaultLabelContext`를 전달한다.
 
 ```ts
 import { defaultLabelContext } from './fixtures/context';

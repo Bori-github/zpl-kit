@@ -1,5 +1,4 @@
 import { defineCommand } from '../../shared/commands/base';
-
 import { COLOR } from '../../shared/constants';
 import { ObjectValues } from '../../shared/types';
 

@@ -1,15 +1,14 @@
-import { ZplElementContext } from '../../shared/types';
-import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { ORIENTATION } from '../../shared/constants';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
+import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { barcodeQR } from './commands';
 import { QrCodeCoreProps } from './types';
 
-export function renderQrCode(props: QrCodeCoreProps, context: ZplElementContext): string {
+export function renderQrCode(props: QrCodeCoreProps): string {
   const {
     text,
     fieldOriginX = 0,
     fieldOriginY = 0,
-    fieldOrientation,
     model = 2,
     magnification = 5,
     errorCorrectionLevel = 'Q',
@@ -23,12 +22,10 @@ export function renderQrCode(props: QrCodeCoreProps, context: ZplElementContext)
     throw new Error('renderQrCode: text는 빈 문자열일 수 없습니다.');
   }
 
-  const orientation = fieldOrientation ?? context.labelOrientation;
-
   return (
     renderFieldOrigin('renderQrCode', fieldOriginX, fieldOriginY) +
     barcodeQR({
-      orientation,
+      orientation: ORIENTATION.NO_ROTATION,
       model,
       magnification,
       errorCorrection: errorCorrectionLevel,

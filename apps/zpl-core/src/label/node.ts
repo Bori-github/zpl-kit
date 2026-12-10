@@ -54,6 +54,6 @@ export function renderChildNode(node: ChildLabelNode, context: ZplElementContext
     case 'ellipse':
       return renderEllipse(node.props);
     case 'qrCode':
-      return renderQrCode(node.props, context);
+      return renderQrCode(node.props);
   }
 }

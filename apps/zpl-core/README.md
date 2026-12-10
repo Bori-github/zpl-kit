@@ -81,7 +81,7 @@ const zpl = renderLabel({
 | `diagonalLine` | `renderDiagonalLine` | `^GD`                  | —                     |
 | `circle`       | `renderCircle`       | `^GC`                  | —                     |
 | `ellipse`      | `renderEllipse`      | `^GE`                  | —                     |
-| `qrCode`       | `renderQrCode`       | `^BQ` `^FH` `^FD`      | 받음                  |
+| `qrCode`       | `renderQrCode`       | `^BQ` `^FH` `^FD`      | —                     |
 
 - `^FH`는 데이터에 `^`, `~`가 있을 때만 붙고, 해당 문자를 16진수 값으로 이스케이프합니다.
 - context를 받는 렌더러는 라벨의 기본 폰트·방향을 상속받습니다.

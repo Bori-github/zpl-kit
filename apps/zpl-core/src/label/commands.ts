@@ -1,7 +1,7 @@
 import { defineCommand } from '../shared/commands/base';
 import { ORIENTATION } from '../shared/constants';
 import { ObjectValues } from '../shared/types';
-import { UTF8_ENCODING } from './constants';
+import { DEFAULT_FONT_NAME, UTF8_ENCODING } from './constants';
 
 export const startFormat = defineCommand(() => '^XA');
 
@@ -35,11 +35,7 @@ interface ChangeDefaultFontParams {
 }
 
 export const changeDefaultFont = defineCommand<ChangeDefaultFontParams>(
-  ({
-    fontName = 'J', // default korean
-    height,
-    width,
-  }) => `^CF${fontName},${height},${width}`
+  ({ fontName = DEFAULT_FONT_NAME, height, width }) => `^CF${fontName},${height},${width}`
 );
 
 type ChangeInternationalEncodingParams = string[] | undefined;
