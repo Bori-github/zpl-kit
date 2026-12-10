@@ -30,7 +30,7 @@ src/
 
 1. `src/components/<이름>/`에 컴포넌트 파일과 `types.ts` 추가
 2. 컴포넌트에 `displayName`과 `ZPL_TO_NODE` 변환 함수 등록
-3. `src/index.ts`에서 컴포넌트와 Props를 export
+3. `src/components/index.ts`에서 컴포넌트와 Props를 이름 지정 방식으로 export
 
 ```tsx
 // components/Text/Text.tsx
