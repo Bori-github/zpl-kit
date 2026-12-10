@@ -1,2 +1,2 @@
 export * from './components';
-export type { ObjectValues } from '@zpl-kit/zpl-core';
+export type { ObjectValues, ZplElementContext } from '@zpl-kit/zpl-core';
