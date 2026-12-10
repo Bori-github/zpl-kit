@@ -16,7 +16,7 @@ const MIN_MAGNIFICATION = 1;
 const MAX_MAGNIFICATION = 100;
 
 /**
- * ZPL `^BQ` — QR 코드 필드 명령. `^FD`/`^FS`는 포함하지 않으며 {@link fieldData}와 함께 사용해야 함.
+ * ZPL `^BQ` — QR 코드 필드 명령. `^FD`/`^FS`는 포함하지 않으며 `fieldData`와 함께 사용해야 함.
  *
  * @see https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-bq.html
  */
