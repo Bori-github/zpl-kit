@@ -1,9 +1,11 @@
-import type { CircleCoreProps } from '@zpl-kit/zpl-core';
-import { ZPL_NODE_TYPE } from '../utils';
+import type { ChildLabelNode, CircleCoreProps } from '@zpl-kit/zpl-core';
+import { ZPL_TO_NODE } from '../utils';
 
 export type CircleProps = CircleCoreProps;
 
 export const Circle = (_props: CircleProps) => <span />;
 
 Circle.displayName = 'Circle';
-Circle[ZPL_NODE_TYPE] = 'circle';
+
+const toNode = (props: CircleProps): ChildLabelNode => ({ type: 'circle', props });
+Circle[ZPL_TO_NODE] = toNode;

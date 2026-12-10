@@ -1,9 +1,11 @@
-import type { EllipseCoreProps } from '@zpl-kit/zpl-core';
-import { ZPL_NODE_TYPE } from '../utils';
+import type { ChildLabelNode, EllipseCoreProps } from '@zpl-kit/zpl-core';
+import { ZPL_TO_NODE } from '../utils';
 
 export type EllipseProps = EllipseCoreProps;
 
 export const Ellipse = (_props: EllipseProps) => <span />;
 
 Ellipse.displayName = 'Ellipse';
-Ellipse[ZPL_NODE_TYPE] = 'ellipse';
+
+const toNode = (props: EllipseProps): ChildLabelNode => ({ type: 'ellipse', props });
+Ellipse[ZPL_TO_NODE] = toNode;

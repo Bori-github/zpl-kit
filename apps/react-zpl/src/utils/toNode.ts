@@ -1,19 +1,11 @@
 import { Children, isValidElement, ReactElement, ReactNode } from 'react';
 
-import {
-  ChildLabelNode,
-  LabelRootNode,
-  type FieldBlockCoreProps,
-  type LabelCoreProps,
-  type QrCodeCoreProps,
-  type TextCoreProps,
-} from '@zpl-kit/zpl-core';
+import { ChildLabelNode, LabelRootNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 
-import type { FieldBlockProps, QrCodeProps, TextProps } from '../components';
 import { renderReactElement } from './render';
 
-/** 컴포넌트가 변환될 노드 타입. Symbol.for 키라 패키지 사본이 여러 개여도 같은 값 */
-export const ZPL_NODE_TYPE = Symbol.for('zpl-kit.nodeType');
+/** 전역 심볼 레지스트리(Symbol.for) 키. 패키지 중복 설치 시에도 동일 심볼 */
+export const ZPL_TO_NODE = Symbol.for('zpl-kit.toNode');
 
 /**
  * ReactElement 트리를 LabelRootNode로 변환한다.
@@ -40,33 +32,12 @@ function extractNodes(node: ReactNode): ChildLabelNode[] {
 }
 
 function toChildNode(node: ReactElement): ChildLabelNode | undefined {
-  const nodeType = (node.type as { [ZPL_NODE_TYPE]?: ChildLabelNode['type'] })[ZPL_NODE_TYPE];
-  switch (nodeType) {
-    case undefined:
-      return undefined;
-    case 'text': {
-      const { children, ...rest } = node.props as TextProps;
-      const props: TextCoreProps = { text: toText('Text', children), ...rest };
-      return { type: 'text', props };
-    }
-    case 'fieldBlock': {
-      const { children, ...rest } = node.props as FieldBlockProps;
-      const props: FieldBlockCoreProps = { text: toText('FieldBlock', children), ...rest };
-      return { type: 'fieldBlock', props };
-    }
-    case 'qrCode': {
-      const { children, ...rest } = node.props as QrCodeProps;
-      const props: QrCodeCoreProps = { text: toText('QrCode', children), ...rest };
-      return { type: 'qrCode', props };
-    }
-    // 도형은 props를 그대로 전달
-    default:
-      return { type: nodeType, props: node.props } as ChildLabelNode;
-  }
+  const toNode = (node.type as { [ZPL_TO_NODE]?: (props: unknown) => ChildLabelNode })[ZPL_TO_NODE];
+  return toNode?.(node.props);
 }
 
 /** React가 나눈 문자열, 숫자 자식(예: `합계 {n}개` → `['합계 ', n, '개']`)을 하나의 문자열로 결합 */
-function toText(componentName: string, children: ReactNode): string {
+export function toText(componentName: string, children: ReactNode): string {
   const text = Children.toArray(children)
     .map((child) => {
       if (typeof child === 'string' || typeof child === 'number') return String(child);

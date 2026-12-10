@@ -1,9 +1,11 @@
-import type { LineCoreProps } from '@zpl-kit/zpl-core';
-import { ZPL_NODE_TYPE } from '../utils';
+import type { ChildLabelNode, LineCoreProps } from '@zpl-kit/zpl-core';
+import { ZPL_TO_NODE } from '../utils';
 
 export type LineProps = LineCoreProps;
 
 export const Line = (_props: LineProps) => <span />;
 
 Line.displayName = 'Line';
-Line[ZPL_NODE_TYPE] = 'line';
+
+const toNode = (props: LineProps): ChildLabelNode => ({ type: 'line', props });
+Line[ZPL_TO_NODE] = toNode;

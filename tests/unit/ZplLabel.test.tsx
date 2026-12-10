@@ -148,7 +148,12 @@ describe('ZplLabel', () => {
 
     it('다른 패키지 사본의 컴포넌트도 Symbol.for 표시로 변환', () => {
       const CopiedText = () => null;
-      Object.assign(CopiedText, { [Symbol.for('zpl-kit.nodeType')]: 'text' });
+      Object.assign(CopiedText, {
+        [Symbol.for('zpl-kit.toNode')]: ({ children }: { children: string }) => ({
+          type: 'text',
+          props: { text: children },
+        }),
+      });
 
       expect(printField(createElement(CopiedText, null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
     });

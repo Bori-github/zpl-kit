@@ -1,6 +1,6 @@
-import type { FieldBlockCoreProps } from '@zpl-kit/zpl-core';
+import type { ChildLabelNode, FieldBlockCoreProps } from '@zpl-kit/zpl-core';
 import { TextProps } from './Text';
-import { ZPL_NODE_TYPE } from '../utils';
+import { toText, ZPL_TO_NODE } from '../utils';
 
 export type FieldBlockProps = TextProps &
   Pick<FieldBlockCoreProps, 'blockWidth' | 'maxLine' | 'lineSpacing' | 'align' | 'indent'>;
@@ -8,4 +8,9 @@ export type FieldBlockProps = TextProps &
 export const FieldBlock = ({ children }: FieldBlockProps) => <span>{children}</span>;
 
 FieldBlock.displayName = 'FieldBlock';
-FieldBlock[ZPL_NODE_TYPE] = 'fieldBlock';
+
+const toNode = ({ children, ...rest }: FieldBlockProps): ChildLabelNode => ({
+  type: 'fieldBlock',
+  props: { text: toText('FieldBlock', children), ...rest },
+});
+FieldBlock[ZPL_TO_NODE] = toNode;
