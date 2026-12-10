@@ -1,6 +1,5 @@
 import { CopyIcon, FormatIcon } from '@/shared/assets/icons';
-import { Button } from '@/shared/ui/Button';
-import { CopyButton } from '@/shared/ui/CopyButton';
+import { Button, CopyButton } from '@/shared/ui';
 
 interface EditorToolbarProps {
   canEdit: boolean;

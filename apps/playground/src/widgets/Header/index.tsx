@@ -1,9 +1,7 @@
 import { useId } from 'react';
 import logoUrl from '@/shared/assets/logo.svg';
 import { CommandIcon, EnterIcon, LinkIcon, PlayIcon } from '@/shared/assets/icons';
-import { Button } from '@/shared/ui/Button';
-import { CopyButton } from '@/shared/ui/CopyButton';
-import { SelectBox } from '@/shared/ui/SelectBox';
+import { Button, CopyButton, SelectBox } from '@/shared/ui';
 import type { Example } from '@/entities/label/types';
 
 interface HeaderProps {

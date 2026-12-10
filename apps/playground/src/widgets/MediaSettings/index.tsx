@@ -1,6 +1,5 @@
 import { DPMM_VALUES, LABEL_MAX_MM } from '@/entities/label/labelary';
-import { NumberField } from '@/shared/ui/NumberField';
-import { SelectBox } from '@/shared/ui/SelectBox';
+import { NumberField, SelectBox } from '@/shared/ui';
 import { UNITS, type LengthUnit } from '@/shared/lib';
 import type { LabelaryDpmm } from '@/entities/label/types';
 
