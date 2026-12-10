@@ -1,9 +1,11 @@
-export * from './startFormat';
-export * from './endFormat';
-export * from './printWidth';
-export * from './labelLength';
-export * from './labelHome';
-export * from './fieldOrientation';
-export * from './changeDefaultFont';
-export * from './changeInternationalEncoding';
+export {
+  changeDefaultFont,
+  changeInternationalEncoding,
+  endFormat,
+  fieldOrientation,
+  labelHome,
+  labelLength,
+  printWidth,
+  startFormat,
+} from '../label/commands';
 export * from '../shared/commands';
