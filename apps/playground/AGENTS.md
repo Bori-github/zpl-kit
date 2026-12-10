@@ -11,7 +11,7 @@ src/
 │   └── styles/       index.css
 ├── pages/
 │   └── playground/   ui/, model/, api/, lib/, config/
-└── shared/           ui/, lib/, assets/
+└── shared/           ui/, lib/
 ```
 
 ## 규칙
