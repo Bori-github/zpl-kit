@@ -1,16 +1,10 @@
 import { DPMM_VALUES, LABEL_MAX_MM } from '@/api/labelary';
 import { NumberField } from '@/shared/ui/NumberField';
 import { SelectBox } from '@/shared/ui/SelectBox';
+import { UNITS, type LengthUnit } from '@/lib/units';
 import type { LabelaryDpmm } from '@/types/zpl-preview';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
-
-const UNITS = {
-  mm: { label: 'mm', mmPerUnit: 1, step: 1 },
-  cm: { label: 'cm', mmPerUnit: 10, step: 0.1 },
-  in: { label: 'inch', mmPerUnit: 25.4, step: 0.01 },
-} as const;
-export type LengthUnit = keyof typeof UNITS;
 
 const toUnit = (mm: number, unit: LengthUnit) => Number((mm / UNITS[unit].mmPerUnit).toFixed(3));
 const toMm = (value: number, unit: LengthUnit) => value * UNITS[unit].mmPerUnit;
