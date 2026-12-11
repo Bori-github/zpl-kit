@@ -44,6 +44,7 @@ function downloadBlob(blob: Blob, filename: string) {
 const EXAMPLES = examples as Example[];
 const THROTTLE_MS = 400;
 const STORE_DELAY_MS = 300;
+const PREVIEW_RESET_FIELDS: (keyof LastLabel)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
 export function PlaygroundPage() {
   const [exampleId, setExampleId] = useState('');
@@ -53,7 +54,6 @@ export function PlaygroundPage() {
     ...(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {})),
   }));
   const { zpl, widthMm, heightMm, dpmm, unit, quality, rotation } = label;
-  const updateLabel = (patch: Partial<LastLabel>) => setLabel((prev) => ({ ...prev, ...patch }));
 
   useEffect(() => {
     if (!saveLastLabel) return;
@@ -99,7 +99,7 @@ export function PlaygroundPage() {
   const applyLabel = useCallback(
     (patch: Partial<LastLabel>) => {
       setLabel((prev) => ({ ...prev, ...patch }));
-      clearPreview();
+      if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
     },
     [clearPreview]
   );
@@ -112,10 +112,11 @@ export function PlaygroundPage() {
       clearSharedLabel();
       setExampleId('');
       applyLabel(shared);
+      clearPreview();
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [applyLabel]);
+  }, [applyLabel, clearPreview]);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
@@ -125,10 +126,9 @@ export function PlaygroundPage() {
   };
 
   const handleZplChange = (value: string) => {
-    updateLabel({ zpl: value });
+    applyLabel({ zpl: value });
     setEditorError(null);
     setShareError(null);
-    clearPreview();
   };
 
   const zplRef = useRef(zpl);
@@ -181,7 +181,7 @@ export function PlaygroundPage() {
 
   const handleQualityChange = (value: LabelaryQuality) => {
     qualityRefreshRef.current = imageUrl !== null || isPending;
-    updateLabel({ quality: value });
+    applyLabel({ quality: value });
   };
 
   useEffect(() => {
@@ -262,7 +262,7 @@ export function PlaygroundPage() {
         <section aria-label="미리보기" className="flex min-w-0 flex-col">
           <PreviewToolbar
             rotation={rotation}
-            onRotationChange={(v) => updateLabel({ rotation: v })}
+            onRotationChange={(v) => applyLabel({ rotation: v })}
             quality={quality}
             onQualityChange={handleQualityChange}
             canDownload={canDownload}
@@ -290,7 +290,7 @@ export function PlaygroundPage() {
             onWidthChange={(v) => applyLabel({ widthMm: v })}
             onHeightChange={(v) => applyLabel({ heightMm: v })}
             onDpmmChange={(v) => applyLabel({ dpmm: v })}
-            onUnitChange={(v) => updateLabel({ unit: v })}
+            onUnitChange={(v) => applyLabel({ unit: v })}
           />
         </section>
       </main>
