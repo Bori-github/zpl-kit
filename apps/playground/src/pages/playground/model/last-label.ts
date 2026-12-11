@@ -15,6 +15,16 @@ export interface LastLabel {
   rotation: LabelaryRotation;
 }
 
+export const DEFAULT_LABEL: LastLabel = {
+  zpl: '',
+  widthMm: 75,
+  heightMm: 50,
+  dpmm: 8,
+  unit: 'mm',
+  quality: 'Grayscale',
+  rotation: 0,
+};
+
 const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= LABEL_MAX_MM;
 
 export function sanitizeLabel(data: unknown): Partial<LastLabel> {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { isCancel } from 'axios';
 import { fetchLabelaryPng } from '../api/labelary';
@@ -87,7 +87,7 @@ export function useZplPreview() {
     retry: 0,
   });
 
-  const clearPreview = () => {
+  const clearPreview = useCallback(() => {
     controllerRef.current?.abort();
     reset();
     if (imageUrlRef.current) {
@@ -96,7 +96,7 @@ export function useZplPreview() {
     }
     setImageUrl(null);
     setWarnings(NO_WARNINGS);
-  };
+  }, [reset]);
 
   return {
     trigger: mutate,
