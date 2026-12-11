@@ -2,7 +2,7 @@ import { COLOR } from '../../shared/constants';
 import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { graphicEllipse } from './commands';
-import { EllipseCoreProps } from './types';
+import type { EllipseCoreProps } from './types';
 
 const MIN_SIZE = 3;
 const MAX_SIZE = 4095;

@@ -33,7 +33,7 @@ export function useZplPreview() {
     countdownIntervalRef.current = setInterval(() => {
       setRetryCountdown((prev) => {
         if (prev <= 1) {
-          clearInterval(countdownIntervalRef.current!);
+          if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
           countdownIntervalRef.current = null;
           return 0;
         }

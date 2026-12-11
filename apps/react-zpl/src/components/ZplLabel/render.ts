@@ -1,4 +1,5 @@
-import { Children, ComponentClass, FunctionComponent, ReactElement, ReactNode } from 'react';
+import type { ComponentClass, FunctionComponent, ReactElement, ReactNode } from 'react';
+import { Children } from 'react';
 
 /**
  * React 엘리먼트를 렌더링하여 ReactNode 배열로 변환하는 함수

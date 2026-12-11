@@ -3,7 +3,7 @@ import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { graphicDiagonal } from './commands';
 import { DIAGONAL_ORIENTATION } from './constants';
-import { DiagonalLineCoreProps } from './types';
+import type { DiagonalLineCoreProps } from './types';
 
 const MIN_THICKNESS = 1;
 const DIAGONAL_MIN = 3;

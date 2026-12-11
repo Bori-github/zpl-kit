@@ -2,7 +2,7 @@ import { graphicBox } from '../../shared/commands';
 import { COLOR } from '../../shared/constants';
 import { assertInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
-import { LineCoreProps } from './types';
+import type { LineCoreProps } from './types';
 
 const MIN_LENGTH = 1;
 const MIN_THICKNESS = 1;

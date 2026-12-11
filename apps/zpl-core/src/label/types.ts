@@ -1,5 +1,5 @@
-import { ORIENTATION } from '../shared/constants';
-import { ObjectValues } from '../shared/types';
+import type { ORIENTATION } from '../shared/constants';
+import type { ObjectValues } from '../shared/types';
 
 export interface LabelCoreProps {
   width: number;

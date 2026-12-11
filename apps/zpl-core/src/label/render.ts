@@ -1,5 +1,5 @@
 import { ORIENTATION } from '../shared/constants';
-import { ZplElementContext } from '../shared/types';
+import type { ZplElementContext } from '../shared/types';
 import { assertInRange, MAX_DOTS } from '../shared/utils/assertInRange';
 import {
   changeDefaultFont,
@@ -12,8 +12,9 @@ import {
   startFormat,
 } from './commands';
 import { DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, UTF8_ENCODING } from './constants';
-import { LabelRootNode, renderChildren } from './node';
-import { LabelCoreProps } from './types';
+import type { LabelRootNode } from './node';
+import { renderChildren } from './node';
+import type { LabelCoreProps } from './types';
 
 export function renderLabel(node: LabelRootNode): string {
   const { width, height, encoding = [UTF8_ENCODING] } = node.props;

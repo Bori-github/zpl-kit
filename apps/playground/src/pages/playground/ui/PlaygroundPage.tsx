@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
@@ -49,7 +49,10 @@ const STORE_DELAY_MS = 300;
 export function PlaygroundPage() {
   const [exampleId, setExampleId] = useState('');
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
-  const [initial] = useState(() => readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}));
+  const initial = useMemo(
+    () => readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}),
+    [saveLastLabel]
+  );
   const [zpl, setZpl] = useState(initial.zpl ?? '');
   const [widthMm, setWidthMm] = useState(initial.widthMm ?? 75);
   const [heightMm, setHeightMm] = useState(initial.heightMm ?? 50);
@@ -144,7 +147,9 @@ export function PlaygroundPage() {
   };
 
   const zplRef = useRef(zpl);
-  zplRef.current = zpl;
+  useLayoutEffect(() => {
+    zplRef.current = zpl;
+  }, [zpl]);
 
   const handleFormat = async () => {
     setIsFormatting(true);
@@ -204,7 +209,7 @@ export function PlaygroundPage() {
     qualityRefreshRef.current = false;
     const timer = setTimeout(handlePreview, THROTTLE_MS);
     return () => clearTimeout(timer);
-  }, [quality, handlePreview]);
+  }, [handlePreview]);
 
   // Cmd/Ctrl+Enter
   useEffect(() => {

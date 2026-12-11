@@ -1,6 +1,6 @@
-import { COLOR } from '../../shared/constants';
-import { ObjectValues } from '../../shared/types';
-import { DIAGONAL_ORIENTATION } from './constants';
+import type { COLOR } from '../../shared/constants';
+import type { ObjectValues } from '../../shared/types';
+import type { DIAGONAL_ORIENTATION } from './constants';
 
 export interface DiagonalLineCoreProps {
   width: number;

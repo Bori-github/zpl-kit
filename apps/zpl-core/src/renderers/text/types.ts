@@ -1,6 +1,6 @@
-import { ORIENTATION } from '../../shared/constants';
-import { ObjectValues } from '../../shared/types';
-import { ALIGN } from './constants';
+import type { ORIENTATION } from '../../shared/constants';
+import type { ObjectValues } from '../../shared/types';
+import type { ALIGN } from './constants';
 
 interface TextBaseCoreProps {
   text: string;

@@ -1,19 +1,19 @@
-import { ZplElementContext } from '../shared/types';
+import type { ZplElementContext } from '../shared/types';
 import { renderBox } from '../renderers/box/render';
-import { BoxCoreProps } from '../renderers/box/types';
+import type { BoxCoreProps } from '../renderers/box/types';
 import { renderCircle } from '../renderers/circle/render';
-import { CircleCoreProps } from '../renderers/circle/types';
+import type { CircleCoreProps } from '../renderers/circle/types';
 import { renderDiagonalLine } from '../renderers/diagonalLine/render';
-import { DiagonalLineCoreProps } from '../renderers/diagonalLine/types';
+import type { DiagonalLineCoreProps } from '../renderers/diagonalLine/types';
 import { renderEllipse } from '../renderers/ellipse/render';
-import { EllipseCoreProps } from '../renderers/ellipse/types';
+import type { EllipseCoreProps } from '../renderers/ellipse/types';
 import { renderLine } from '../renderers/line/render';
-import { LineCoreProps } from '../renderers/line/types';
+import type { LineCoreProps } from '../renderers/line/types';
 import { renderQrCode } from '../renderers/qrCode/render';
-import { QrCodeCoreProps } from '../renderers/qrCode/types';
+import type { QrCodeCoreProps } from '../renderers/qrCode/types';
 import { renderFieldBlock, renderText } from '../renderers/text/render';
-import { FieldBlockCoreProps, TextCoreProps } from '../renderers/text/types';
-import { LabelCoreProps } from './types';
+import type { FieldBlockCoreProps, TextCoreProps } from '../renderers/text/types';
+import type { LabelCoreProps } from './types';
 
 export type ChildLabelNode =
   | { type: 'text'; props: TextCoreProps }

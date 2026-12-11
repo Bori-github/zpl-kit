@@ -2,7 +2,7 @@ import { ORIENTATION } from '../../shared/constants';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { barcodeQR } from './commands';
-import { QrCodeCoreProps } from './types';
+import type { QrCodeCoreProps } from './types';
 
 export function renderQrCode(props: QrCodeCoreProps): string {
   const {

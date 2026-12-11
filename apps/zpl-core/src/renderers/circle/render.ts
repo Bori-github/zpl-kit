@@ -2,7 +2,7 @@ import { COLOR } from '../../shared/constants';
 import { assertInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
 import { graphicCircle } from './commands';
-import { CircleCoreProps } from './types';
+import type { CircleCoreProps } from './types';
 
 const MIN_DIAMETER = 3;
 const MAX_DIAMETER = 4095;

@@ -4,7 +4,10 @@ import { createRoot } from 'react-dom/client'
 import './assets/base.css'
 import App from './App'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('#root 요소가 없습니다')
+
+createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>
