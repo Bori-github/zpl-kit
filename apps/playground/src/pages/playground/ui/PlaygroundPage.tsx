@@ -89,7 +89,6 @@ export function PlaygroundPage() {
   const lastTriggerRef = useRef(0);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
-  const qualityRefreshRef = useRef(false);
   const [isFormatting, setIsFormatting] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
 
@@ -180,16 +179,12 @@ export function PlaygroundPage() {
   }, [trigger, zpl, widthMm, heightMm, dpmm, quality, retryCountdown]);
 
   const handleQualityChange = (value: LabelaryQuality) => {
-    qualityRefreshRef.current = imageUrl !== null || isPending;
+    if (value === quality) return;
     applyLabel({ quality: value });
+    if ((imageUrl === null && !isPending) || retryCountdown > 0) return;
+    lastTriggerRef.current = Date.now();
+    trigger({ zpl, widthMm, heightMm, dpmm, quality: value });
   };
-
-  useEffect(() => {
-    if (!qualityRefreshRef.current) return;
-    qualityRefreshRef.current = false;
-    const timer = setTimeout(handlePreview, THROTTLE_MS);
-    return () => clearTimeout(timer);
-  }, [handlePreview]);
 
   // Cmd/Ctrl+Enter
   useEffect(() => {
