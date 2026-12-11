@@ -108,25 +108,52 @@ export function PlaygroundPage() {
     [clearPreview]
   );
 
+  const requestPreview = (next: LastLabel) => {
+    if (retryCountdown > 0 || !next.zpl.trim()) return;
+    lastTriggerRef.current = Date.now();
+    trigger({
+      zpl: next.zpl,
+      widthMm: next.widthMm,
+      heightMm: next.heightMm,
+      dpmm: next.dpmm,
+      quality: next.quality,
+    });
+  };
+
+  const handleSharedLabel = (shared: Partial<LastLabel>) => {
+    setExampleId('');
+    applyLabel(shared);
+    clearPreview();
+    requestPreview({ ...label, ...shared });
+  };
+  const handleSharedLabelRef = useRef(handleSharedLabel);
+  useLayoutEffect(() => {
+    handleSharedLabelRef.current = handleSharedLabel;
+  });
+
   useEffect(() => {
-    clearSharedLabel();
-    const onHashChange = () => {
+    const readAndClear = () => {
       const shared = readSharedLabel();
-      if (!shared) return;
       clearSharedLabel();
-      setExampleId('');
-      applyLabel(shared);
-      clearPreview();
+      return shared;
+    };
+    const initial = readAndClear();
+    if (initial) handleSharedLabelRef.current(initial);
+    const onHashChange = () => {
+      const shared = readAndClear();
+      if (shared) handleSharedLabelRef.current(shared);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [applyLabel, clearPreview]);
+  }, []);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
     if (!example) return;
+    const patch = sanitizeLabel(example);
     setExampleId(id);
-    applyLabel(sanitizeLabel(example));
+    applyLabel(patch);
+    requestPreview({ ...label, ...patch });
   };
 
   const handleZplChange = (value: string) => {
@@ -186,9 +213,7 @@ export function PlaygroundPage() {
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;
     applyLabel({ quality: value });
-    if ((imageUrl === null && !isPending) || retryCountdown > 0) return;
-    lastTriggerRef.current = Date.now();
-    trigger({ zpl, widthMm, heightMm, dpmm, quality: value });
+    if (imageUrl !== null || isPending) requestPreview({ ...label, quality: value });
   };
 
   // Cmd/Ctrl+Enter
