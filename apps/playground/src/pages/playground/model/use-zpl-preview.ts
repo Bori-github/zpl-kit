@@ -5,7 +5,7 @@ import { fetchLabelaryPng } from '../api/labelary';
 import type { FetchLabelaryPngParams, LabelaryResult, ZplPreviewError, ZplWarning } from './types';
 
 const NO_WARNINGS: ZplWarning[] = [];
-const SCHEDULE_DELAY_MS = 400;
+const REQUEST_INTERVAL_MS = 400;
 
 export function useZplPreview() {
   const isMountedRef = useRef(true);
@@ -13,6 +13,7 @@ export function useZplPreview() {
   const imageUrlRef = useRef<string | null>(null);
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scheduleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastRequestRef = useRef(0);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [retryCountdown, setRetryCountdown] = useState(0);
@@ -92,24 +93,29 @@ export function useZplPreview() {
 
   const trigger = useCallback(
     (params: FetchLabelaryPngParams) => {
+      if (countdownIntervalRef.current) return;
+      const now = Date.now();
+      if (now - lastRequestRef.current < REQUEST_INTERVAL_MS) return;
+      lastRequestRef.current = now;
       clearTimeout(scheduleTimerRef.current);
       mutate(params);
     },
     [mutate]
   );
 
-  // 연속 호출은 마지막 요청만 실행. 요청 제한 카운트다운 중이면 실행하지 않음
+  // 연속 호출은 마지막 요청만 실행. 실행 시점에 요청 제한 카운트다운 중이면 실행하지 않음
   const schedule = useCallback(
     (params: FetchLabelaryPngParams) => {
+      if (!params.zpl.trim()) return;
       clearTimeout(scheduleTimerRef.current);
       scheduleTimerRef.current = setTimeout(() => {
         if (!countdownIntervalRef.current) mutate(params);
-      }, SCHEDULE_DELAY_MS);
+      }, REQUEST_INTERVAL_MS);
     },
     [mutate]
   );
 
-  const clearPreview = useCallback(() => {
+  const clearPreview = () => {
     clearTimeout(scheduleTimerRef.current);
     controllerRef.current?.abort();
     reset();
@@ -119,7 +125,7 @@ export function useZplPreview() {
     }
     setImageUrl(null);
     setWarnings(NO_WARNINGS);
-  }, [reset]);
+  };
 
   return {
     trigger,

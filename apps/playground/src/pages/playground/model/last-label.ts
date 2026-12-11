@@ -25,6 +25,11 @@ export const DEFAULT_LABEL: LastLabel = {
   rotation: 0,
 };
 
+export const withDefaults = (label: Partial<LastLabel>): LastLabel => ({
+  ...DEFAULT_LABEL,
+  ...label,
+});
+
 const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= LABEL_MAX_MM;
 
 export function sanitizeLabel(data: unknown): Partial<LastLabel> {

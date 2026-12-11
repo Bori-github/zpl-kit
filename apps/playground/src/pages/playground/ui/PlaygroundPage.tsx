@@ -9,12 +9,12 @@ import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
 import { fetchLabelaryPng } from '../api/labelary';
 import {
-  DEFAULT_LABEL,
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
   sanitizeLabel,
   storeSaveLastLabel,
+  withDefaults,
   type LastLabel,
 } from '../model/last-label';
 import {
@@ -42,7 +42,6 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 const EXAMPLES = examples as Example[];
-const THROTTLE_MS = 400;
 const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LastLabel)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
@@ -60,12 +59,11 @@ export function PlaygroundPage() {
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
   // 공유 링크로 연 라벨은 수정하기 전까지 저장하지 않아 기존 마지막 라벨을 보존
   const [isSharedLabel, setIsSharedLabel] = useState(() => readSharedLabel() !== null);
-  const [label, setLabel] = useState<LastLabel>(() => ({
-    ...DEFAULT_LABEL,
-    ...(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {})),
-  }));
+  const [label, setLabel] = useState<LastLabel>(() =>
+    withDefaults(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}))
+  );
   const { zpl, widthMm, heightMm, dpmm, unit, quality, rotation } = label;
-  const sharedPreviewRef = useRef(isSharedLabel && zpl.trim() ? toPreviewParams(label) : null);
+  const sharedPreviewRef = useRef(isSharedLabel ? toPreviewParams(label) : null);
 
   useEffect(() => {
     if (!saveLastLabel || isSharedLabel) return;
@@ -103,7 +101,6 @@ export function PlaygroundPage() {
     storeSaveLastLabel(value);
   };
 
-  const lastTriggerRef = useRef(0);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [isFormatting, setIsFormatting] = useState(false);
@@ -112,30 +109,22 @@ export function PlaygroundPage() {
   const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
-  const clearZplErrors = () => {
-    setEditorError(null);
-    setShareError(null);
-  };
-
   const applyLabel = (patch: Partial<LastLabel>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
     setIsSharedLabel(false);
-    if ('zpl' in patch) clearZplErrors();
+    if ('zpl' in patch) {
+      setEditorError(null);
+      setShareError(null);
+    }
     if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
   };
 
-  const scheduleAutoPreview = (next: LastLabel) => {
-    if (next.zpl.trim()) schedule(toPreviewParams(next));
-  };
-
   const handleSharedLabel = (shared: Partial<LastLabel>) => {
-    const next = { ...DEFAULT_LABEL, ...shared };
+    const next = withDefaults(shared);
     setExampleId('');
-    clearZplErrors();
-    setLabel(next);
+    applyLabel(next);
     setIsSharedLabel(true);
-    clearPreview();
-    scheduleAutoPreview(next);
+    schedule(toPreviewParams(next));
   };
   const handleSharedLabelRef = useRef(handleSharedLabel);
   useLayoutEffect(() => {
@@ -160,7 +149,7 @@ export function PlaygroundPage() {
     const patch = sanitizeLabel(example);
     setExampleId(id);
     applyLabel(patch);
-    scheduleAutoPreview({ ...label, ...patch });
+    schedule(toPreviewParams({ ...label, ...patch }));
   };
 
   const handleZplChange = (value: string) => {
@@ -207,18 +196,12 @@ export function PlaygroundPage() {
     }
   };
 
-  const handlePreview = useCallback(() => {
-    if (retryCountdown > 0) return;
-    const now = Date.now();
-    if (now - lastTriggerRef.current < THROTTLE_MS) return;
-    lastTriggerRef.current = now;
-    trigger(toPreviewParams(label));
-  }, [trigger, label, retryCountdown]);
+  const handlePreview = useCallback(() => trigger(toPreviewParams(label)), [trigger, label]);
 
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;
     applyLabel({ quality: value });
-    if (imageUrl !== null || isPending) scheduleAutoPreview({ ...label, quality: value });
+    if (imageUrl !== null || isPending) schedule(toPreviewParams({ ...label, quality: value }));
   };
 
   // Cmd/Ctrl+Enter
@@ -245,7 +228,7 @@ export function PlaygroundPage() {
     setIsDownloading(true);
     setDownloadError(null);
     try {
-      const params: FetchLabelaryPngParams = { zpl, widthMm, heightMm, dpmm, quality, rotation };
+      const params: FetchLabelaryPngParams = { ...toPreviewParams(label), rotation };
       const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
