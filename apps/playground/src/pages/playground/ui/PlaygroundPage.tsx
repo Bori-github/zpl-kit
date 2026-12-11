@@ -58,6 +58,7 @@ const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LastLabel) =
 export function PlaygroundPage() {
   const [exampleId, setExampleId] = useState('');
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
+  // 공유 링크로 연 라벨은 수정하기 전까지 저장하지 않아 기존 마지막 라벨을 보존
   const [isSharedLabel, setIsSharedLabel] = useState(() => readSharedLabel() !== null);
   const [label, setLabel] = useState<LastLabel>(() => ({
     ...DEFAULT_LABEL,
@@ -67,7 +68,7 @@ export function PlaygroundPage() {
   const sharedPreviewRef = useRef(isSharedLabel && zpl.trim() ? toPreviewParams(label) : null);
 
   useEffect(() => {
-    if (!saveLastLabel) return;
+    if (!saveLastLabel || isSharedLabel) return;
     const store = () => storeLastLabel(label);
     const timer = setTimeout(store, STORE_DELAY_MS);
     window.addEventListener('pagehide', store);
@@ -75,7 +76,7 @@ export function PlaygroundPage() {
       clearTimeout(timer);
       window.removeEventListener('pagehide', store);
     };
-  }, [saveLastLabel, label]);
+  }, [saveLastLabel, isSharedLabel, label]);
 
   const [shareError, setShareError] = useState<string | null>(null);
 
@@ -118,6 +119,7 @@ export function PlaygroundPage() {
 
   const applyLabel = (patch: Partial<LastLabel>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
+    setIsSharedLabel(false);
     if ('zpl' in patch) clearZplErrors();
     if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
   };
