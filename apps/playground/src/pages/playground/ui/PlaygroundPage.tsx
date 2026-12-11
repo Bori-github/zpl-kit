@@ -57,8 +57,13 @@ export function PlaygroundPage() {
 
   useEffect(() => {
     if (!saveLastLabel) return;
-    const timer = setTimeout(() => storeLastLabel(label), STORE_DELAY_MS);
-    return () => clearTimeout(timer);
+    const store = () => storeLastLabel(label);
+    const timer = setTimeout(store, STORE_DELAY_MS);
+    window.addEventListener('pagehide', store);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', store);
+    };
   }, [saveLastLabel, label]);
 
   const [shareError, setShareError] = useState<string | null>(null);
