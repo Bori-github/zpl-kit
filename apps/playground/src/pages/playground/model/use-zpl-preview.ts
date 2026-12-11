@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { isCancel } from 'axios';
 import { fetchLabelaryPng } from '../api/labelary';
 import type { FetchLabelaryPngParams, LabelaryResult, ZplPreviewError, ZplWarning } from './types';
 
 const NO_WARNINGS: ZplWarning[] = [];
+const REQUEST_INTERVAL_MS = 400;
 
 export function useZplPreview() {
   const isMountedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
   const imageUrlRef = useRef<string | null>(null);
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const scheduleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastRequestRef = useRef(0);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [retryCountdown, setRetryCountdown] = useState(0);
@@ -21,6 +24,7 @@ export function useZplPreview() {
     return () => {
       isMountedRef.current = false;
       controllerRef.current?.abort();
+      clearTimeout(scheduleTimerRef.current);
       if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
       if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
     };
@@ -87,7 +91,32 @@ export function useZplPreview() {
     retry: 0,
   });
 
+  const trigger = useCallback(
+    (params: FetchLabelaryPngParams) => {
+      if (countdownIntervalRef.current) return;
+      const now = Date.now();
+      if (now - lastRequestRef.current < REQUEST_INTERVAL_MS) return;
+      lastRequestRef.current = now;
+      clearTimeout(scheduleTimerRef.current);
+      mutate(params);
+    },
+    [mutate]
+  );
+
+  // 연속 호출은 마지막 요청만 실행. 실행 시점에 요청 제한 카운트다운 중이면 실행하지 않음
+  const schedule = useCallback(
+    (params: FetchLabelaryPngParams) => {
+      if (!params.zpl.trim()) return;
+      clearTimeout(scheduleTimerRef.current);
+      scheduleTimerRef.current = setTimeout(() => {
+        if (!countdownIntervalRef.current) mutate(params);
+      }, REQUEST_INTERVAL_MS);
+    },
+    [mutate]
+  );
+
   const clearPreview = () => {
+    clearTimeout(scheduleTimerRef.current);
     controllerRef.current?.abort();
     reset();
     if (imageUrlRef.current) {
@@ -99,7 +128,8 @@ export function useZplPreview() {
   };
 
   return {
-    trigger: mutate,
+    trigger,
+    schedule,
     clearPreview,
     imageUrl,
     isPending,

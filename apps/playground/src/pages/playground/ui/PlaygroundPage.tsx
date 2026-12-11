@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
 import { ProblemPanel } from './ProblemPanel';
 import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
-import type { LengthUnit } from '../lib/units';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
 import { fetchLabelaryPng } from '../api/labelary';
@@ -13,7 +12,9 @@ import {
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
+  sanitizeLabel,
   storeSaveLastLabel,
+  withDefaults,
   type LastLabel,
 } from '../model/last-label';
 import {
@@ -26,9 +27,7 @@ import type {
   Example,
   FetchLabelaryPngParams,
   LabelaryAccept,
-  LabelaryDpmm,
   LabelaryQuality,
-  LabelaryRotation,
   ZplPreviewError,
 } from '../model/types';
 import examples from '../config/examples.json';
@@ -43,37 +42,44 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 const EXAMPLES = examples as Example[];
-const THROTTLE_MS = 400;
 const STORE_DELAY_MS = 300;
+const PREVIEW_RESET_FIELDS: (keyof LastLabel)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
+
+// 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
+const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LastLabel) => ({
+  zpl,
+  widthMm,
+  heightMm,
+  dpmm,
+  quality,
+});
 
 export function PlaygroundPage() {
   const [exampleId, setExampleId] = useState('');
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
-  const initial = useMemo(
-    () => readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}),
-    [saveLastLabel]
+  // 공유 링크로 연 라벨은 수정하기 전까지 저장하지 않아 기존 마지막 라벨을 보존
+  const [isSharedLabel, setIsSharedLabel] = useState(() => readSharedLabel() !== null);
+  const [label, setLabel] = useState<LastLabel>(() =>
+    withDefaults(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}))
   );
-  const [zpl, setZpl] = useState(initial.zpl ?? '');
-  const [widthMm, setWidthMm] = useState(initial.widthMm ?? 75);
-  const [heightMm, setHeightMm] = useState(initial.heightMm ?? 50);
-  const [dpmm, setDpmm] = useState<LabelaryDpmm>(initial.dpmm ?? 8);
-  const [unit, setUnit] = useState<LengthUnit>(initial.unit ?? 'mm');
-  const [quality, setQuality] = useState<LabelaryQuality>(initial.quality ?? 'Grayscale');
-  const [rotation, setRotation] = useState<LabelaryRotation>(initial.rotation ?? 0);
+  const { zpl, widthMm, heightMm, dpmm, unit, quality, rotation } = label;
+  const sharedPreviewRef = useRef(isSharedLabel ? toPreviewParams(label) : null);
 
   useEffect(() => {
-    if (!saveLastLabel) return;
-    const timer = setTimeout(
-      () => storeLastLabel({ zpl, widthMm, heightMm, dpmm, unit, quality, rotation }),
-      STORE_DELAY_MS
-    );
-    return () => clearTimeout(timer);
-  }, [saveLastLabel, zpl, widthMm, heightMm, dpmm, unit, quality, rotation]);
+    if (!saveLastLabel || isSharedLabel) return;
+    const store = () => storeLastLabel(label);
+    const timer = setTimeout(store, STORE_DELAY_MS);
+    window.addEventListener('pagehide', store);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', store);
+    };
+  }, [saveLastLabel, isSharedLabel, label]);
 
   const [shareError, setShareError] = useState<string | null>(null);
 
   const handleShare = async () => {
-    const url = buildShareUrl({ zpl, widthMm, heightMm, dpmm, unit, quality, rotation });
+    const url = buildShareUrl(label);
     if (url.length > SHARE_URL_MAX_LENGTH) {
       setShareError(
         `링크가 너무 깁니다 (${url.length.toLocaleString()}자, 최대 ${SHARE_URL_MAX_LENGTH.toLocaleString()}자)`
@@ -95,55 +101,59 @@ export function PlaygroundPage() {
     storeSaveLastLabel(value);
   };
 
-  const lastTriggerRef = useRef(0);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
-  const qualityRefreshRef = useRef(false);
   const [isFormatting, setIsFormatting] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
 
-  const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
+  const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
-  const applyLabel = useCallback(
-    (label: Partial<LastLabel>) => {
-      if (label.zpl !== undefined) setZpl(label.zpl);
-      if (label.widthMm !== undefined) setWidthMm(label.widthMm);
-      if (label.heightMm !== undefined) setHeightMm(label.heightMm);
-      if (label.dpmm !== undefined) setDpmm(label.dpmm);
-      if (label.unit !== undefined) setUnit(label.unit);
-      if (label.quality !== undefined) setQuality(label.quality);
-      if (label.rotation !== undefined) setRotation(label.rotation);
-      clearPreview();
-    },
-    [clearPreview]
-  );
+  const applyLabel = (patch: Partial<LastLabel>) => {
+    setLabel((prev) => ({ ...prev, ...patch }));
+    setIsSharedLabel(false);
+    if ('zpl' in patch) {
+      setEditorError(null);
+      setShareError(null);
+    }
+    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
+  };
+
+  const handleSharedLabel = (shared: Partial<LastLabel>) => {
+    const next = withDefaults(shared);
+    setExampleId('');
+    applyLabel(next);
+    setIsSharedLabel(true);
+    schedule(toPreviewParams(next));
+  };
+  const handleSharedLabelRef = useRef(handleSharedLabel);
+  useLayoutEffect(() => {
+    handleSharedLabelRef.current = handleSharedLabel;
+  });
 
   useEffect(() => {
     clearSharedLabel();
+    if (sharedPreviewRef.current) schedule(sharedPreviewRef.current);
     const onHashChange = () => {
       const shared = readSharedLabel();
-      if (!shared) return;
       clearSharedLabel();
-      setExampleId('');
-      applyLabel(shared);
+      if (shared) handleSharedLabelRef.current(shared);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [applyLabel]);
+  }, [schedule]);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
     if (!example) return;
+    const patch = sanitizeLabel(example);
     setExampleId(id);
-    applyLabel(example);
+    applyLabel(patch);
+    schedule(toPreviewParams({ ...label, ...patch }));
   };
 
   const handleZplChange = (value: string) => {
-    setZpl(value);
-    setEditorError(null);
-    setShareError(null);
-    clearPreview();
+    applyLabel({ zpl: value });
   };
 
   const zplRef = useRef(zpl);
@@ -186,30 +196,13 @@ export function PlaygroundPage() {
     }
   };
 
-  const handlePreview = useCallback(() => {
-    if (retryCountdown > 0) return;
-    const now = Date.now();
-    if (now - lastTriggerRef.current < THROTTLE_MS) return;
-    lastTriggerRef.current = now;
-    trigger({ zpl, widthMm, heightMm, dpmm, quality });
-  }, [trigger, zpl, widthMm, heightMm, dpmm, quality, retryCountdown]);
-
-  const handleMediaChange = (apply: () => void) => {
-    apply();
-    clearPreview();
-  };
+  const handlePreview = useCallback(() => trigger(toPreviewParams(label)), [trigger, label]);
 
   const handleQualityChange = (value: LabelaryQuality) => {
-    qualityRefreshRef.current = imageUrl !== null || isPending;
-    setQuality(value);
+    if (value === quality) return;
+    applyLabel({ quality: value });
+    if (imageUrl !== null || isPending) schedule(toPreviewParams({ ...label, quality: value }));
   };
-
-  useEffect(() => {
-    if (!qualityRefreshRef.current) return;
-    qualityRefreshRef.current = false;
-    const timer = setTimeout(handlePreview, THROTTLE_MS);
-    return () => clearTimeout(timer);
-  }, [handlePreview]);
 
   // Cmd/Ctrl+Enter
   useEffect(() => {
@@ -235,7 +228,7 @@ export function PlaygroundPage() {
     setIsDownloading(true);
     setDownloadError(null);
     try {
-      const params: FetchLabelaryPngParams = { zpl, widthMm, heightMm, dpmm, quality, rotation };
+      const params: FetchLabelaryPngParams = { ...toPreviewParams(label), rotation };
       const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
@@ -282,7 +275,7 @@ export function PlaygroundPage() {
         <section aria-label="미리보기" className="flex min-w-0 flex-col">
           <PreviewToolbar
             rotation={rotation}
-            onRotationChange={setRotation}
+            onRotationChange={(v) => applyLabel({ rotation: v })}
             quality={quality}
             onQualityChange={handleQualityChange}
             canDownload={canDownload}
@@ -307,10 +300,10 @@ export function PlaygroundPage() {
             heightMm={heightMm}
             dpmm={dpmm}
             unit={unit}
-            onWidthChange={(v) => handleMediaChange(() => setWidthMm(v))}
-            onHeightChange={(v) => handleMediaChange(() => setHeightMm(v))}
-            onDpmmChange={(v) => handleMediaChange(() => setDpmm(v))}
-            onUnitChange={setUnit}
+            onWidthChange={(v) => applyLabel({ widthMm: v })}
+            onHeightChange={(v) => applyLabel({ heightMm: v })}
+            onDpmmChange={(v) => applyLabel({ dpmm: v })}
+            onUnitChange={(v) => applyLabel({ unit: v })}
           />
         </section>
       </main>
