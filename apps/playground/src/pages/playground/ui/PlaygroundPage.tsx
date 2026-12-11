@@ -103,6 +103,10 @@ export function PlaygroundPage() {
   const applyLabel = useCallback(
     (patch: Partial<LastLabel>) => {
       setLabel((prev) => ({ ...prev, ...patch }));
+      if ('zpl' in patch) {
+        setEditorError(null);
+        setShareError(null);
+      }
       if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
     },
     [clearPreview]
@@ -158,8 +162,6 @@ export function PlaygroundPage() {
 
   const handleZplChange = (value: string) => {
     applyLabel({ zpl: value });
-    setEditorError(null);
-    setShareError(null);
   };
 
   const zplRef = useRef(zpl);

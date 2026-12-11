@@ -90,8 +90,11 @@ export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
           EditorView.contentAttributes.of({ 'aria-label': 'ZPL 코드', 'data-testid': 'zpl-input' }),
           EditorView.updateListener.of((update) => {
             if (!update.docChanged) return;
-            lastEmittedRef.current = update.state.doc.toString();
-            onZplChangeRef.current(lastEmittedRef.current);
+            const doc = update.state.doc.toString();
+            // zpl prop으로 교체한 내용은 다시 알리지 않음
+            if (doc === lastEmittedRef.current) return;
+            lastEmittedRef.current = doc;
+            onZplChangeRef.current(doc);
           }),
           editorTheme,
         ],
