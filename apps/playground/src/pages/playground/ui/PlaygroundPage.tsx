@@ -129,7 +129,7 @@ export function PlaygroundPage() {
   };
 
   const handleSharedLabel = (shared: Partial<LastLabel>) => {
-    const next = { ...label, ...shared };
+    const next = { ...DEFAULT_LABEL, ...shared };
     setExampleId('');
     clearZplErrors();
     setLabel(next);
