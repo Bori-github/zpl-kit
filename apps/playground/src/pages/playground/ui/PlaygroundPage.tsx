@@ -46,14 +46,25 @@ const THROTTLE_MS = 400;
 const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LastLabel)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
+// 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
+const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LastLabel) => ({
+  zpl,
+  widthMm,
+  heightMm,
+  dpmm,
+  quality,
+});
+
 export function PlaygroundPage() {
   const [exampleId, setExampleId] = useState('');
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
+  const [isSharedLabel, setIsSharedLabel] = useState(() => readSharedLabel() !== null);
   const [label, setLabel] = useState<LastLabel>(() => ({
     ...DEFAULT_LABEL,
     ...(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {})),
   }));
   const { zpl, widthMm, heightMm, dpmm, unit, quality, rotation } = label;
+  const sharedPreviewRef = useRef(isSharedLabel && zpl.trim() ? toPreviewParams(label) : null);
 
   useEffect(() => {
     if (!saveLastLabel) return;
@@ -97,38 +108,32 @@ export function PlaygroundPage() {
   const [isFormatting, setIsFormatting] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
 
-  const { trigger, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
+  const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
-  const applyLabel = useCallback(
-    (patch: Partial<LastLabel>) => {
-      setLabel((prev) => ({ ...prev, ...patch }));
-      if ('zpl' in patch) {
-        setEditorError(null);
-        setShareError(null);
-      }
-      if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
-    },
-    [clearPreview]
-  );
+  const clearZplErrors = () => {
+    setEditorError(null);
+    setShareError(null);
+  };
 
-  const requestPreview = (next: LastLabel) => {
-    if (retryCountdown > 0 || !next.zpl.trim()) return;
-    lastTriggerRef.current = Date.now();
-    trigger({
-      zpl: next.zpl,
-      widthMm: next.widthMm,
-      heightMm: next.heightMm,
-      dpmm: next.dpmm,
-      quality: next.quality,
-    });
+  const applyLabel = (patch: Partial<LastLabel>) => {
+    setLabel((prev) => ({ ...prev, ...patch }));
+    if ('zpl' in patch) clearZplErrors();
+    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
+  };
+
+  const scheduleAutoPreview = (next: LastLabel) => {
+    if (next.zpl.trim()) schedule(toPreviewParams(next));
   };
 
   const handleSharedLabel = (shared: Partial<LastLabel>) => {
+    const next = { ...label, ...shared };
     setExampleId('');
-    applyLabel(shared);
+    clearZplErrors();
+    setLabel(next);
+    setIsSharedLabel(true);
     clearPreview();
-    requestPreview({ ...label, ...shared });
+    scheduleAutoPreview(next);
   };
   const handleSharedLabelRef = useRef(handleSharedLabel);
   useLayoutEffect(() => {
@@ -136,20 +141,16 @@ export function PlaygroundPage() {
   });
 
   useEffect(() => {
-    const readAndClear = () => {
+    clearSharedLabel();
+    if (sharedPreviewRef.current) schedule(sharedPreviewRef.current);
+    const onHashChange = () => {
       const shared = readSharedLabel();
       clearSharedLabel();
-      return shared;
-    };
-    const initial = readAndClear();
-    if (initial) handleSharedLabelRef.current(initial);
-    const onHashChange = () => {
-      const shared = readAndClear();
       if (shared) handleSharedLabelRef.current(shared);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [schedule]);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
@@ -157,7 +158,7 @@ export function PlaygroundPage() {
     const patch = sanitizeLabel(example);
     setExampleId(id);
     applyLabel(patch);
-    requestPreview({ ...label, ...patch });
+    scheduleAutoPreview({ ...label, ...patch });
   };
 
   const handleZplChange = (value: string) => {
@@ -209,13 +210,13 @@ export function PlaygroundPage() {
     const now = Date.now();
     if (now - lastTriggerRef.current < THROTTLE_MS) return;
     lastTriggerRef.current = now;
-    trigger({ zpl, widthMm, heightMm, dpmm, quality });
-  }, [trigger, zpl, widthMm, heightMm, dpmm, quality, retryCountdown]);
+    trigger(toPreviewParams(label));
+  }, [trigger, label, retryCountdown]);
 
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;
     applyLabel({ quality: value });
-    if (imageUrl !== null || isPending) requestPreview({ ...label, quality: value });
+    if (imageUrl !== null || isPending) scheduleAutoPreview({ ...label, quality: value });
   };
 
   // Cmd/Ctrl+Enter

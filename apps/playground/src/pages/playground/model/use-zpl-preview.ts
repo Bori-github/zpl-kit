@@ -5,12 +5,14 @@ import { fetchLabelaryPng } from '../api/labelary';
 import type { FetchLabelaryPngParams, LabelaryResult, ZplPreviewError, ZplWarning } from './types';
 
 const NO_WARNINGS: ZplWarning[] = [];
+const SCHEDULE_DELAY_MS = 400;
 
 export function useZplPreview() {
   const isMountedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
   const imageUrlRef = useRef<string | null>(null);
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const scheduleTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [retryCountdown, setRetryCountdown] = useState(0);
@@ -21,6 +23,7 @@ export function useZplPreview() {
     return () => {
       isMountedRef.current = false;
       controllerRef.current?.abort();
+      clearTimeout(scheduleTimerRef.current);
       if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
       if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
     };
@@ -87,7 +90,27 @@ export function useZplPreview() {
     retry: 0,
   });
 
+  const trigger = useCallback(
+    (params: FetchLabelaryPngParams) => {
+      clearTimeout(scheduleTimerRef.current);
+      mutate(params);
+    },
+    [mutate]
+  );
+
+  // 연속 호출은 마지막 요청만 실행. 요청 제한 카운트다운 중이면 실행하지 않음
+  const schedule = useCallback(
+    (params: FetchLabelaryPngParams) => {
+      clearTimeout(scheduleTimerRef.current);
+      scheduleTimerRef.current = setTimeout(() => {
+        if (!countdownIntervalRef.current) mutate(params);
+      }, SCHEDULE_DELAY_MS);
+    },
+    [mutate]
+  );
+
   const clearPreview = useCallback(() => {
+    clearTimeout(scheduleTimerRef.current);
     controllerRef.current?.abort();
     reset();
     if (imageUrlRef.current) {
@@ -99,7 +122,8 @@ export function useZplPreview() {
   }, [reset]);
 
   return {
-    trigger: mutate,
+    trigger,
+    schedule,
     clearPreview,
     imageUrl,
     isPending,
