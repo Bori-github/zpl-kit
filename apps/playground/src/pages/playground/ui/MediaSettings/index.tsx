@@ -33,14 +33,12 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
   const commit = (input: HTMLInputElement) => {
-    if (draft === null) return true;
     if (input.valueAsNumber !== toUnit(mm, unit)) {
       const next = toMm(input.valueAsNumber, unit);
-      if (!isValidSizeMm(next)) return false;
+      if (!isValidSizeMm(next)) return;
       onChange(next);
     }
     setDraft(null);
-    return true;
   };
 
   return (
@@ -57,7 +55,8 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
           if (e.key === 'Enter') commit(e.currentTarget);
         }}
         onBlur={(e) => {
-          if (!commit(e.currentTarget)) setDraft(null);
+          commit(e.currentTarget);
+          setDraft(null);
         }}
         className="w-20 out-of-range:border-amber-400 focus:out-of-range:border-amber-400"
       />
