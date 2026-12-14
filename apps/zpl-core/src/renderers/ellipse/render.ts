@@ -1,6 +1,7 @@
 import { COLOR } from '../../shared/constants';
 import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
 import { graphicEllipse } from './commands';
 import type { EllipseCoreProps } from './types';
 
@@ -15,6 +16,7 @@ export function renderEllipse(props: EllipseCoreProps): string {
     height,
     fieldOriginX = 0,
     fieldOriginY = 0,
+    fieldReverse,
     thickness = MIN_THICKNESS,
     lineColor = COLOR.BLACK,
   } = props;
@@ -28,6 +30,7 @@ export function renderEllipse(props: EllipseCoreProps): string {
 
   return (
     renderFieldOrigin('renderEllipse', fieldOriginX, fieldOriginY) +
+    renderFieldReverse('renderEllipse', fieldReverse) +
     graphicEllipse({ width, height, thickness, lineColor })
   );
 }

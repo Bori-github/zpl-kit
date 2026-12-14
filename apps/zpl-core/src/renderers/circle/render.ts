@@ -1,6 +1,7 @@
 import { COLOR } from '../../shared/constants';
 import { assertInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
 import { graphicCircle } from './commands';
 import type { CircleCoreProps } from './types';
 
@@ -14,6 +15,7 @@ export function renderCircle(props: CircleCoreProps): string {
     diameter,
     fieldOriginX = 0,
     fieldOriginY = 0,
+    fieldReverse,
     thickness = MIN_THICKNESS,
     lineColor = COLOR.BLACK,
   } = props;
@@ -23,6 +25,7 @@ export function renderCircle(props: CircleCoreProps): string {
 
   return (
     renderFieldOrigin('renderCircle', fieldOriginX, fieldOriginY) +
+    renderFieldReverse('renderCircle', fieldReverse) +
     graphicCircle({ diameter, thickness, lineColor })
   );
 }

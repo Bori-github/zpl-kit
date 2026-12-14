@@ -32,6 +32,12 @@ describe('DiagonalLine', () => {
         '^GD20,20,1,B,L^FS'
       );
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderDiagonalLine({ width: 30, height: 30, fieldReverse: true })).toBe(
+        '^FO0,0^FR^GD30,30,1,B,R^FS'
+      );
+    });
   });
 
   describe('renderDiagonalLine - 검증', () => {

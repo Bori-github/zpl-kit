@@ -27,6 +27,10 @@ describe('Circle', () => {
     it('채워진 원 (thickness >= diameter) 허용', () => {
       expect(renderCircle({ diameter: 50, thickness: 50 })).toBe('^FO0,0^GC50,50,B^FS');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderCircle({ diameter: 50, fieldReverse: true })).toBe('^FO0,0^FR^GC50,1,B^FS');
+    });
   });
 
   describe('renderCircle - 검증', () => {

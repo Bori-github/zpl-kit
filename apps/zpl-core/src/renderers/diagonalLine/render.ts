@@ -1,6 +1,7 @@
 import { COLOR } from '../../shared/constants';
 import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
 import { graphicDiagonal } from './commands';
 import { DIAGONAL_ORIENTATION } from './constants';
 import type { DiagonalLineCoreProps } from './types';
@@ -15,6 +16,7 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
     orientation = DIAGONAL_ORIENTATION.RIGHT_DOWN,
     fieldOriginX = 0,
     fieldOriginY = 0,
+    fieldReverse,
     thickness = MIN_THICKNESS,
     lineColor = COLOR.BLACK,
   } = props;
@@ -28,6 +30,7 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
 
   return (
     renderFieldOrigin('renderDiagonalLine', fieldOriginX, fieldOriginY) +
+    renderFieldReverse('renderDiagonalLine', fieldReverse) +
     graphicDiagonal({ width, height, thickness, lineColor, orientation })
   );
 }

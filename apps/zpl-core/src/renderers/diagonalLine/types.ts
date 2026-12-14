@@ -8,6 +8,7 @@ export interface DiagonalLineCoreProps {
   orientation?: ObjectValues<typeof DIAGONAL_ORIENTATION>;
   fieldOriginX?: number;
   fieldOriginY?: number;
+  fieldReverse?: boolean;
   thickness?: number;
   lineColor?: ObjectValues<typeof COLOR>;
 }
