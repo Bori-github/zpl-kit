@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
@@ -194,7 +194,7 @@ export function PlaygroundPage() {
     }
   };
 
-  const handlePreview = useCallback(() => trigger(toPreviewParams(label)), [trigger, label]);
+  const handlePreview = () => trigger(toPreviewParams(label));
 
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;

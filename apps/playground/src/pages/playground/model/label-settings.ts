@@ -12,7 +12,7 @@ export interface LabelSettings {
   rotation: LabelaryRotation;
 }
 
-export const DEFAULT_LABEL: LabelSettings = {
+const DEFAULT_LABEL: LabelSettings = {
   zpl: '',
   widthMm: 75,
   heightMm: 50,
