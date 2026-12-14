@@ -35,9 +35,11 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
 
   const commit = (input: HTMLInputElement) => {
     if (draft === null) return true;
-    const next = toMm(input.valueAsNumber, unit);
-    if (!isSize(next)) return false;
-    onChange(next);
+    if (input.valueAsNumber !== toUnit(mm, unit)) {
+      const next = toMm(input.valueAsNumber, unit);
+      if (!isSize(next)) return false;
+      onChange(next);
+    }
     setDraft(null);
     return true;
   };
