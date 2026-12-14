@@ -2,7 +2,8 @@ import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
-import { fieldBlock, fieldFont, fieldReverse } from './commands';
+import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
+import { fieldBlock, fieldFont } from './commands';
 import type { FieldBlockCoreProps, TextCoreProps } from './types';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
@@ -12,11 +13,11 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
     throw new Error('renderText: text는 문자열이어야 합니다.');
   }
 
-  const { fieldOriginX = 0, fieldOriginY = 0, fieldReverse: reverse } = props;
+  const { fieldOriginX = 0, fieldOriginY = 0, fieldReverse } = props;
 
   return (
     renderFieldOrigin('renderText', fieldOriginX, fieldOriginY) +
-    (reverse ? fieldReverse() : '') +
+    renderFieldReverse('renderText', fieldReverse) +
     renderFieldFont('renderText', props, context) +
     escapedFieldData(props.text)
   );
@@ -31,7 +32,7 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
     text,
     fieldOriginX = 0,
     fieldOriginY = 0,
-    fieldReverse: reverse,
+    fieldReverse,
     blockWidth,
     maxLine,
     lineSpacing = 0,
@@ -60,7 +61,7 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
 
   return (
     renderFieldOrigin('renderFieldBlock', fieldOriginX, fieldOriginY) +
-    (reverse ? fieldReverse() : '') +
+    renderFieldReverse('renderFieldBlock', fieldReverse) +
     renderFieldFont('renderFieldBlock', props, context) +
     fieldBlock({ blockWidth, maxLine, lineSpacing, align, indent }) +
     escapedFieldData(`${blockText}\\&`)

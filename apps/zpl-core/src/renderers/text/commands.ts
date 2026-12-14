@@ -29,13 +29,6 @@ export const fieldBlock = defineCommand<FieldBlockParams>(
 );
 
 /**
- * 필드를 배경의 반대 색으로 인쇄. 직후 필드 1개에만 적용
- *
- * @see https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-fr.html
- */
-export const fieldReverse = defineCommand(() => '^FR');
-
-/**
  * `^FB`(Field Block) 내 `^FD`(Field Data)에서만 줄바꿈(CR/LF)으로 해석되는 이스케이프 시퀀스
  *
  * @see https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-fb.html

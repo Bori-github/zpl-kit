@@ -29,6 +29,28 @@ describe('Text', () => {
         '^FO0,0^FR^AJN,30,30^FDA^FS'
       );
     });
+
+    it('fieldReverse false 시 ^FR 미출력', () => {
+      expect(renderText({ text: 'A', fieldReverse: false }, defaultLabelContext)).toBe(
+        '^FO0,0^AJN,30,30^FDA^FS'
+      );
+    });
+
+    it('fieldReverse, fontInherit false 함께 지정 시 ^FR 다음에 지정한 폰트로 ^A 생성', () => {
+      expect(
+        renderText(
+          {
+            text: 'A',
+            fieldReverse: true,
+            fontInherit: false,
+            fontName: '0',
+            fontWidth: 20,
+            fontHeight: 40,
+          },
+          defaultLabelContext
+        )
+      ).toBe('^FO0,0^FR^A0N,40,20^FDA^FS');
+    });
   });
 
   describe('renderText - 검증', () => {
@@ -36,6 +58,12 @@ describe('Text', () => {
       expect(() => renderText({ text: 1 as unknown as string }, defaultLabelContext)).toThrow(
         'renderText: text는 문자열이어야 합니다.'
       );
+    });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderText({ text: 'A', fieldReverse: 'false' as unknown as boolean }, defaultLabelContext)
+      ).toThrow('renderText: fieldReverse는 boolean이어야 합니다. (fieldReverse=false)');
     });
   });
 

@@ -1,4 +1,10 @@
-export { fieldData, fieldHexIndicator, fieldOrigin, graphicBox } from './shared/commands';
+export {
+  fieldData,
+  fieldHexIndicator,
+  fieldOrigin,
+  fieldReverse,
+  graphicBox,
+} from './shared/commands';
 export { COLOR, ORIENTATION } from './shared/constants';
 export type { ObjectValues, ZplElementContext } from './shared/types';
 
