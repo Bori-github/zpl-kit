@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DPMM_VALUES, LABEL_MAX_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
 import { fromMm, toMm, UNITS, type LengthUnit } from '../../lib/units';
-import { isSize } from '../../model/last-label';
+import { isSize } from '../../model/label-settings';
 import type { LabelaryDpmm } from '../../model/types';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };

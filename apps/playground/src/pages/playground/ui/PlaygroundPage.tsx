@@ -9,14 +9,12 @@ import { MediaSettings } from './MediaSettings';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
 import { fetchLabelaryPng } from '../api/labelary';
+import { sanitizeLabel, withDefaults, type LabelSettings } from '../model/label-settings';
 import {
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
-  sanitizeLabel,
   storeSaveLastLabel,
-  withDefaults,
-  type LabelSettings,
 } from '../model/last-label';
 import {
   buildShareUrl,

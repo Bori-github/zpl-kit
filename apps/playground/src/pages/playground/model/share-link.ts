@@ -1,4 +1,4 @@
-import { sanitizeLabel, type LabelSettings } from './last-label';
+import { sanitizeLabel, type LabelSettings } from './label-settings';
 
 export const SHARE_URL_MAX_LENGTH = 32_000;
 const HASH_PREFIX = '#label=';
