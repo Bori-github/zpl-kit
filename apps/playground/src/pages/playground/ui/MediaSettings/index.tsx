@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { DPMM_VALUES, isValidSizeMm, LABEL_MAX_MM, LABEL_MIN_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
 import { fromMm, toMm, UNITS, type LengthUnit } from '../../lib/units';
@@ -52,7 +53,8 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
         step={UNITS[unit].step}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') commit(e.currentTarget);
+          // flushSync: window keydown(Cmd/Ctrl+Enter) 처리 전에 반영 값 렌더링
+          if (e.key === 'Enter') flushSync(() => commit(e.currentTarget));
         }}
         onBlur={(e) => {
           commit(e.currentTarget);
