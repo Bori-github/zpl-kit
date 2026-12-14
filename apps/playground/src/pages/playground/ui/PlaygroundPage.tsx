@@ -15,7 +15,7 @@ import {
   sanitizeLabel,
   storeSaveLastLabel,
   withDefaults,
-  type LastLabel,
+  type LabelSettings,
 } from '../model/last-label';
 import {
   buildShareUrl,
@@ -43,10 +43,10 @@ function downloadBlob(blob: Blob, filename: string) {
 
 const EXAMPLES = examples as Example[];
 const STORE_DELAY_MS = 300;
-const PREVIEW_RESET_FIELDS: (keyof LastLabel)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
+const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
 // 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
-const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LastLabel) => ({
+const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings) => ({
   zpl,
   widthMm,
   heightMm,
@@ -59,7 +59,7 @@ export function PlaygroundPage() {
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
   // 공유 링크로 연 라벨은 수정하기 전까지 저장하지 않아 기존 마지막 라벨을 보존
   const [isSharedLabel, setIsSharedLabel] = useState(() => readSharedLabel() !== null);
-  const [label, setLabel] = useState<LastLabel>(() =>
+  const [label, setLabel] = useState<LabelSettings>(() =>
     withDefaults(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}))
   );
   const { zpl, widthMm, heightMm, dpmm, unit, quality, rotation } = label;
@@ -109,7 +109,7 @@ export function PlaygroundPage() {
   const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
-  const applyLabel = (patch: Partial<LastLabel>) => {
+  const applyLabel = (patch: Partial<LabelSettings>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
     setIsSharedLabel(false);
     if ('zpl' in patch) {
@@ -119,7 +119,7 @@ export function PlaygroundPage() {
     if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
   };
 
-  const handleSharedLabel = (shared: Partial<LastLabel>) => {
+  const handleSharedLabel = (shared: Partial<LabelSettings>) => {
     const next = withDefaults(shared);
     setExampleId('');
     applyLabel(next);

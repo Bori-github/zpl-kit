@@ -5,7 +5,7 @@ import type { LabelaryDpmm, LabelaryQuality, LabelaryRotation } from './types';
 const SAVE_LAST_LABEL_KEY = 'zpl-kit.save-last-label';
 const LAST_LABEL_KEY = 'zpl-kit.last-label';
 
-export interface LastLabel {
+export interface LabelSettings {
   zpl: string;
   widthMm: number;
   heightMm: number;
@@ -15,7 +15,7 @@ export interface LastLabel {
   rotation: LabelaryRotation;
 }
 
-export const DEFAULT_LABEL: LastLabel = {
+export const DEFAULT_LABEL: LabelSettings = {
   zpl: '',
   widthMm: 75,
   heightMm: 50,
@@ -25,17 +25,17 @@ export const DEFAULT_LABEL: LastLabel = {
   rotation: 0,
 };
 
-export const withDefaults = (label: Partial<LastLabel>): LastLabel => ({
+export const withDefaults = (label: Partial<LabelSettings>): LabelSettings => ({
   ...DEFAULT_LABEL,
   ...label,
 });
 
 const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= LABEL_MAX_MM;
 
-export function sanitizeLabel(data: unknown): Partial<LastLabel> {
+export function sanitizeLabel(data: unknown): Partial<LabelSettings> {
   if (!data || typeof data !== 'object') return {};
   const d = data as Record<string, unknown>;
-  const label: Partial<LastLabel> = {};
+  const label: Partial<LabelSettings> = {};
   if (typeof d.zpl === 'string') label.zpl = d.zpl;
   if (isSize(d.widthMm)) label.widthMm = d.widthMm;
   if (isSize(d.heightMm)) label.heightMm = d.heightMm;
@@ -65,7 +65,7 @@ export function storeSaveLastLabel(saveLastLabel: boolean) {
   }
 }
 
-export function loadLastLabel(): Partial<LastLabel> {
+export function loadLastLabel(): Partial<LabelSettings> {
   try {
     return sanitizeLabel(JSON.parse(localStorage.getItem(LAST_LABEL_KEY) ?? '{}'));
   } catch {
@@ -73,7 +73,7 @@ export function loadLastLabel(): Partial<LastLabel> {
   }
 }
 
-export function storeLastLabel(label: LastLabel) {
+export function storeLastLabel(label: LabelSettings) {
   try {
     localStorage.setItem(LAST_LABEL_KEY, JSON.stringify(label));
   } catch {
