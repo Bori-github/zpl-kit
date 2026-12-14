@@ -2,6 +2,7 @@ import { graphicBox } from '../../shared/commands';
 import { COLOR } from '../../shared/constants';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
 import type { BoxCoreProps } from './types';
 
 const MIN_SIZE = 1;
@@ -14,6 +15,7 @@ export function renderBox(props: BoxCoreProps): string {
     height,
     fieldOriginX = 0,
     fieldOriginY = 0,
+    fieldReverse,
     thickness = MIN_SIZE,
     lineColor = COLOR.BLACK,
     radius = 0,
@@ -27,6 +29,7 @@ export function renderBox(props: BoxCoreProps): string {
 
   return (
     renderFieldOrigin('renderBox', fieldOriginX, fieldOriginY) +
+    renderFieldReverse('renderBox', fieldReverse) +
     graphicBox({ width, height, borderThickness: thickness, lineColor, radius })
   );
 }

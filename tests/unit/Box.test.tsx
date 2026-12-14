@@ -22,6 +22,12 @@ describe('Box', () => {
         })
       ).toBe('^FO158,320^GB84,40,2,W,4^FS');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderBox({ width: 120, height: 60, fieldReverse: true })).toBe(
+        '^FO0,0^FR^GB120,60,1,B,0^FS'
+      );
+    });
   });
 
   describe('renderBox - 검증', () => {

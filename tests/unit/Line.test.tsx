@@ -26,6 +26,12 @@ describe('Line', () => {
         '^GB50,1,1,W,0^FS'
       );
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderLine({ length: 50, direction: 'horizontal', fieldReverse: true })).toBe(
+        '^FO0,0^FR^GB50,1,1,B,0^FS'
+      );
+    });
   });
 
   describe('renderLine - 수직선', () => {

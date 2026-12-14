@@ -6,6 +6,7 @@ export interface LineCoreProps {
   length: number;
   fieldOriginX?: number;
   fieldOriginY?: number;
+  fieldReverse?: boolean;
   thickness?: number;
   lineColor?: ObjectValues<typeof COLOR>;
 }

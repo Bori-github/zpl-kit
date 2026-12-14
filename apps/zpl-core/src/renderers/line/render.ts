@@ -2,6 +2,7 @@ import { graphicBox } from '../../shared/commands';
 import { COLOR } from '../../shared/constants';
 import { assertInRange } from '../../shared/utils/assertInRange';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
 import type { LineCoreProps } from './types';
 
 const MIN_LENGTH = 1;
@@ -13,6 +14,7 @@ export function renderLine(props: LineCoreProps): string {
     length,
     fieldOriginX = 0,
     fieldOriginY = 0,
+    fieldReverse,
     thickness = MIN_THICKNESS,
     lineColor = COLOR.BLACK,
   } = props;
@@ -25,5 +27,9 @@ export function renderLine(props: LineCoreProps): string {
       ? graphicBox({ width: length, height: thickness, borderThickness: thickness, lineColor })
       : graphicBox({ width: thickness, height: length, borderThickness: thickness, lineColor });
 
-  return renderFieldOrigin('renderLine', fieldOriginX, fieldOriginY) + graphic;
+  return (
+    renderFieldOrigin('renderLine', fieldOriginX, fieldOriginY) +
+    renderFieldReverse('renderLine', fieldReverse) +
+    graphic
+  );
 }
