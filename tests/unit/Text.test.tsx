@@ -1,6 +1,7 @@
+import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderText } from '@zpl-kit/zpl-core';
-import { Text } from '@zpl-kit/react-zpl';
+import { Text, ZplLabel } from '@zpl-kit/react-zpl';
 import { defaultLabelContext } from './fixtures/context';
 
 describe('Text', () => {
@@ -22,6 +23,12 @@ describe('Text', () => {
         )
       ).toBe('^FO0,0^A0N,40,20^FDA^FS');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderText({ text: 'A', fieldReverse: true }, defaultLabelContext)).toBe(
+        '^FO0,0^FR^AJN,30,30^FDA^FS'
+      );
+    });
   });
 
   describe('renderText - 검증', () => {
@@ -29,6 +36,18 @@ describe('Text', () => {
       expect(() => renderText({ text: 1 as unknown as string }, defaultLabelContext)).toThrow(
         'renderText: text는 문자열이어야 합니다.'
       );
+    });
+  });
+
+  describe('print', () => {
+    it('fieldReverse prop을 renderText에 전달', () => {
+      const element = createElement(
+        ZplLabel,
+        { width: 400, height: 300 },
+        createElement(Text, { fieldReverse: true }, 'A')
+      );
+
+      expect(ZplLabel.print(element)).toContain('^FO0,0^FR^AJN,30,30^FDA^FS');
     });
   });
 

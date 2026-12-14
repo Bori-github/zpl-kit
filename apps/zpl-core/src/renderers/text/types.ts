@@ -7,6 +7,7 @@ interface TextBaseCoreProps {
   fieldOriginX?: number;
   fieldOriginY?: number;
   fieldOrientation?: ObjectValues<typeof ORIENTATION>;
+  fieldReverse?: boolean;
 }
 
 interface TextFontInheritCoreProps extends TextBaseCoreProps {

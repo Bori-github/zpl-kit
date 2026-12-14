@@ -2,7 +2,7 @@ import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
-import { fieldBlock, fieldFont } from './commands';
+import { fieldBlock, fieldFont, fieldReverse } from './commands';
 import type { FieldBlockCoreProps, TextCoreProps } from './types';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
@@ -70,6 +70,7 @@ function renderFieldOriginAndFont(
 
   return (
     renderFieldOrigin(rendererName, fieldOriginX, fieldOriginY) +
+    (props.fieldReverse ? fieldReverse() : '') +
     fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height })
   );
 }
