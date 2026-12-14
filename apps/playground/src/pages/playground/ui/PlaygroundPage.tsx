@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
@@ -131,10 +132,7 @@ export function PlaygroundPage() {
     setIsSharedLabel(true);
     schedule(toPreviewParams(next));
   };
-  const handleSharedLabelRef = useRef(handleSharedLabel);
-  useLayoutEffect(() => {
-    handleSharedLabelRef.current = handleSharedLabel;
-  });
+  const handleSharedLabelRef = useLatestRef(handleSharedLabel);
 
   useEffect(() => {
     clearSharedLabel();
@@ -146,7 +144,7 @@ export function PlaygroundPage() {
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [schedule]);
+  }, [schedule, handleSharedLabelRef]);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
@@ -161,10 +159,7 @@ export function PlaygroundPage() {
     applyLabel({ zpl: value });
   };
 
-  const zplRef = useRef(zpl);
-  useLayoutEffect(() => {
-    zplRef.current = zpl;
-  }, [zpl]);
+  const zplRef = useLatestRef(zpl);
 
   const handleFormat = async () => {
     setIsFormatting(true);
