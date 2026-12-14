@@ -70,7 +70,7 @@ export function ZplPreview(props: ZplPreviewProps) {
     rotation % 180 ? `${heightDots} × ${widthDots} dots` : `${widthDots} × ${heightDots} dots`;
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-gray-850 bg-[radial-gradient(#2b2c30_1px,transparent_1px)] bg-[length:18px_18px] px-6 py-10">
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe overflow-y-auto bg-gray-850 bg-[radial-gradient(#2b2c30_1px,transparent_1px)] bg-[length:18px_18px] px-6 py-10 *:shrink-0">
       <div className="flex h-8 w-full max-w-[500px] items-center justify-between rounded-t-[10px] rounded-b-[4px] border border-gray-700 bg-gray-750 px-3.5 font-mono text-xs text-gray-400">
         <span>
           {dpmm} dpmm · {dots}

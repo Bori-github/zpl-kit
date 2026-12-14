@@ -244,7 +244,7 @@ export function PlaygroundPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-850 text-gray-200">
+    <div className="flex min-h-screen flex-col bg-gray-850 text-gray-200 lg:h-screen lg:min-h-144">
       <Header
         examples={EXAMPLES}
         exampleId={exampleId}
@@ -259,7 +259,7 @@ export function PlaygroundPage() {
         onShare={handleShare}
       />
 
-      <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
+      <main className="grid flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]">
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
           <EditorToolbar
             canEdit={!!zpl.trim()}
