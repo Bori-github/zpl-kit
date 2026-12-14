@@ -10,7 +10,8 @@ import {
   lineNumbers,
   placeholder,
 } from '@codemirror/view';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useLatestRef } from '@/shared/lib';
 import type { ZplWarning } from '../../model/types';
 import { setWarningLines, warningLinesExtension } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
@@ -63,11 +64,8 @@ const editorTheme = EditorView.theme(
 export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const onZplChangeRef = useRef(onZplChange);
+  const onZplChangeRef = useLatestRef(onZplChange);
   const lastEmittedRef = useRef(zpl);
-  useLayoutEffect(() => {
-    onZplChangeRef.current = onZplChange;
-  }, [onZplChange]);
 
   useEffect(() => {
     const parent = containerRef.current;
@@ -102,7 +100,7 @@ export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
     });
     viewRef.current = view;
     return () => view.destroy();
-  }, []);
+  }, [onZplChangeRef]);
 
   useEffect(() => {
     const view = viewRef.current;

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
@@ -8,14 +9,12 @@ import { MediaSettings } from './MediaSettings';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
 import { fetchLabelaryPng } from '../api/labelary';
+import { sanitizeLabel, withDefaults, type LabelSettings } from '../model/label-settings';
 import {
   loadLastLabel,
   loadSaveLastLabel,
   storeLastLabel,
-  sanitizeLabel,
   storeSaveLastLabel,
-  withDefaults,
-  type LastLabel,
 } from '../model/last-label';
 import {
   buildShareUrl,
@@ -43,10 +42,10 @@ function downloadBlob(blob: Blob, filename: string) {
 
 const EXAMPLES = examples as Example[];
 const STORE_DELAY_MS = 300;
-const PREVIEW_RESET_FIELDS: (keyof LastLabel)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
+const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
 // 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
-const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LastLabel) => ({
+const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings) => ({
   zpl,
   widthMm,
   heightMm,
@@ -59,7 +58,7 @@ export function PlaygroundPage() {
   const [saveLastLabel, setSaveLastLabel] = useState(loadSaveLastLabel);
   // 공유 링크로 연 라벨은 수정하기 전까지 저장하지 않아 기존 마지막 라벨을 보존
   const [isSharedLabel, setIsSharedLabel] = useState(() => readSharedLabel() !== null);
-  const [label, setLabel] = useState<LastLabel>(() =>
+  const [label, setLabel] = useState<LabelSettings>(() =>
     withDefaults(readSharedLabel() ?? (saveLastLabel ? loadLastLabel() : {}))
   );
   const { zpl, widthMm, heightMm, dpmm, unit, quality, rotation } = label;
@@ -67,7 +66,12 @@ export function PlaygroundPage() {
 
   useEffect(() => {
     if (!saveLastLabel || isSharedLabel) return;
-    const store = () => storeLastLabel(label);
+    let stored = false;
+    const store = () => {
+      if (stored) return;
+      stored = true;
+      storeLastLabel(label);
+    };
     const timer = setTimeout(store, STORE_DELAY_MS);
     window.addEventListener('pagehide', store);
     return () => {
@@ -109,7 +113,7 @@ export function PlaygroundPage() {
   const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
 
-  const applyLabel = (patch: Partial<LastLabel>) => {
+  const applyLabel = (patch: Partial<LabelSettings>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
     setIsSharedLabel(false);
     if ('zpl' in patch) {
@@ -119,17 +123,14 @@ export function PlaygroundPage() {
     if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
   };
 
-  const handleSharedLabel = (shared: Partial<LastLabel>) => {
+  const handleSharedLabel = (shared: Partial<LabelSettings>) => {
     const next = withDefaults(shared);
     setExampleId('');
     applyLabel(next);
     setIsSharedLabel(true);
     schedule(toPreviewParams(next));
   };
-  const handleSharedLabelRef = useRef(handleSharedLabel);
-  useLayoutEffect(() => {
-    handleSharedLabelRef.current = handleSharedLabel;
-  });
+  const handleSharedLabelRef = useLatestRef(handleSharedLabel);
 
   useEffect(() => {
     clearSharedLabel();
@@ -141,7 +142,7 @@ export function PlaygroundPage() {
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [schedule]);
+  }, [schedule, handleSharedLabelRef]);
 
   const handleExampleSelect = (id: string) => {
     const example = EXAMPLES.find((e) => e.id === id);
@@ -156,10 +157,7 @@ export function PlaygroundPage() {
     applyLabel({ zpl: value });
   };
 
-  const zplRef = useRef(zpl);
-  useLayoutEffect(() => {
-    zplRef.current = zpl;
-  }, [zpl]);
+  const zplRef = useLatestRef(zpl);
 
   const handleFormat = async () => {
     setIsFormatting(true);
@@ -196,7 +194,7 @@ export function PlaygroundPage() {
     }
   };
 
-  const handlePreview = useCallback(() => trigger(toPreviewParams(label)), [trigger, label]);
+  const handlePreview = () => trigger(toPreviewParams(label));
 
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;
@@ -205,16 +203,17 @@ export function PlaygroundPage() {
   };
 
   // Cmd/Ctrl+Enter
+  const handlePreviewRef = useLatestRef(handlePreview);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handlePreview();
+        handlePreviewRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handlePreview]);
+  }, [handlePreviewRef]);
 
   const isPreviewDisabled = isPending || retryCountdown > 0 || !zpl.trim();
   const canDownload = !!zpl.trim() && !isPending && !isDownloading;
@@ -244,7 +243,7 @@ export function PlaygroundPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-850 text-gray-200">
+    <div className="flex min-h-screen flex-col bg-gray-850 text-gray-200 lg:h-screen lg:min-h-144">
       <Header
         examples={EXAMPLES}
         exampleId={exampleId}
@@ -259,7 +258,7 @@ export function PlaygroundPage() {
         onShare={handleShare}
       />
 
-      <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
+      <main className="grid flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]">
         <section aria-label="편집기" className="flex min-w-0 flex-col border-gray-700 lg:border-r">
           <EditorToolbar
             canEdit={!!zpl.trim()}

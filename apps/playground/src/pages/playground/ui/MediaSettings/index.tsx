@@ -1,4 +1,6 @@
-import { DPMM_VALUES, LABEL_MAX_MM } from '../../api/labelary';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { DPMM_VALUES, isValidSizeMm, LABEL_MAX_MM, LABEL_MIN_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
 import { fromMm, toMm, UNITS, type LengthUnit } from '../../lib/units';
 import type { LabelaryDpmm } from '../../model/types';
@@ -20,6 +22,50 @@ interface MediaSettingsProps {
 
 const labelClassName = 'flex flex-col gap-1 text-xs text-gray-400';
 
+interface SizeFieldProps {
+  label: string;
+  testId: string;
+  mm: number;
+  unit: LengthUnit;
+  onChange: (mm: number) => void;
+}
+
+function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const commit = (input: HTMLInputElement) => {
+    if (input.valueAsNumber !== toUnit(mm, unit)) {
+      const next = toMm(input.valueAsNumber, unit);
+      if (!isValidSizeMm(next)) return;
+      onChange(next);
+    }
+    setDraft(null);
+  };
+
+  return (
+    <label className={labelClassName}>
+      {label}
+      <NumberField
+        data-testid={testId}
+        value={draft ?? toUnit(mm, unit)}
+        min={toUnit(LABEL_MIN_MM, unit)}
+        max={toUnit(LABEL_MAX_MM, unit)}
+        step={UNITS[unit].step}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          // flushSync: window keydown(Cmd/Ctrl+Enter) 처리 전에 반영 값 렌더링
+          if (e.key === 'Enter') flushSync(() => commit(e.currentTarget));
+        }}
+        onBlur={(e) => {
+          commit(e.currentTarget);
+          setDraft(null);
+        }}
+        className="w-20 out-of-range:border-amber-400 focus:out-of-range:border-amber-400"
+      />
+    </label>
+  );
+}
+
 export function MediaSettings({
   widthMm,
   heightMm,
@@ -30,37 +76,25 @@ export function MediaSettings({
   onDpmmChange,
   onUnitChange,
 }: MediaSettingsProps) {
-  const { step } = UNITS[unit];
-
   return (
     <div className="flex flex-wrap items-end gap-3 border-t border-gray-700 bg-gray-850 px-4 py-3.5">
       <span className="self-center font-mono text-xs tracking-widest text-gray-500">MEDIA</span>
 
-      <label className={labelClassName}>
-        너비
-        <NumberField
-          data-testid="width-input"
-          value={toUnit(widthMm, unit)}
-          min={toUnit(1, unit)}
-          max={toUnit(LABEL_MAX_MM, unit)}
-          step={step}
-          onChange={(e) => onWidthChange(toMm(Number(e.target.value), unit))}
-          className="w-20"
-        />
-      </label>
+      <SizeField
+        label="너비"
+        testId="width-input"
+        mm={widthMm}
+        unit={unit}
+        onChange={onWidthChange}
+      />
 
-      <label className={labelClassName}>
-        높이
-        <NumberField
-          data-testid="height-input"
-          value={toUnit(heightMm, unit)}
-          min={toUnit(1, unit)}
-          max={toUnit(LABEL_MAX_MM, unit)}
-          step={step}
-          onChange={(e) => onHeightChange(toMm(Number(e.target.value), unit))}
-          className="w-20"
-        />
-      </label>
+      <SizeField
+        label="높이"
+        testId="height-input"
+        mm={heightMm}
+        unit={unit}
+        onChange={onHeightChange}
+      />
 
       <label className={labelClassName}>
         단위

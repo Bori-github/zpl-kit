@@ -1,4 +1,4 @@
-import { sanitizeLabel, type LastLabel } from './last-label';
+import { sanitizeLabel, type LabelSettings } from './label-settings';
 
 export const SHARE_URL_MAX_LENGTH = 32_000;
 const HASH_PREFIX = '#label=';
@@ -14,7 +14,7 @@ function fromBase64Url(value: string) {
   return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
 }
 
-export function buildShareUrl(label: LastLabel) {
+export function buildShareUrl(label: LabelSettings) {
   const { origin, pathname } = window.location;
   return `${origin}${pathname}${HASH_PREFIX}${toBase64Url(JSON.stringify(label))}`;
 }
@@ -24,7 +24,7 @@ export function clearSharedLabel() {
   if (hash.startsWith(HASH_PREFIX)) window.history.replaceState(null, '', `${pathname}${search}`);
 }
 
-export function readSharedLabel(): Partial<LastLabel> | null {
+export function readSharedLabel(): Partial<LabelSettings> | null {
   const { hash } = window.location;
   if (!hash.startsWith(HASH_PREFIX)) return null;
   try {
