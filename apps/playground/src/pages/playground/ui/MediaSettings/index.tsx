@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DPMM_VALUES, LABEL_MAX_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
 import { fromMm, toMm, UNITS, type LengthUnit } from '../../lib/units';
+import { isSize } from '../../model/last-label';
 import type { LabelaryDpmm } from '../../model/types';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
@@ -43,10 +44,11 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
         step={UNITS[unit].step}
         onChange={(e) => {
           setDraft(e.target.value);
-          if (Number.isFinite(e.target.valueAsNumber)) onChange(toMm(e.target.valueAsNumber, unit));
+          const next = toMm(e.target.valueAsNumber, unit);
+          if (isSize(next)) onChange(next);
         }}
         onBlur={() => setDraft(null)}
-        className="w-20"
+        className="w-20 out-of-range:border-amber-400 focus:out-of-range:border-amber-400"
       />
     </label>
   );

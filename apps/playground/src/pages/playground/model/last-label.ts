@@ -30,7 +30,8 @@ export const withDefaults = (label: Partial<LabelSettings>): LabelSettings => ({
   ...label,
 });
 
-const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 1 && v <= LABEL_MAX_MM;
+export const isSize = (v: unknown): v is number =>
+  typeof v === 'number' && v >= 1 && v <= LABEL_MAX_MM;
 
 export function sanitizeLabel(data: unknown): Partial<LabelSettings> {
   if (!data || typeof data !== 'object') return {};
