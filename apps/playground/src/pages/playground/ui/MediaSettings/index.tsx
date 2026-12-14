@@ -33,6 +33,15 @@ interface SizeFieldProps {
 function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
+  const commit = (input: HTMLInputElement) => {
+    if (draft === null) return true;
+    const next = toMm(input.valueAsNumber, unit);
+    if (!isSize(next)) return false;
+    onChange(next);
+    setDraft(null);
+    return true;
+  };
+
   return (
     <label className={labelClassName}>
       {label}
@@ -42,12 +51,13 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
         min={toUnit(1, unit)}
         max={toUnit(LABEL_MAX_MM, unit)}
         step={UNITS[unit].step}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          const next = toMm(e.target.valueAsNumber, unit);
-          if (isSize(next)) onChange(next);
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit(e.currentTarget);
         }}
-        onBlur={() => setDraft(null)}
+        onBlur={(e) => {
+          if (!commit(e.currentTarget)) setDraft(null);
+        }}
         className="w-20 out-of-range:border-amber-400 focus:out-of-range:border-amber-400"
       />
     </label>

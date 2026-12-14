@@ -204,17 +204,18 @@ export function PlaygroundPage() {
     if (imageUrl !== null || isPending) schedule(toPreviewParams({ ...label, quality: value }));
   };
 
-  // Cmd/Ctrl+Enter
+  // Cmd/Ctrl+Enter. SizeField commit의 state 업데이트가 렌더링된 뒤 최신 handlePreview를 실행하도록 macrotask로 지연
+  const handlePreviewRef = useLatestRef(handlePreview);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handlePreview();
+        setTimeout(() => handlePreviewRef.current());
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handlePreview]);
+  }, [handlePreviewRef]);
 
   const isPreviewDisabled = isPending || retryCountdown > 0 || !zpl.trim();
   const canDownload = !!zpl.trim() && !isPending && !isDownloading;
