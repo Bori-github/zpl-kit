@@ -12,7 +12,14 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
     throw new Error('renderText: text는 문자열이어야 합니다.');
   }
 
-  return renderFieldOriginAndFont('renderText', props, context) + escapedFieldData(props.text);
+  const { fieldOriginX = 0, fieldOriginY = 0, fieldReverse: reverse } = props;
+
+  return (
+    renderFieldOrigin('renderText', fieldOriginX, fieldOriginY) +
+    (reverse ? fieldReverse() : '') +
+    renderFieldFont('renderText', props, context) +
+    escapedFieldData(props.text)
+  );
 }
 
 /**
@@ -20,7 +27,17 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
  * 끝에 `\&`가 없으면 마지막 줄의 가운데, 오른쪽 정렬이 어긋나므로 항상 추가
  */
 export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElementContext): string {
-  const { text, blockWidth, maxLine, lineSpacing = 0, align, indent = 0 } = props;
+  const {
+    text,
+    fieldOriginX = 0,
+    fieldOriginY = 0,
+    fieldReverse: reverse,
+    blockWidth,
+    maxLine,
+    lineSpacing = 0,
+    align,
+    indent = 0,
+  } = props;
 
   if (typeof text !== 'string') {
     throw new Error('renderFieldBlock: text는 문자열이어야 합니다.');
@@ -42,18 +59,20 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
   const blockText = text.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\&');
 
   return (
-    renderFieldOriginAndFont('renderFieldBlock', props, context) +
+    renderFieldOrigin('renderFieldBlock', fieldOriginX, fieldOriginY) +
+    (reverse ? fieldReverse() : '') +
+    renderFieldFont('renderFieldBlock', props, context) +
     fieldBlock({ blockWidth, maxLine, lineSpacing, align, indent }) +
     escapedFieldData(`${blockText}\\&`)
   );
 }
 
-function renderFieldOriginAndFont(
+function renderFieldFont(
   rendererName: string,
   props: TextCoreProps,
   context: ZplElementContext
 ): string {
-  const { fieldOriginX = 0, fieldOriginY = 0, fieldOrientation, fontInherit } = props;
+  const { fieldOrientation, fontInherit } = props;
   const { defaultFontName, defaultFontWidth, defaultFontHeight, labelOrientation } = context;
 
   if (fontInherit === false) {
@@ -68,9 +87,5 @@ function renderFieldOriginAndFont(
 
   const _fieldOrientation = fieldOrientation ?? labelOrientation;
 
-  return (
-    renderFieldOrigin(rendererName, fieldOriginX, fieldOriginY) +
-    (props.fieldReverse ? fieldReverse() : '') +
-    fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height })
-  );
+  return fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height });
 }
