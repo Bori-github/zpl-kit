@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { DPMM_VALUES, LABEL_MAX_MM } from '../../api/labelary';
+import { DPMM_VALUES, isValidSizeMm, LABEL_MAX_MM, LABEL_MIN_MM } from '../../api/labelary';
 import { NumberField, SelectBox } from '@/shared/ui';
 import { fromMm, toMm, UNITS, type LengthUnit } from '../../lib/units';
-import { isSize } from '../../model/label-settings';
 import type { LabelaryDpmm } from '../../model/types';
 
 const DPI: Record<LabelaryDpmm, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
@@ -37,7 +36,7 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
     if (draft === null) return true;
     if (input.valueAsNumber !== toUnit(mm, unit)) {
       const next = toMm(input.valueAsNumber, unit);
-      if (!isSize(next)) return false;
+      if (!isValidSizeMm(next)) return false;
       onChange(next);
     }
     setDraft(null);
@@ -50,7 +49,7 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
       <NumberField
         data-testid={testId}
         value={draft ?? toUnit(mm, unit)}
-        min={toUnit(1, unit)}
+        min={toUnit(LABEL_MIN_MM, unit)}
         max={toUnit(LABEL_MAX_MM, unit)}
         step={UNITS[unit].step}
         onChange={(e) => setDraft(e.target.value)}

@@ -10,6 +10,7 @@ import type {
   ZplPreviewError,
 } from '../model/types';
 
+export const LABEL_MIN_MM = 1;
 export const LABEL_MAX_MM = 381;
 export const DPMM_VALUES: readonly LabelaryDpmm[] = [6, 8, 12, 24];
 
@@ -20,16 +21,8 @@ const labelaryClient = axios.create({
   timeout: 5000,
 });
 
-function validateLabelDimensions(
-  w: unknown,
-  h: unknown
-): { widthMm: number; heightMm: number } | null {
-  if (!Number.isFinite(w) || !Number.isFinite(h)) return null;
-  const widthMm = Number(w);
-  const heightMm = Number(h);
-  if (widthMm < 1 || widthMm > LABEL_MAX_MM || heightMm < 1 || heightMm > LABEL_MAX_MM) return null;
-  return { widthMm, heightMm };
-}
+export const isValidSizeMm = (v: unknown): v is number =>
+  typeof v === 'number' && v >= LABEL_MIN_MM && v <= LABEL_MAX_MM;
 
 export function isValidDpmm(value: unknown): value is LabelaryDpmm {
   return DPMM_VALUES.includes(value as LabelaryDpmm);
@@ -58,11 +51,10 @@ export async function fetchLabelaryPng(
     throw err;
   }
 
-  const dims = validateLabelDimensions(widthMm, heightMm);
-  if (!dims) {
+  if (!isValidSizeMm(widthMm) || !isValidSizeMm(heightMm)) {
     const err: ZplPreviewError = {
       code: 'BAD_REQUEST',
-      message: '라벨 크기가 유효하지 않습니다 (1~381mm)',
+      message: `라벨 크기가 유효하지 않습니다 (${LABEL_MIN_MM}~${LABEL_MAX_MM}mm)`,
     };
     throw err;
   }
@@ -72,8 +64,8 @@ export async function fetchLabelaryPng(
     throw err;
   }
 
-  const widthInch = fromMm(dims.widthMm, 'in');
-  const heightInch = fromMm(dims.heightMm, 'in');
+  const widthInch = fromMm(widthMm, 'in');
+  const heightInch = fromMm(heightMm, 'in');
   const path = `/${dpmm}dpmm/labels/${widthInch}x${heightInch}/${format ? '' : '0/'}`;
 
   try {
