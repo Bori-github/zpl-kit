@@ -73,6 +73,12 @@ describe('DiagonalLine', () => {
         'width와 height는 3 이상이어야 합니다'
       );
     });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderDiagonalLine({ width: 30, height: 30, fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderDiagonalLine: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
+    });
   });
 
   describe('displayName', () => {

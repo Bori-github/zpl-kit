@@ -32,6 +32,12 @@ describe('QrCode', () => {
     it('빈 문자열 시 에러 throw', () => {
       expect(() => renderQrCode({ text: '' })).toThrow('text는 빈 문자열일 수 없습니다');
     });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() => renderQrCode({ text: 'x', fieldReverse: 1 as unknown as boolean })).toThrow(
+        'renderQrCode: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)'
+      );
+    });
   });
 
   describe('displayName', () => {

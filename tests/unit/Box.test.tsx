@@ -63,6 +63,12 @@ describe('Box', () => {
         'renderBox: radius는 0~8 사이여야 합니다. (radius=9)'
       );
     });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderBox({ width: 120, height: 60, fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderBox: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
+    });
   });
 
   describe('print', () => {

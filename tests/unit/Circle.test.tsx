@@ -59,6 +59,12 @@ describe('Circle', () => {
         'renderCircle: diameter는 3~4095 사이여야 합니다. (diameter=NaN)'
       );
     });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() => renderCircle({ diameter: 50, fieldReverse: 1 as unknown as boolean })).toThrow(
+        'renderCircle: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)'
+      );
+    });
   });
 
   describe('displayName', () => {

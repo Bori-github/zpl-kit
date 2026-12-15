@@ -71,6 +71,12 @@ describe('Ellipse', () => {
         'renderEllipse: thickness는 1~4095 사이여야 합니다. (thickness=NaN)'
       );
     });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderEllipse({ width: 80, height: 40, fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderEllipse: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
+    });
   });
 
   describe('displayName', () => {
