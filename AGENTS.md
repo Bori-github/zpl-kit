@@ -26,3 +26,8 @@ pnpm --filter @zpl-kit/tests exec vitest run unit/Box.test.tsx   # 테스트 파
 ```
 
 - zpl-core, react-zpl의 `src` 수정 후 `build:libs` 없이 type-check, test를 실행하면 수정 전 코드가 검사 대상
+
+## 단일 출처
+
+- 같은 내용은 한 문서에만 작성. 다른 문서는 경로로 참조
+- 루트 `AGENTS.md`는 저장소 전체 규칙만 작성. 패키지 상세는 해당 패키지의 `AGENTS.md`에만 작성
