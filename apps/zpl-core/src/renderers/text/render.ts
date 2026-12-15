@@ -1,8 +1,7 @@
 import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
-import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
-import { renderFieldReverse } from '../../shared/utils/renderFieldReverse';
+import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { fieldBlock, fieldFont } from './commands';
 import type { FieldBlockCoreProps, TextCoreProps } from './types';
 
@@ -13,11 +12,8 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
     throw new Error('renderText: text는 문자열이어야 합니다.');
   }
 
-  const { fieldOriginX = 0, fieldOriginY = 0, fieldReverse } = props;
-
   return (
-    renderFieldOrigin('renderText', fieldOriginX, fieldOriginY) +
-    renderFieldReverse('renderText', fieldReverse) +
+    renderFieldStart('renderText', props) +
     renderFieldFont('renderText', props, context) +
     escapedFieldData(props.text)
   );
@@ -28,17 +24,7 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
  * 끝에 `\&`가 없으면 마지막 줄의 가운데, 오른쪽 정렬이 어긋나므로 항상 추가
  */
 export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElementContext): string {
-  const {
-    text,
-    fieldOriginX = 0,
-    fieldOriginY = 0,
-    fieldReverse,
-    blockWidth,
-    maxLine,
-    lineSpacing = 0,
-    align,
-    indent = 0,
-  } = props;
+  const { text, blockWidth, maxLine, lineSpacing = 0, align, indent = 0 } = props;
 
   if (typeof text !== 'string') {
     throw new Error('renderFieldBlock: text는 문자열이어야 합니다.');
@@ -60,8 +46,7 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
   const blockText = text.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\&');
 
   return (
-    renderFieldOrigin('renderFieldBlock', fieldOriginX, fieldOriginY) +
-    renderFieldReverse('renderFieldBlock', fieldReverse) +
+    renderFieldStart('renderFieldBlock', props) +
     renderFieldFont('renderFieldBlock', props, context) +
     fieldBlock({ blockWidth, maxLine, lineSpacing, align, indent }) +
     escapedFieldData(`${blockText}\\&`)
