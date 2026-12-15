@@ -47,6 +47,15 @@ describe('FieldBlock', () => {
         renderFieldBlock({ text: 'A^B\nC', blockWidth: 300, maxLine: 2 }, defaultLabelContext)
       ).toBe('^FO0,0^AJN,30,30^FB300,2,0,L,0^FH^FDA_5EB\\&C\\&^FS');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(
+        renderFieldBlock(
+          { text: 'A', blockWidth: 300, maxLine: 1, fieldReverse: true },
+          defaultLabelContext
+        )
+      ).toBe('^FO0,0^FR^AJN,30,30^FB300,1,0,L,0^FDA\\&^FS');
+    });
   });
 
   describe('renderFieldBlock - 검증', () => {
@@ -110,6 +119,16 @@ describe('FieldBlock', () => {
       );
 
       expect(ZplLabel.print(element)).toContain('^FO0,0^AJN,30,30^FB300,2,0,L,0^FD수량\\&5\\&^FS');
+    });
+
+    it('fieldReverse prop을 renderFieldBlock에 전달', () => {
+      const element = createElement(
+        ZplLabel,
+        { width: 400, height: 300 },
+        createElement(FieldBlock, { blockWidth: 300, maxLine: 1, fieldReverse: true }, 'A')
+      );
+
+      expect(ZplLabel.print(element)).toContain('^FO0,0^FR^AJN,30,30^FB300,1,0,L,0^FDA\\&^FS');
     });
   });
 

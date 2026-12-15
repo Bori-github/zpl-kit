@@ -1,7 +1,7 @@
 import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
-import { renderFieldOrigin } from '../../shared/utils/renderFieldOrigin';
+import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { fieldBlock, fieldFont } from './commands';
 import type { FieldBlockCoreProps, TextCoreProps } from './types';
 
@@ -12,7 +12,11 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
     throw new Error('renderText: text는 문자열이어야 합니다.');
   }
 
-  return renderFieldOriginAndFont('renderText', props, context) + escapedFieldData(props.text);
+  return (
+    renderFieldStart('renderText', props) +
+    renderFieldFont('renderText', props, context) +
+    escapedFieldData(props.text)
+  );
 }
 
 /**
@@ -42,18 +46,19 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
   const blockText = text.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\&');
 
   return (
-    renderFieldOriginAndFont('renderFieldBlock', props, context) +
+    renderFieldStart('renderFieldBlock', props) +
+    renderFieldFont('renderFieldBlock', props, context) +
     fieldBlock({ blockWidth, maxLine, lineSpacing, align, indent }) +
     escapedFieldData(`${blockText}\\&`)
   );
 }
 
-function renderFieldOriginAndFont(
+function renderFieldFont(
   rendererName: string,
   props: TextCoreProps,
   context: ZplElementContext
 ): string {
-  const { fieldOriginX = 0, fieldOriginY = 0, fieldOrientation, fontInherit } = props;
+  const { fieldOrientation, fontInherit } = props;
   const { defaultFontName, defaultFontWidth, defaultFontHeight, labelOrientation } = context;
 
   if (fontInherit === false) {
@@ -68,8 +73,5 @@ function renderFieldOriginAndFont(
 
   const _fieldOrientation = fieldOrientation ?? labelOrientation;
 
-  return (
-    renderFieldOrigin(rendererName, fieldOriginX, fieldOriginY) +
-    fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height })
-  );
+  return fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height });
 }

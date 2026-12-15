@@ -32,6 +32,12 @@ describe('DiagonalLine', () => {
         '^GD20,20,1,B,L^FS'
       );
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderDiagonalLine({ width: 30, height: 30, fieldReverse: true })).toBe(
+        '^FO0,0^FR^GD30,30,1,B,R^FS'
+      );
+    });
   });
 
   describe('renderDiagonalLine - 검증', () => {
@@ -66,6 +72,12 @@ describe('DiagonalLine', () => {
       expect(() => renderDiagonalLine({ width: Infinity, height: 30 })).toThrow(
         'width와 height는 3 이상이어야 합니다'
       );
+    });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderDiagonalLine({ width: 30, height: 30, fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderDiagonalLine: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
     });
   });
 

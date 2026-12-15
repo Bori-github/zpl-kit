@@ -22,6 +22,12 @@ describe('Box', () => {
         })
       ).toBe('^FO158,320^GB84,40,2,W,4^FS');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderBox({ width: 120, height: 60, fieldReverse: true })).toBe(
+        '^FO0,0^FR^GB120,60,1,B,0^FS'
+      );
+    });
   });
 
   describe('renderBox - 검증', () => {
@@ -56,6 +62,12 @@ describe('Box', () => {
       expect(() => renderBox({ width: 120, height: 60, radius: 9 })).toThrow(
         'renderBox: radius는 0~8 사이여야 합니다. (radius=9)'
       );
+    });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderBox({ width: 120, height: 60, fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderBox: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
     });
   });
 

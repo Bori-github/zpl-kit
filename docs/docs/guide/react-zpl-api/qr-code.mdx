@@ -16,14 +16,22 @@ ZplLabel.print(
 );
 ```
 
+## 필드 반전 인쇄
+
+- `fieldReverse`를 지정하면 앞에 있는 필드와 겹치는 부분의 색을 반전해 인쇄합니다.
+- 반전할 필드는 채운 `Box`보다 뒤에 배치합니다. 앞에 배치하면 뒤의 `Box`에 가려집니다.
+- 흰 배경에서는 일반 인쇄와 같습니다.
+- 반전된 QR 코드는 반전 이미지를 인식하지 않는 스캐너에서 읽히지 않을 수 있습니다.
+
 ## Props
 
-| 속성                   | 타입                       | 기본값 | 설명                  |
-| ---------------------- | -------------------------- | ------ | --------------------- |
-| `children`             | `string`                   | 필수   | QR 코드에 담을 데이터 |
-| `fieldOriginX`         | `number`                   | `0`    | X 좌표                |
-| `fieldOriginY`         | `number`                   | `0`    | Y 좌표                |
-| `model`                | `1 \| 2`                   | `2`    | QR 모델               |
-| `magnification`        | `number`                   | `5`    | 확대 배율 (1~100)     |
-| `errorCorrectionLevel` | `'H' \| 'Q' \| 'M' \| 'L'` | `'Q'`  | 오류 복원 수준        |
-| `maskValue`            | `number`                   | `7`    | 마스크 값 (0~7)       |
+| 속성                   | 타입                       | 기본값  | 설명                   |
+| ---------------------- | -------------------------- | ------- | ---------------------- |
+| `children`             | `string`                   | 필수    | QR 코드에 담을 데이터  |
+| `fieldOriginX`         | `number`                   | `0`     | X 좌표                 |
+| `fieldOriginY`         | `number`                   | `0`     | Y 좌표                 |
+| `fieldReverse`         | `boolean`                  | `false` | 필드 반전 인쇄 (`^FR`) |
+| `model`                | `1 \| 2`                   | `2`     | QR 모델                |
+| `magnification`        | `number`                   | `5`     | 확대 배율 (1~100)      |
+| `errorCorrectionLevel` | `'H' \| 'Q' \| 'M' \| 'L'` | `'Q'`   | 오류 복원 수준         |
+| `maskValue`            | `number`                   | `7`     | 마스크 값 (0~7)        |

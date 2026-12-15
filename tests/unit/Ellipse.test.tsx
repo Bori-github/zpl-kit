@@ -24,6 +24,12 @@ describe('Ellipse', () => {
     it('흰색 타원(lineColor=W) 생성', () => {
       expect(renderEllipse({ width: 80, height: 40, lineColor: 'W' })).toContain('^GE80,40,1,W^FS');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderEllipse({ width: 80, height: 40, fieldReverse: true })).toBe(
+        '^FO0,0^FR^GE80,40,1,B^FS'
+      );
+    });
   });
 
   describe('renderEllipse - 검증', () => {
@@ -64,6 +70,12 @@ describe('Ellipse', () => {
       expect(() => renderEllipse({ width: 80, height: 40, thickness: NaN })).toThrow(
         'renderEllipse: thickness는 1~4095 사이여야 합니다. (thickness=NaN)'
       );
+    });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderEllipse({ width: 80, height: 40, fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderEllipse: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
     });
   });
 

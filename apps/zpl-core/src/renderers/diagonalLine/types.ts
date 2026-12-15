@@ -1,13 +1,11 @@
 import type { COLOR } from '../../shared/constants';
-import type { ObjectValues } from '../../shared/types';
+import type { FieldStartProps, ObjectValues } from '../../shared/types';
 import type { DIAGONAL_ORIENTATION } from './constants';
 
-export interface DiagonalLineCoreProps {
+export interface DiagonalLineCoreProps extends FieldStartProps {
   width: number;
   height: number;
   orientation?: ObjectValues<typeof DIAGONAL_ORIENTATION>;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
   thickness?: number;
   lineColor?: ObjectValues<typeof COLOR>;
 }

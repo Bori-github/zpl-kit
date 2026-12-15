@@ -26,6 +26,12 @@ describe('Line', () => {
         '^GB50,1,1,W,0^FS'
       );
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderLine({ length: 50, direction: 'horizontal', fieldReverse: true })).toBe(
+        '^FO0,0^FR^GB50,1,1,B,0^FS'
+      );
+    });
   });
 
   describe('renderLine - 수직선', () => {
@@ -81,6 +87,12 @@ describe('Line', () => {
       expect(() => renderLine({ length: 10, direction: 'horizontal', fieldOriginX: -5 })).toThrow(
         'renderLine: fieldOriginX는 0~32000 사이여야 합니다. (fieldOriginX=-5)'
       );
+    });
+
+    it('fieldReverse가 boolean이 아니면 에러 throw', () => {
+      expect(() =>
+        renderLine({ length: 50, direction: 'horizontal', fieldReverse: 1 as unknown as boolean })
+      ).toThrow('renderLine: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
     });
   });
 
