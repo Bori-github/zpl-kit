@@ -20,7 +20,7 @@ graph TD
 
 ```sh
 pnpm build:libs   # zpl-core, react-zpl 빌드. type-check, test보다 먼저 실행
-pnpm verify       # build:libs → lint → format:check → type-check → test
+pnpm verify       # 전체 검사 (scripts.verify)
 pnpm lint         # oxlint 실행
 pnpm --filter @zpl-kit/tests exec vitest run unit/Box.test.tsx   # 테스트 파일 하나만 실행
 ```
