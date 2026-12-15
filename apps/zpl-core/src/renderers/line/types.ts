@@ -1,12 +1,9 @@
 import type { COLOR } from '../../shared/constants';
-import type { ObjectValues } from '../../shared/types';
+import type { FieldStartProps, ObjectValues } from '../../shared/types';
 
-export interface LineCoreProps {
+export interface LineCoreProps extends FieldStartProps {
   direction: 'horizontal' | 'vertical';
   length: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  fieldReverse?: boolean;
   thickness?: number;
   lineColor?: ObjectValues<typeof COLOR>;
 }

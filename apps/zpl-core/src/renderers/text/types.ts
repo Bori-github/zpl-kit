@@ -1,13 +1,10 @@
 import type { ORIENTATION } from '../../shared/constants';
-import type { ObjectValues } from '../../shared/types';
+import type { FieldStartProps, ObjectValues } from '../../shared/types';
 import type { ALIGN } from './constants';
 
-interface TextBaseCoreProps {
+interface TextBaseCoreProps extends FieldStartProps {
   text: string;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
   fieldOrientation?: ObjectValues<typeof ORIENTATION>;
-  fieldReverse?: boolean;
 }
 
 interface TextFontInheritCoreProps extends TextBaseCoreProps {

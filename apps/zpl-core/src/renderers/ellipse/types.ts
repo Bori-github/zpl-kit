@@ -1,12 +1,9 @@
 import type { COLOR } from '../../shared/constants';
-import type { ObjectValues } from '../../shared/types';
+import type { FieldStartProps, ObjectValues } from '../../shared/types';
 
-export interface EllipseCoreProps {
+export interface EllipseCoreProps extends FieldStartProps {
   width: number;
   height: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  fieldReverse?: boolean;
   thickness?: number;
   lineColor?: ObjectValues<typeof COLOR>;
 }

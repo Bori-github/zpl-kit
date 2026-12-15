@@ -1,11 +1,8 @@
 import type { COLOR } from '../../shared/constants';
-import type { ObjectValues } from '../../shared/types';
+import type { FieldStartProps, ObjectValues } from '../../shared/types';
 
-export interface CircleCoreProps {
+export interface CircleCoreProps extends FieldStartProps {
   diameter: number;
-  fieldOriginX?: number;
-  fieldOriginY?: number;
-  fieldReverse?: boolean;
   thickness?: number;
   lineColor?: ObjectValues<typeof COLOR>;
 }

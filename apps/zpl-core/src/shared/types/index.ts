@@ -1,2 +1,2 @@
-export type { ObjectValues } from './common';
+export type { FieldStartProps, ObjectValues } from './common';
 export type { ZplElementContext } from './context';
