@@ -20,6 +20,12 @@ describe('QrCode', () => {
       expect(zpl).toContain('^BQN,2,2,M,7');
       expect(zpl).toContain('^FDMA,x');
     });
+
+    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+      expect(renderQrCode({ text: 'x', fieldReverse: true })).toBe(
+        '^FO0,0^FR^BQN,2,5,Q,7^FDQA,x^FS'
+      );
+    });
   });
 
   describe('renderQrCode - 검증', () => {

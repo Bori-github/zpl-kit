@@ -5,6 +5,7 @@ export interface QrCodeCoreProps {
   text: string;
   fieldOriginX?: number;
   fieldOriginY?: number;
+  fieldReverse?: boolean;
   model?: 1 | 2;
   magnification?: number;
   errorCorrectionLevel?: QrErrorCorrection;
