@@ -1,7 +1,6 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "customConditions": ["development"],
     "types": ["vitest/globals", "node", "react"]
   },
   "include": ["**/*.ts", "**/*.tsx"]
