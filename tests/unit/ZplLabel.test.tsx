@@ -1,7 +1,16 @@
 import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
-import { Circle, DiagonalLine, Ellipse, Line, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
+import {
+  Box,
+  Circle,
+  DiagonalLine,
+  Ellipse,
+  Line,
+  QrCode,
+  Text,
+  ZplLabel,
+} from '@zpl-kit/react-zpl';
 
 const childNodes: ChildLabelNode[] = [
   { type: 'text', props: { text: 'A' } },
@@ -85,6 +94,11 @@ describe('ZplLabel', () => {
       ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^FO.*\^FS/)?.[0];
 
     it.each([
+      [
+        'Box',
+        createElement(Box, { width: 120, height: 60, radius: 2 }),
+        '^FO0,0^GB120,60,1,B,2^FS',
+      ],
       [
         'Line',
         createElement(Line, { length: 100, direction: 'horizontal' }),

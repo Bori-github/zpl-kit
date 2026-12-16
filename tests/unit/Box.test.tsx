@@ -1,7 +1,6 @@
-import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderBox } from '@zpl-kit/zpl-core';
-import { Box, ZplLabel } from '@zpl-kit/react-zpl';
+import { Box } from '@zpl-kit/react-zpl';
 
 describe('Box', () => {
   describe('renderBox', () => {
@@ -68,18 +67,6 @@ describe('Box', () => {
       expect(() =>
         renderBox({ width: 120, height: 60, fieldReverse: 1 as unknown as boolean })
       ).toThrow('renderBox: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('print', () => {
-    it('React 트리를 renderBox와 같은 ZPL로 변환', () => {
-      const element = createElement(
-        ZplLabel,
-        { width: 400, height: 300 },
-        createElement(Box, { width: 120, height: 60, radius: 2 })
-      );
-
-      expect(ZplLabel.print(element)).toContain('^FO0,0^GB120,60,1,B,2^FS');
     });
   });
 
