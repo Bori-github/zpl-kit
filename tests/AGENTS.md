@@ -15,8 +15,8 @@
 # 루트에서 실행
 pnpm test
 
-# tests/에서 파일 하나만 실행
-pnpm exec vitest run unit/Box.test.tsx
+# 파일 하나만 실행
+pnpm --filter @zpl-kit/tests exec vitest run unit/Box.test.tsx
 ```
 
 ---
@@ -193,7 +193,7 @@ describe('Circle', () => {
 });
 ```
 
-노드 변환은 「React 트리 변환 검증 위치」에 따라 `ZplLabel.test.tsx`의 `it.each` 표에 행을 추가한다.
+노드 변환 검증은 「React 트리 변환 검증 위치」를 따른다.
 
 ### 기존 렌더러에 prop 추가
 
@@ -217,5 +217,5 @@ it('fieldReverse가 boolean이 아니면 에러 throw', () => {
 
 ### 주의사항
 
-1. **`src` 수정 후에는 빌드 먼저** — 두 패키지는 `dist`를 import하므로 빌드하지 않으면 수정 전 코드가 검사 대상이다. 실행 순서는 루트 `AGENTS.md` 「스크립트」 참조
+1. **`src` 수정 후에는 빌드 먼저** — 루트 `AGENTS.md` 「스크립트」 참조
 2. **`ZplLabel.print` 결과에는 라벨 헤더 포함** — 결과에 `^XA…`가 포함되므로 필드 검증은 `toContain()` 또는 `^FO…^FS` 추출로 비교한다
