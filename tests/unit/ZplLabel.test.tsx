@@ -6,6 +6,7 @@ import {
   Circle,
   DiagonalLine,
   Ellipse,
+  FieldBlock,
   Line,
   QrCode,
   Text,
@@ -124,6 +125,12 @@ describe('ZplLabel', () => {
       expect(printField(createElement(QrCode, null, 'https://example.com/?id=', 5))).toBe(
         '^FO0,0^BQN,2,5,Q,7^FDQA,https://example.com/?id=5^FS'
       );
+    });
+
+    it('FieldBlock: 문자열, 숫자 자식을 결합하고 줄바꿈 문자를 \\&로 변환', () => {
+      expect(
+        printField(createElement(FieldBlock, { blockWidth: 300, maxLine: 2 }, '수량\n', 5))
+      ).toBe('^FO0,0^AJN,30,30^FB300,2,0,L,0^FD수량\\&5\\&^FS');
     });
 
     it('Text: 문자열, 숫자 외 자식이면 에러 throw', () => {
