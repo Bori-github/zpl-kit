@@ -8,7 +8,7 @@ describe('Line', () => {
       expect(renderLine({ length: 100, direction: 'horizontal' })).toBe('^FO0,0^GB100,1,1,B,0^FS');
     });
 
-    it('fieldOrigin, thickness, lineColor 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, thickness, lineColor를 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderLine({
           length: 100,
@@ -21,13 +21,13 @@ describe('Line', () => {
       ).toBe('^FO10,20^GB100,2,2,B,0^FS');
     });
 
-    it('흰색 라인(lineColor=W) 생성', () => {
+    it('lineColor가 W이면 흰색 라인 생성', () => {
       expect(renderLine({ length: 50, direction: 'horizontal', lineColor: 'W' })).toContain(
         '^GB50,1,1,W,0^FS'
       );
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderLine({ length: 50, direction: 'horizontal', fieldReverse: true })).toBe(
         '^FO0,0^FR^GB50,1,1,B,0^FS'
       );
@@ -39,7 +39,7 @@ describe('Line', () => {
       expect(renderLine({ length: 50, direction: 'vertical' })).toBe('^FO0,0^GB1,50,1,B,0^FS');
     });
 
-    it('fieldOrigin, thickness 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, thickness를 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderLine({
           length: 80,
@@ -53,19 +53,19 @@ describe('Line', () => {
   });
 
   describe('renderLine - 검증', () => {
-    it('length < 1 시 에러 throw', () => {
+    it('length가 1 미만이면 에러 throw', () => {
       expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
         'length는 1 이상이어야 합니다'
       );
     });
 
-    it('length가 음수일 때 에러 throw', () => {
+    it('length가 음수이면 에러 throw', () => {
       expect(() => renderLine({ length: -10, direction: 'vertical' })).toThrow(
         'length는 1 이상이어야 합니다'
       );
     });
 
-    it('thickness < 1 시 에러 throw', () => {
+    it('thickness가 1 미만이면 에러 throw', () => {
       expect(() => renderLine({ length: 100, direction: 'horizontal', thickness: 0 })).toThrow(
         'thickness는 1 이상이어야 합니다'
       );

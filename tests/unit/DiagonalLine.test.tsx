@@ -8,7 +8,7 @@ describe('DiagonalLine', () => {
       expect(renderDiagonalLine({ width: 30, height: 30 })).toBe('^FO0,0^GD30,30,1,B,R^FS');
     });
 
-    it('fieldOrigin, thickness, orientation 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, thickness, orientation을 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderDiagonalLine({
           width: 50,
@@ -21,19 +21,19 @@ describe('DiagonalLine', () => {
       ).toBe('^FO10,20^GD50,40,2,B,L^FS');
     });
 
-    it('orientation R (우하향) 생성', () => {
+    it('orientation이 R이면 우하향 대각선 생성', () => {
       expect(renderDiagonalLine({ width: 20, height: 20, orientation: 'R' })).toContain(
         '^GD20,20,1,B,R^FS'
       );
     });
 
-    it('orientation L (우상향) 생성', () => {
+    it('orientation이 L이면 우상향 대각선 생성', () => {
       expect(renderDiagonalLine({ width: 20, height: 20, orientation: 'L' })).toContain(
         '^GD20,20,1,B,L^FS'
       );
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderDiagonalLine({ width: 30, height: 30, fieldReverse: true })).toBe(
         '^FO0,0^FR^GD30,30,1,B,R^FS'
       );
@@ -41,19 +41,19 @@ describe('DiagonalLine', () => {
   });
 
   describe('renderDiagonalLine - 검증', () => {
-    it('width < 3 시 에러 throw', () => {
+    it('width가 3 미만이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: 2, height: 30 })).toThrow(
         'width와 height는 3 이상이어야 합니다'
       );
     });
 
-    it('height < 3 시 에러 throw', () => {
+    it('height가 3 미만이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: 30, height: 2 })).toThrow(
         'width와 height는 3 이상이어야 합니다'
       );
     });
 
-    it('thickness < 1 시 에러 throw', () => {
+    it('thickness가 1 미만이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: 30, height: 30, thickness: 0 })).toThrow(
         'thickness는 1 이상이어야 합니다'
       );

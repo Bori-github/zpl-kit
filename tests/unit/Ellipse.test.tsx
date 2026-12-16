@@ -8,7 +8,7 @@ describe('Ellipse', () => {
       expect(renderEllipse({ width: 80, height: 40 })).toBe('^FO0,0^GE80,40,1,B^FS');
     });
 
-    it('fieldOrigin, thickness, lineColor 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, thickness, lineColor를 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderEllipse({
           width: 100,
@@ -21,11 +21,11 @@ describe('Ellipse', () => {
       ).toBe('^FO10,20^GE100,60,3,B^FS');
     });
 
-    it('흰색 타원(lineColor=W) 생성', () => {
+    it('lineColor가 W이면 흰색 타원 생성', () => {
       expect(renderEllipse({ width: 80, height: 40, lineColor: 'W' })).toContain('^GE80,40,1,W^FS');
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderEllipse({ width: 80, height: 40, fieldReverse: true })).toBe(
         '^FO0,0^FR^GE80,40,1,B^FS'
       );
@@ -33,31 +33,31 @@ describe('Ellipse', () => {
   });
 
   describe('renderEllipse - 검증', () => {
-    it('width < 3 시 에러 throw', () => {
+    it('width가 3 미만이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 2, height: 40 })).toThrow(
         'width와 height는 3~4095 사이여야 합니다'
       );
     });
 
-    it('height < 3 시 에러 throw', () => {
+    it('height가 3 미만이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 80, height: 2 })).toThrow(
         'width와 height는 3~4095 사이여야 합니다'
       );
     });
 
-    it('width > 4095 시 에러 throw', () => {
+    it('width가 4095 초과이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 4096, height: 40 })).toThrow(
         'width와 height는 3~4095 사이여야 합니다'
       );
     });
 
-    it('thickness < 1 시 에러 throw', () => {
+    it('thickness가 1 미만이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 80, height: 40, thickness: 0 })).toThrow(
         'thickness는 1~4095 사이여야 합니다'
       );
     });
 
-    it('thickness > 4095 시 에러 throw', () => {
+    it('thickness가 4095 초과이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 80, height: 40, thickness: 4096 })).toThrow(
         'thickness는 1~4095 사이여야 합니다'
       );
@@ -80,7 +80,7 @@ describe('Ellipse', () => {
   });
 
   describe('displayName', () => {
-    it('Ellipse으로 설정됨', () => {
+    it('Ellipse로 설정됨', () => {
       expect(Ellipse.displayName).toBe('Ellipse');
     });
   });

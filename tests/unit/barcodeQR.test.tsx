@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { barcodeQR } from '@zpl-kit/zpl-core';
 
 describe('barcodeQR', () => {
-  it('orientation 지정 시 ^BQ{o},{model},{배율},{오류 정정},{마스크} 생성', () => {
+  it('orientation을 지정하면 ^BQ{o},{model},{배율},{오류 정정},{마스크} 생성', () => {
     expect(
       barcodeQR({
         orientation: 'N',
@@ -15,7 +15,7 @@ describe('barcodeQR', () => {
     ).toBe('^BQN,2,5,Q,7');
   });
 
-  it('magnification 범위 밖 시 에러 throw', () => {
+  it('magnification이 범위 밖이면 에러 throw', () => {
     expect(() =>
       barcodeQR({
         orientation: 'N',
@@ -49,7 +49,7 @@ describe('barcodeQR', () => {
     ).toThrow('magnification은 1~100이어야 합니다');
   });
 
-  it('maskValue가 0~7 정수가 아닐 시 에러 throw', () => {
+  it('maskValue가 0~7 정수가 아니면 에러 throw', () => {
     expect(() =>
       barcodeQR({
         orientation: 'N',

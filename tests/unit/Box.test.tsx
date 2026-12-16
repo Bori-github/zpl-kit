@@ -8,7 +8,7 @@ describe('Box', () => {
       expect(renderBox({ width: 120, height: 60 })).toBe('^FO0,0^GB120,60,1,B,0^FS');
     });
 
-    it('fieldOrigin, thickness, lineColor, radius 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, thickness, lineColor, radius를 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderBox({
           width: 84,
@@ -22,7 +22,7 @@ describe('Box', () => {
       ).toBe('^FO158,320^GB84,40,2,W,4^FS');
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderBox({ width: 120, height: 60, fieldReverse: true })).toBe(
         '^FO0,0^FR^GB120,60,1,B,0^FS'
       );

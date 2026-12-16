@@ -26,11 +26,11 @@ const label = (props: LabelCoreProps) =>
 
 describe('ZplLabel', () => {
   describe('renderLabel', () => {
-    it('기본값: ^FWN, ^LH0,0, ^CI28, ^CFJ,30,30 출력 후 자식 노드를 구분자 없이 연결', () => {
+    it('기본값으로 ^FWN, ^LH0,0, ^CI28, ^CFJ,30,30 출력 후 자식 노드를 구분자 없이 연결', () => {
       expect(label(size)).toBe(defaultZpl);
     });
 
-    it('라벨 설정 지정 시 ^FW, ^CF와 자식 ^A가 같은 방향, 폰트 값 사용', () => {
+    it('라벨 설정을 지정하면 ^FW, ^CF와 자식 ^A가 같은 방향, 폰트 값 사용', () => {
       expect(
         label({
           ...size,
@@ -126,7 +126,7 @@ describe('ZplLabel', () => {
       );
     });
 
-    it('Text: 문자열, 숫자 외 자식은 에러 throw', () => {
+    it('Text: 문자열, 숫자 외 자식이면 에러 throw', () => {
       expect(() => printField(createElement(Text, null, createElement('b', null, 'A')))).toThrow(
         'Text: 자식은 문자열 또는 숫자여야 합니다.'
       );
