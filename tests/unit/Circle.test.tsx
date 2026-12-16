@@ -8,7 +8,7 @@ describe('Circle', () => {
       expect(renderCircle({ diameter: 50 })).toBe('^FO0,0^GC50,1,B^FS');
     });
 
-    it('fieldOrigin, thickness, lineColor 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, thickness, lineColor를 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderCircle({
           diameter: 100,
@@ -20,35 +20,35 @@ describe('Circle', () => {
       ).toBe('^FO10,20^GC100,5,B^FS');
     });
 
-    it('흰색 원(lineColor=W) 생성', () => {
+    it('lineColor가 W이면 흰색 원 생성', () => {
       expect(renderCircle({ diameter: 60, lineColor: 'W' })).toContain('^GC60,1,W^FS');
     });
 
-    it('채워진 원 (thickness >= diameter) 허용', () => {
+    it('thickness가 diameter 이상이면 채워진 원 허용', () => {
       expect(renderCircle({ diameter: 50, thickness: 50 })).toBe('^FO0,0^GC50,50,B^FS');
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderCircle({ diameter: 50, fieldReverse: true })).toBe('^FO0,0^FR^GC50,1,B^FS');
     });
   });
 
   describe('renderCircle - 검증', () => {
-    it('diameter < 3 시 에러 throw', () => {
+    it('diameter가 3 미만이면 에러 throw', () => {
       expect(() => renderCircle({ diameter: 2 })).toThrow('diameter는 3~4095 사이여야 합니다');
     });
 
-    it('diameter > 4095 시 에러 throw', () => {
+    it('diameter가 4095 초과이면 에러 throw', () => {
       expect(() => renderCircle({ diameter: 4096 })).toThrow('diameter는 3~4095 사이여야 합니다');
     });
 
-    it('thickness < 1 시 에러 throw', () => {
+    it('thickness가 1 미만이면 에러 throw', () => {
       expect(() => renderCircle({ diameter: 50, thickness: 0 })).toThrow(
         'thickness는 1~4095 사이여야 합니다'
       );
     });
 
-    it('thickness > 4095 시 에러 throw', () => {
+    it('thickness가 4095 초과이면 에러 throw', () => {
       expect(() => renderCircle({ diameter: 50, thickness: 4096 })).toThrow(
         'thickness는 1~4095 사이여야 합니다'
       );
@@ -68,7 +68,7 @@ describe('Circle', () => {
   });
 
   describe('displayName', () => {
-    it('Circle으로 설정됨', () => {
+    it('Circle로 설정됨', () => {
       expect(Circle.displayName).toBe('Circle');
     });
   });

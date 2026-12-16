@@ -22,7 +22,6 @@ graph TD
 pnpm build:libs   # zpl-core, react-zpl 빌드. type-check, test보다 먼저 실행
 pnpm verify       # 전체 검사 (scripts.verify)
 pnpm lint         # oxlint 실행
-pnpm --filter @zpl-kit/tests exec vitest run unit/Box.test.tsx   # 테스트 파일 하나만 실행
 ```
 
 - zpl-core, react-zpl의 `src` 수정 후 `build:libs` 없이 type-check, test를 실행하면 수정 전 코드가 검사 대상

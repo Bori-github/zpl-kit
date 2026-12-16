@@ -1,7 +1,17 @@
 import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
-import { Circle, DiagonalLine, Ellipse, Line, QrCode, Text, ZplLabel } from '@zpl-kit/react-zpl';
+import {
+  Box,
+  Circle,
+  DiagonalLine,
+  Ellipse,
+  FieldBlock,
+  Line,
+  QrCode,
+  Text,
+  ZplLabel,
+} from '@zpl-kit/react-zpl';
 
 const childNodes: ChildLabelNode[] = [
   { type: 'text', props: { text: 'A' } },
@@ -17,11 +27,11 @@ const label = (props: LabelCoreProps) =>
 
 describe('ZplLabel', () => {
   describe('renderLabel', () => {
-    it('기본값: ^FWN, ^LH0,0, ^CI28, ^CFJ,30,30 출력 후 자식 노드를 구분자 없이 연결', () => {
+    it('기본값으로 ^FWN, ^LH0,0, ^CI28, ^CFJ,30,30 출력 후 자식 노드를 구분자 없이 연결', () => {
       expect(label(size)).toBe(defaultZpl);
     });
 
-    it('라벨 설정 지정 시 ^FW, ^CF와 자식 ^A가 같은 방향, 폰트 값 사용', () => {
+    it('라벨 설정을 지정하면 ^FW, ^CF와 자식 ^A가 같은 방향, 폰트 값 사용', () => {
       expect(
         label({
           ...size,
@@ -86,6 +96,11 @@ describe('ZplLabel', () => {
 
     it.each([
       [
+        'Box',
+        createElement(Box, { width: 120, height: 60, radius: 2 }),
+        '^FO0,0^GB120,60,1,B,2^FS',
+      ],
+      [
         'Line',
         createElement(Line, { length: 100, direction: 'horizontal' }),
         '^FO0,0^GB100,1,1,B,0^FS',
@@ -112,7 +127,13 @@ describe('ZplLabel', () => {
       );
     });
 
-    it('Text: 문자열, 숫자 외 자식은 에러 throw', () => {
+    it('FieldBlock: 문자열, 숫자 자식을 결합하고 줄바꿈 문자를 \\&로 변환', () => {
+      expect(
+        printField(createElement(FieldBlock, { blockWidth: 300, maxLine: 2 }, '수량\n', 5))
+      ).toBe('^FO0,0^AJN,30,30^FB300,2,0,L,0^FD수량\\&5\\&^FS');
+    });
+
+    it('Text: 문자열, 숫자 외 자식이면 에러 throw', () => {
       expect(() => printField(createElement(Text, null, createElement('b', null, 'A')))).toThrow(
         'Text: 자식은 문자열 또는 숫자여야 합니다.'
       );

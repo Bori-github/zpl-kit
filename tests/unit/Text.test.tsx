@@ -6,7 +6,7 @@ import { defaultLabelContext } from './fixtures/context';
 
 describe('Text', () => {
   describe('renderText', () => {
-    it('fieldOrigin, fieldOrientation 지정 시 올바른 ZPL 생성', () => {
+    it('fieldOrigin, fieldOrientation을 지정하면 지정한 값으로 ZPL 생성', () => {
       expect(
         renderText(
           { text: 'A', fieldOriginX: 10, fieldOriginY: 20, fieldOrientation: 'R' },
@@ -15,7 +15,7 @@ describe('Text', () => {
       ).toBe('^FO10,20^AJR,30,30^FDA^FS');
     });
 
-    it('fontInherit false 시 지정한 폰트로 ^A 생성', () => {
+    it('fontInherit가 false이면 지정한 폰트로 ^A 생성', () => {
       expect(
         renderText(
           { text: 'A', fontInherit: false, fontName: '0', fontWidth: 20, fontHeight: 40 },
@@ -24,19 +24,19 @@ describe('Text', () => {
       ).toBe('^FO0,0^A0N,40,20^FDA^FS');
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderText({ text: 'A', fieldReverse: true }, defaultLabelContext)).toBe(
         '^FO0,0^FR^AJN,30,30^FDA^FS'
       );
     });
 
-    it('fieldReverse false 시 ^FR 미출력', () => {
+    it('fieldReverse가 false이면 ^FR 미출력', () => {
       expect(renderText({ text: 'A', fieldReverse: false }, defaultLabelContext)).toBe(
         '^FO0,0^AJN,30,30^FDA^FS'
       );
     });
 
-    it('fieldReverse, fontInherit false 함께 지정 시 ^FR 다음에 지정한 폰트로 ^A 생성', () => {
+    it('fieldReverse, fontInherit false를 함께 지정하면 ^FR 다음에 지정한 폰트로 ^A 생성', () => {
       expect(
         renderText(
           {

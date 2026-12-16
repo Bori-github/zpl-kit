@@ -3,7 +3,7 @@ import { renderQrCode, renderText } from '@zpl-kit/zpl-core';
 import { defaultLabelContext } from './fixtures/context';
 
 describe('^FH(Field Hexadecimal Indicator)', () => {
-  it('renderText: 명령 접두 문자(^, ~) 미포함 시 ^FH 미출력', () => {
+  it('renderText: 명령 접두 문자(^, ~)가 없으면 ^FH 미출력', () => {
     expect(renderText({ text: 'ABC_123' }, defaultLabelContext)).toBe(
       '^FO0,0^AJN,30,30^FDABC_123^FS'
     );

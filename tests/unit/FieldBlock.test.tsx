@@ -6,7 +6,7 @@ import { defaultLabelContext } from './fixtures/context';
 
 describe('FieldBlock', () => {
   describe('renderFieldBlock', () => {
-    it('^FO, ^A, ^FB, ^FD 순서로 올바른 ZPL 생성', () => {
+    it('^FO, ^A, ^FB, ^FD 순서로 ZPL 생성', () => {
       expect(
         renderFieldBlock(
           {
@@ -24,7 +24,7 @@ describe('FieldBlock', () => {
       ).toBe('^FO10,20^AJN,30,30^FB300,2,5,C,10^FD상품명\\&^FS');
     });
 
-    it('lineSpacing, align, indent 생략 시 기본값 0, L, 0', () => {
+    it('lineSpacing, align, indent를 생략하면 기본값 0, L, 0', () => {
       expect(
         renderFieldBlock({ text: 'A', blockWidth: 300, maxLine: 2 }, defaultLabelContext)
       ).toBe('^FO0,0^AJN,30,30^FB300,2,0,L,0^FDA\\&^FS');
@@ -42,13 +42,13 @@ describe('FieldBlock', () => {
       ).toBe('^FO0,0^AJN,30,30^FB300,1,0,L,0^FDR\\\\&D C:\\\\\\&^FS');
     });
 
-    it('^ 포함 시 ^FB 다음에 ^FH 출력', () => {
+    it('^를 포함하면 ^FB 다음에 ^FH 출력', () => {
       expect(
         renderFieldBlock({ text: 'A^B\nC', blockWidth: 300, maxLine: 2 }, defaultLabelContext)
       ).toBe('^FO0,0^AJN,30,30^FB300,2,0,L,0^FH^FDA_5EB\\&C\\&^FS');
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(
         renderFieldBlock(
           { text: 'A', blockWidth: 300, maxLine: 1, fieldReverse: true },
@@ -68,7 +68,7 @@ describe('FieldBlock', () => {
       ).toThrow('renderFieldBlock: text는 문자열이어야 합니다.');
     });
 
-    it('빈 문자열 시 에러 throw', () => {
+    it('text가 빈 문자열이면 에러 throw', () => {
       expect(() =>
         renderFieldBlock({ text: '', blockWidth: 300, maxLine: 1 }, defaultLabelContext)
       ).toThrow('renderFieldBlock: text는 빈 문자열일 수 없습니다.');
@@ -111,16 +111,6 @@ describe('FieldBlock', () => {
   });
 
   describe('print', () => {
-    it('문자열, 숫자 자식을 결합하고 줄바꿈 문자를 \\&로 변환', () => {
-      const element = createElement(
-        ZplLabel,
-        { width: 400, height: 300 },
-        createElement(FieldBlock, { blockWidth: 300, maxLine: 2 }, '수량\n', 5)
-      );
-
-      expect(ZplLabel.print(element)).toContain('^FO0,0^AJN,30,30^FB300,2,0,L,0^FD수량\\&5\\&^FS');
-    });
-
     it('fieldReverse prop을 renderFieldBlock에 전달', () => {
       const element = createElement(
         ZplLabel,

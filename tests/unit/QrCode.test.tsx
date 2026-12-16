@@ -4,7 +4,7 @@ import { QrCode } from '@zpl-kit/react-zpl';
 
 describe('QrCode', () => {
   describe('renderQrCode', () => {
-    it('^FO, ^BQ, ^FD 순서로 올바른 ZPL 생성', () => {
+    it('^FO, ^BQ, ^FD 순서로 ZPL 생성', () => {
       expect(
         renderQrCode({
           text: 'https://example.com',
@@ -21,7 +21,7 @@ describe('QrCode', () => {
       expect(zpl).toContain('^FDMA,x');
     });
 
-    it('fieldReverse true 시 ^FO 다음에 ^FR 출력', () => {
+    it('fieldReverse가 true이면 ^FO 다음에 ^FR 출력', () => {
       expect(renderQrCode({ text: 'x', fieldReverse: true })).toBe(
         '^FO0,0^FR^BQN,2,5,Q,7^FDQA,x^FS'
       );
@@ -29,7 +29,7 @@ describe('QrCode', () => {
   });
 
   describe('renderQrCode - 검증', () => {
-    it('빈 문자열 시 에러 throw', () => {
+    it('text가 빈 문자열이면 에러 throw', () => {
       expect(() => renderQrCode({ text: '' })).toThrow('text는 빈 문자열일 수 없습니다');
     });
 
@@ -41,7 +41,7 @@ describe('QrCode', () => {
   });
 
   describe('displayName', () => {
-    it('QrCode으로 설정됨', () => {
+    it('QrCode로 설정됨', () => {
       expect(QrCode.displayName).toBe('QrCode');
     });
   });
