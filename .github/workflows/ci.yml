@@ -39,6 +39,9 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      - name: Consistency check
+        run: pnpm check:consistency
+
   build-test:
     name: Build, Types & Test
     runs-on: ubuntu-latest

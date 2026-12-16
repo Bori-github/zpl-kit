@@ -27,3 +27,6 @@ coverage
 references/
 plans/
 record/
+
+# Claude Code 하위 에이전트 worktree
+.claude/worktrees/

@@ -1,5 +1,10 @@
 pre-commit:
   jobs:
+    # prettier 재스테이징 결과를 work-scope 집계에 포함
+    - name: prettier
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,md,mdx,css,yml,yaml}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
     - name: work-scope
       run: sh .lefthook/check-work-scope.sh commit
     - name: oxlint
