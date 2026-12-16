@@ -58,7 +58,8 @@ argument-hint: '[ZPL 명령, 예: ^BC]'
 `tests/AGENTS.md` 규칙을 따른다.
 
 - 1단계 허용 값의 경계값과 허용 밖 값을 각각 검증
-- 노드나 라벨에 연결했으면 해당 컴포넌트 테스트에 출력 검증 추가
+- 렌더러에 연결: 「기존 렌더러에 prop 추가」대로 정상 블록과 검증 블록에 케이스 추가
+- 라벨 전체 명령: `tests/unit/ZplLabel.test.tsx`의 `renderLabel` 블록에 케이스 추가
 
 ## 5. 문서
 
