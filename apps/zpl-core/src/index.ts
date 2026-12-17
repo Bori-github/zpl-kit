@@ -15,6 +15,11 @@ export { graphicCircle } from './renderers/circle/commands';
 export { renderCircle } from './renderers/circle/render';
 export type { CircleCoreProps } from './renderers/circle/types';
 
+export { barcodeCode128, barcodeFieldDefault } from './renderers/code128/commands';
+export type { BarcodeCode128Params, BarcodeFieldDefaultParams } from './renderers/code128/commands';
+export { renderCode128 } from './renderers/code128/render';
+export type { Code128CoreProps, Code128Mode } from './renderers/code128/types';
+
 export { graphicDiagonal } from './renderers/diagonalLine/commands';
 export { DIAGONAL_ORIENTATION } from './renderers/diagonalLine/constants';
 export { renderDiagonalLine } from './renderers/diagonalLine/render';
