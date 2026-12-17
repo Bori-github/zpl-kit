@@ -27,6 +27,11 @@ export { DIAGONAL_ORIENTATION } from './renderers/diagonalLine/constants';
 export { renderDiagonalLine } from './renderers/diagonalLine/render';
 export type { DiagonalLineCoreProps } from './renderers/diagonalLine/types';
 
+export { barcodeEan13 } from './renderers/ean13/commands';
+export type { BarcodeEan13Params } from './renderers/ean13/commands';
+export { renderEan13 } from './renderers/ean13/render';
+export type { Ean13CoreProps } from './renderers/ean13/types';
+
 export { graphicEllipse } from './renderers/ellipse/commands';
 export { renderEllipse } from './renderers/ellipse/render';
 export type { EllipseCoreProps } from './renderers/ellipse/types';
