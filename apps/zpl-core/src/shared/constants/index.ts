@@ -1,2 +1,3 @@
+export { MODULE_WIDTH } from './barcode';
 export { COLOR } from './color';
-export { ORIENTATION } from './orientation';
+export { ORIENTATION, ORIENTATION_VALUES } from './orientation';
