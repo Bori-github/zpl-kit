@@ -49,6 +49,7 @@ scope는 변경 대상 워크스페이스 또는 영역이다. 변경이 여러 
 ## 순서
 
 1. `git status --short`와 `git diff`로 변경 사항 확인
+   - 현재 브랜치가 `main`이면 `git switch -c <type>/<내용>`으로 브랜치 생성. 예: `feat/code128`
 2. 변경을 최소 논리 단위의 커밋으로 분할. 한 커밋이 상한을 초과하면 `git add -p`로 추가 분할 (`.claude/rules/workflow/work-scope.md`)
 3. 커밋 메시지 초안 제시 후 **중단**. 훅 동작 확인 목적이어도 동일. 훅 검증은 `pnpm exec lefthook run pre-commit`으로 커밋 없이 실행
 4. 사용자 지시가 있을 때 `git add`와 `git commit` 실행
