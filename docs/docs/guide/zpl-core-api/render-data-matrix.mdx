@@ -1,0 +1,50 @@
+# renderDataMatrix
+
+Data Matrix 바코드를 생성합니다. `^BX` 명령어를 사용합니다.
+
+```ts
+function renderDataMatrix(props: DataMatrixCoreProps, context: ZplElementContext): string;
+```
+
+## 사용 예시
+
+```ts
+import { createLabelContext, renderDataMatrix } from '@zpl-kit/zpl-core';
+
+const context = createLabelContext({ width: 400, height: 200 });
+
+const zpl = renderDataMatrix(
+  { text: 'ZPL-KIT 12345', moduleSize: 8, fieldOriginX: 30, fieldOriginY: 20 },
+  context
+);
+```
+
+## 데이터 입력
+
+- 오류 정정 방식은 ECC 200으로 고정합니다. Zebra ZPL 프로그래밍 가이드의 `^BX` 설명이 새 용도에 ECC 200을 권장합니다.
+- ECC 200의 이스케이프 문자는 펌웨어 V60.13.0.12 이후 `_`, 그 이전 `~`이므로 `^BX`에 `_`를 지정해 출력합니다.
+- `text`의 `_`는 `__`로 바꿔 글자 그대로 인코딩합니다. 그래서 FNC1(`_1`) 같은 제어 코드를 넣을 수 없고, GS1 DataMatrix는 지원하지 않습니다.
+- 행과 열 수는 데이터 길이에 맞춰 프린터가 정합니다.
+
+## 크기
+
+- `moduleSize`는 정사각형 모듈 한 변의 도트 수입니다. 바코드 한 변의 길이는 모듈 수 × `moduleSize`입니다.
+- 모듈 수는 데이터의 종류와 길이에 따라 프린터가 정합니다. 예: `ZPL-KIT 12345`는 16 x 16 모듈이므로 `moduleSize`가 10이면 160도트입니다.
+- `^BX`의 모듈 크기를 생략하면 프린터가 `^BY` 높이로 크기를 계산하므로 항상 출력합니다. `^BY`는 출력하지 않습니다.
+
+## 필드 반전 인쇄
+
+- `fieldReverse`를 지정하면 앞에 있는 필드와 겹치는 부분의 색을 반전해 인쇄합니다.
+- 반전할 필드는 ZPL 문자열에서 채운 상자(`renderBox`)보다 뒤에 배치합니다. 앞에 배치하면 뒤의 상자에 가려집니다.
+- 반전된 바코드는 반전 이미지를 인식하지 않는 스캐너에서 읽히지 않을 수 있습니다.
+
+## Props
+
+| 속성               | 타입                       | 기본값    | 설명                            |
+| ------------------ | -------------------------- | --------- | ------------------------------- |
+| `text`             | `string`                   | 필수      | 담을 데이터                     |
+| `moduleSize`       | `number`                   | `10`      | 모듈 한 변 (1~32000 도트, 정수) |
+| `fieldOriginX`     | `number`                   | `0`       | X 좌표                          |
+| `fieldOriginY`     | `number`                   | `0`       | Y 좌표                          |
+| `fieldReverse`     | `boolean`                  | `false`   | 필드 반전 인쇄 (`^FR`)          |
+| `fieldOrientation` | `'N' \| 'R' \| 'I' \| 'B'` | 라벨 방향 | 바코드 방향                     |

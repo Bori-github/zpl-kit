@@ -9,5 +9,6 @@
   "ellipse",
   "qr-code",
   "code128",
-  "ean13"
+  "ean13",
+  "data-matrix"
 ]
