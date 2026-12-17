@@ -10,5 +10,6 @@
   "render-qr-code",
   "render-code128",
   "render-ean13",
+  "render-data-matrix",
   "render-children"
 ]

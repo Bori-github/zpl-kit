@@ -74,6 +74,7 @@ ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌
 | `QrCode`       | `^BQ` `^FH` `^FD`       | QR 코드                                     | 담을 데이터 |
 | `Code128`      | `^BY` `^BC` `^FH` `^FD` | Code 128 바코드                             | 담을 데이터 |
 | `Ean13`        | `^BY` `^BE` `^FD`       | EAN-13 바코드                               | 숫자 12자리 |
+| `DataMatrix`   | `^BX` `^FH` `^FD`       | Data Matrix 바코드                          | 담을 데이터 |
 
 `ZplLabel`의 주요 props:
 

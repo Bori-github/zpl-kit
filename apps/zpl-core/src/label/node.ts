@@ -5,6 +5,8 @@ import { renderCircle } from '../renderers/circle/render';
 import type { CircleCoreProps } from '../renderers/circle/types';
 import { renderCode128 } from '../renderers/code128/render';
 import type { Code128CoreProps } from '../renderers/code128/types';
+import { renderDataMatrix } from '../renderers/dataMatrix/render';
+import type { DataMatrixCoreProps } from '../renderers/dataMatrix/types';
 import { renderDiagonalLine } from '../renderers/diagonalLine/render';
 import type { DiagonalLineCoreProps } from '../renderers/diagonalLine/types';
 import { renderEan13 } from '../renderers/ean13/render';
@@ -29,7 +31,8 @@ export type ChildLabelNode =
   | { type: 'ellipse'; props: EllipseCoreProps }
   | { type: 'qrCode'; props: QrCodeCoreProps }
   | { type: 'code128'; props: Code128CoreProps }
-  | { type: 'ean13'; props: Ean13CoreProps };
+  | { type: 'ean13'; props: Ean13CoreProps }
+  | { type: 'dataMatrix'; props: DataMatrixCoreProps };
 
 export interface LabelRootNode {
   type: 'label';
@@ -65,5 +68,7 @@ export function renderChildNode(node: ChildLabelNode, context: ZplElementContext
       return renderCode128(node.props, context);
     case 'ean13':
       return renderEan13(node.props, context);
+    case 'dataMatrix':
+      return renderDataMatrix(node.props, context);
   }
 }
