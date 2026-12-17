@@ -18,7 +18,7 @@ src/
 ## 렌더링 흐름
 
 - 명령 함수: ZPL 명령 하나를 문자열로 생성. `fieldOrigin` → `^FO`
-- render 함수: 노드 하나를 받아 명령 여러 개를 연결. `assertInRange`로 범위 검사
+- render 함수: 노드 하나를 받아 명령 여러 개를 연결. `shared/utils`의 `assertInRange`, `assertValue.ts`(정수 범위, 허용 값 목록, boolean)로 입력 검사
 - `renderLabel`: 라벨 전역 설정(기본 글꼴, 방향)으로 `ZplElementContext`를 생성해 자식 렌더러에 전달. `renderChildNode`가 노드 종류별로 분기
 
 ## 규칙
