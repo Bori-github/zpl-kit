@@ -1,8 +1,8 @@
 import type { ORIENTATION } from '../../shared/constants';
 import type { FieldStartProps, ObjectValues } from '../../shared/types';
+import type { CODE128_MODES } from './constants';
 
-/** ZPL `^BC`의 `m`(모드). N: 없음, U: UCC Case, A: 자동, D: UCC/EAN */
-export type Code128Mode = 'N' | 'U' | 'A' | 'D';
+export type Code128Mode = (typeof CODE128_MODES)[number];
 
 export interface Code128CoreProps extends FieldStartProps {
   /** `>`로 시작하는 2글자는 서브셋 전환 코드로 해석됨(예: `>;` 서브셋 C, `>8` FNC1) */

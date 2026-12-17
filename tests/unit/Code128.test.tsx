@@ -78,12 +78,23 @@ describe('Code128', () => {
     });
 
     it.each([
+      { label: 'ASCII 밖 문자(한글)', text: '상품A' },
+      { label: '문자열 끝의 >', text: 'SIZE>' },
+      { label: '전환 코드가 아닌 >B', text: 'A>B' },
+    ])('text에 $label이 있으면 에러 throw', ({ text }) => {
+      expect(() => renderCode128({ text, height: 10 }, defaultLabelContext)).toThrow(
+        'renderCode128: text'
+      );
+    });
+
+    it.each([
       { label: '1 미만(0)', height: 0 },
       { label: '32000 초과(32001)', height: 32001 },
       { label: 'NaN', height: NaN },
+      { label: '정수가 아닌 값(50.5)', height: 50.5 },
     ])('height가 $label이면 에러 throw', ({ height }) => {
       expect(() => renderCode128({ text: 'x', height }, defaultLabelContext)).toThrow(
-        `renderCode128: height는 1~32000 사이여야 합니다. (height=${height})`
+        `renderCode128: height는 1~32000 정수여야 합니다. (height=${height})`
       );
     });
 
@@ -101,6 +112,27 @@ describe('Code128', () => {
       expect(() =>
         renderCode128({ text: 'x', height: 10, mode: 'X' as 'N' }, defaultLabelContext)
       ).toThrow('renderCode128: mode는 N, U, A, D 중 하나여야 합니다. (mode=X)');
+    });
+
+    it('fieldOrientation이 N, R, I, B 외의 값이면 에러 throw', () => {
+      expect(() =>
+        renderCode128({ text: 'x', height: 10, fieldOrientation: 'r' as 'R' }, defaultLabelContext)
+      ).toThrow(
+        'renderCode128: fieldOrientation는 N, R, I, B 중 하나여야 합니다. (fieldOrientation=r)'
+      );
+    });
+
+    it.each([
+      { label: 'interpretationLine', props: { interpretationLine: 'false' } },
+      { label: 'interpretationLineAbove', props: { interpretationLineAbove: 1 } },
+      { label: 'checkDigit', props: { checkDigit: 'N' } },
+    ])('$label이 boolean이 아니면 에러 throw', ({ label, props }) => {
+      expect(() =>
+        renderCode128(
+          { text: 'x', height: 10, ...(props as unknown as Record<string, boolean>) },
+          defaultLabelContext
+        )
+      ).toThrow(`renderCode128: ${label}는 boolean이어야 합니다.`);
     });
 
     it('fieldReverse가 boolean이 아니면 에러 throw', () => {
