@@ -22,6 +22,11 @@ export type { BarcodeCode128Params } from './renderers/code128/commands';
 export { renderCode128 } from './renderers/code128/render';
 export type { Code128CoreProps, Code128Mode } from './renderers/code128/types';
 
+export { barcodeDataMatrix } from './renderers/dataMatrix/commands';
+export type { BarcodeDataMatrixParams } from './renderers/dataMatrix/commands';
+export { renderDataMatrix } from './renderers/dataMatrix/render';
+export type { DataMatrixCoreProps } from './renderers/dataMatrix/types';
+
 export { graphicDiagonal } from './renderers/diagonalLine/commands';
 export { DIAGONAL_ORIENTATION } from './renderers/diagonalLine/constants';
 export { renderDiagonalLine } from './renderers/diagonalLine/render';
