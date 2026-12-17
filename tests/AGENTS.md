@@ -157,6 +157,19 @@ expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
 
 > 대상 접두는 한 파일에서 여러 컴포넌트, 렌더러를 다룰 때 사용한다.
 
+### `it.each`
+
+각 행을 `label` 속성이 있는 객체로 작성하고, 케이스 이름에서 `$label`로 참조한다.
+
+```ts
+it.each([
+  { label: '1 미만(0)', height: 0 },
+  { label: 'NaN', height: NaN },
+])('height가 $label이면 에러 throw', ({ height }) => {
+  // ...
+});
+```
+
 ---
 
 ## 새 테스트 작성 가이드
