@@ -1,0 +1,56 @@
+# renderEan13
+
+EAN-13 바코드를 생성합니다. `^BY`, `^BE` 명령어를 사용합니다.
+
+```ts
+function renderEan13(props: Ean13CoreProps, context: ZplElementContext): string;
+```
+
+## 사용 예시
+
+```ts
+import { createLabelContext, renderEan13 } from '@zpl-kit/zpl-core';
+
+const context = createLabelContext({ width: 400, height: 200 });
+
+const zpl = renderEan13(
+  { text: '590123412345', height: 100, fieldOriginX: 30, fieldOriginY: 20 },
+  context
+);
+```
+
+## 데이터 입력
+
+- `text`는 숫자 12자리입니다. 13번째 확인 숫자는 프린터가 계산해 추가합니다.
+- 12자리가 아닌 값은 프린터가 자릿수를 임의로 조정하므로 오류를 발생시킵니다.
+- 일본 상품 번호(JAN-13)는 GS1 Japan 접두 번호 `450`~`459` 또는 `490`~`499`로 시작합니다.
+
+## 배치
+
+- 해석 줄의 첫 자리는 바코드 왼쪽 바깥에 인쇄됩니다. 회전하면 회전 방향 기준으로 바코드 앞쪽 바깥에 인쇄됩니다.
+- 필드 원점이 라벨 끝에 가까우면 첫 자리가 잘리므로 여백을 둡니다.
+
+## 모듈 폭
+
+- `^BY`는 다음 `^BY`까지 유지되므로 바코드마다 `moduleWidth`로 `^BY`를 출력합니다.
+- EAN-13은 고정 비율이라 `^BY`의 막대 폭 비율은 출력하지 않습니다.
+
+## 필드 반전 인쇄
+
+- `fieldReverse`를 지정하면 앞에 있는 필드와 겹치는 부분의 색을 반전해 인쇄합니다.
+- 반전할 필드는 ZPL 문자열에서 채운 상자(`renderBox`)보다 뒤에 배치합니다. 앞에 배치하면 뒤의 상자에 가려집니다.
+- 반전된 바코드는 반전 이미지를 인식하지 않는 스캐너에서 읽히지 않을 수 있습니다.
+
+## Props
+
+| 속성                      | 타입                       | 기본값    | 설명                       |
+| ------------------------- | -------------------------- | --------- | -------------------------- |
+| `text`                    | `string`                   | 필수      | 숫자 12자리                |
+| `height`                  | `number`                   | 필수      | 바코드 높이 (1~32000 도트) |
+| `fieldOriginX`            | `number`                   | `0`       | X 좌표                     |
+| `fieldOriginY`            | `number`                   | `0`       | Y 좌표                     |
+| `fieldReverse`            | `boolean`                  | `false`   | 필드 반전 인쇄 (`^FR`)     |
+| `fieldOrientation`        | `'N' \| 'R' \| 'I' \| 'B'` | 라벨 방향 | 바코드 방향                |
+| `moduleWidth`             | `number`                   | `2`       | 모듈 폭 (1~10 도트, 정수)  |
+| `interpretationLine`      | `boolean`                  | `true`    | 해석 줄 인쇄               |
+| `interpretationLineAbove` | `boolean`                  | `false`   | 해석 줄을 바코드 위에 인쇄 |

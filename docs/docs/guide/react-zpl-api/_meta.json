@@ -8,5 +8,6 @@
   "circle",
   "ellipse",
   "qr-code",
-  "code128"
+  "code128",
+  "ean13"
 ]

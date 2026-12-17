@@ -4,3 +4,5 @@ export const ORIENTATION = {
   INVERTED: 'I', // inverted 180 degrees
   BOTTOM_UP: 'B', // read from bottom up, 270 degrees
 } as const;
+
+export const ORIENTATION_VALUES: readonly string[] = Object.values(ORIENTATION);

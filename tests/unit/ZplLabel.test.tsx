@@ -6,6 +6,7 @@ import {
   Circle,
   Code128,
   DiagonalLine,
+  Ean13,
   Ellipse,
   FieldBlock,
   Line,
@@ -120,6 +121,11 @@ describe('ZplLabel', () => {
         label: 'Code128',
         element: createElement(Code128, { height: 100 }, 'CODE128'),
         zpl: '^FO0,0^BY2^BCN,100,Y,N,N,N^FDCODE128^FS',
+      },
+      {
+        label: 'Ean13',
+        element: createElement(Ean13, { height: 100 }, '590123412345'),
+        zpl: '^FO0,0^BY2^BEN,100,Y,N^FD590123412345^FS',
       },
     ])('$label: 해당 노드 타입으로 변환', ({ element, zpl }) => {
       expect(printField(element)).toBe(zpl);

@@ -18,3 +18,5 @@ export { QrCode } from './QrCode/QrCode';
 export type { QrCodeProps } from './QrCode/types';
 export { Code128 } from './Code128/Code128';
 export type { Code128Props } from './Code128/types';
+export { Ean13 } from './Ean13/Ean13';
+export type { Ean13Props } from './Ean13/types';
