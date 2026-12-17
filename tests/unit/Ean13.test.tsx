@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderEan13 } from '@zpl-kit/zpl-core';
+import { Ean13 } from '@zpl-kit/react-zpl';
 import { defaultLabelContext } from './fixtures/context';
 
 describe('Ean13', () => {
@@ -123,6 +124,12 @@ describe('Ean13', () => {
           defaultLabelContext
         )
       ).toThrow('renderEan13: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
+    });
+  });
+
+  describe('displayName', () => {
+    it('Ean13으로 설정됨', () => {
+      expect(Ean13.displayName).toBe('Ean13');
     });
   });
 });
