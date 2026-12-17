@@ -5,6 +5,7 @@ import {
   Box,
   Circle,
   Code128,
+  DataMatrix,
   DiagonalLine,
   Ean13,
   Ellipse,
@@ -126,6 +127,11 @@ describe('ZplLabel', () => {
         label: 'Ean13',
         element: createElement(Ean13, { height: 100 }, '590123412345'),
         zpl: '^FO0,0^BY2^BEN,100,Y,N^FD590123412345^FS',
+      },
+      {
+        label: 'DataMatrix',
+        element: createElement(DataMatrix, null, 'DATAMATRIX'),
+        zpl: '^FO0,0^BXN,10,200,,,,_^FDDATAMATRIX^FS',
       },
     ])('$label: 해당 노드 타입으로 변환', ({ element, zpl }) => {
       expect(printField(element)).toBe(zpl);
