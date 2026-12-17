@@ -95,23 +95,27 @@ describe('ZplLabel', () => {
       ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^FO.*\^FS/)?.[0];
 
     it.each([
-      [
-        'Box',
-        createElement(Box, { width: 120, height: 60, radius: 2 }),
-        '^FO0,0^GB120,60,1,B,2^FS',
-      ],
-      [
-        'Line',
-        createElement(Line, { length: 100, direction: 'horizontal' }),
-        '^FO0,0^GB100,1,1,B,0^FS',
-      ],
-      [
-        'DiagonalLine',
-        createElement(DiagonalLine, { width: 30, height: 30 }),
-        '^FO0,0^GD30,30,1,B,R^FS',
-      ],
-      ['Ellipse', createElement(Ellipse, { width: 80, height: 40 }), '^FO0,0^GE80,40,1,B^FS'],
-    ])('%s: 해당 노드 타입으로 변환', (_name, element, zpl) => {
+      {
+        label: 'Box',
+        element: createElement(Box, { width: 120, height: 60, radius: 2 }),
+        zpl: '^FO0,0^GB120,60,1,B,2^FS',
+      },
+      {
+        label: 'Line',
+        element: createElement(Line, { length: 100, direction: 'horizontal' }),
+        zpl: '^FO0,0^GB100,1,1,B,0^FS',
+      },
+      {
+        label: 'DiagonalLine',
+        element: createElement(DiagonalLine, { width: 30, height: 30 }),
+        zpl: '^FO0,0^GD30,30,1,B,R^FS',
+      },
+      {
+        label: 'Ellipse',
+        element: createElement(Ellipse, { width: 80, height: 40 }),
+        zpl: '^FO0,0^GE80,40,1,B^FS',
+      },
+    ])('$label: 해당 노드 타입으로 변환', ({ element, zpl }) => {
       expect(printField(element)).toBe(zpl);
     });
 
