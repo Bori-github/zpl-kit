@@ -69,32 +69,21 @@ argument-hint: '[ZPL 명령, 예: ^BC]'
 
 ## 6. 미리보기 확인
 
-playground 미리보기와 같은 Labelary API(`apps/playground/src/pages/playground/api/labelary.ts`)로 실제 출력을 확인한다.
+`tests/preview.mjs`로 실제 출력을 확인한다. 첫 번째 인자인 라벨 목록 파일의 작성 형식은 스크립트 내부를 참고한다.
 
 ```sh
 pnpm build:libs
-
-# {S}는 스크래치패드 경로로 교체. 셸 변수를 사용하면 격리 환경에서 실행이 거부됨
-# tests/에서 실행해야 @zpl-kit/zpl-core를 찾음
-cd tests && node --input-type=module -e "
-import { renderLabel } from '@zpl-kit/zpl-core';
-process.stdout.write(renderLabel({ type: 'label', props: { width: 400, height: 200 }, children: [ /* 확인할 노드 */ ] }));
-" > {S}/label.zpl
-
-# 8dpmm, 2x1인치 = 400x200 도트. X-Linter: On이면 경고가 X-Warnings 헤더로 반환됨
-curl -s -D {S}/headers.txt -o {S}/label.png -H 'X-Linter: On' \
-  --data-binary @{S}/label.zpl https://api.labelary.com/v1/printers/8dpmm/labels/2x1/0/
-grep -i '^HTTP\|^x-warnings:' {S}/headers.txt
+# {S}는 스크래치패드 경로
+pnpm --filter @zpl-kit/tests preview {S}/cases.mjs {S}/preview
 ```
 
-- 노드나 라벨에 연결하지 않은 명령: `renderLabel` 대신 ZPL 문자열을 직접 조립. 예: `'^XA' + fieldOrigin(…) + 새 명령(…) + fieldData('…') + '^XZ'`
-- 다음 라벨까지 설정이 유지되는 명령: ZPL 두 개를 이어 보내고 URL 끝 `/0/`을 `/1/`로 바꿔 2번째 라벨 확인
-- 확인할 경우: 기본값, 경계값, 1단계에서 동작 차이가 기록된 조건
+- 라벨 목록에 추가할 라벨: 매개변수를 생략해 기본값을 사용한 라벨, 허용 범위의 최솟값과 최댓값을 사용한 라벨, 1단계에서 공식 문서와 다른 라이브러리의 동작 차이를 기록한 조건을 사용한 라벨
+- 노드나 라벨에 연결하지 않은 명령: `children` 대신 `zpl`에 ZPL 문자열을 직접 조립. 예: `'^XA' + fieldOrigin(…) + 새 명령(…) + fieldData('…') + '^XZ'`
+- 다음 라벨까지 설정이 유지되는 명령: `zpl`에 라벨 두 개를 이어 작성하고 `index: 1`로 2번째 라벨 확인
 - 판정
-  - HTTP 200이 아니면 응답 본문의 오류 확인
-  - `X-Warnings`가 있으면 실패. 형식은 `apps/playground/src/pages/playground/lib/zpl-warnings.ts`
-  - `label.png`를 Read로 열어 1단계 공식 문서의 설명과 비교
-- Labelary는 에뮬레이터. 공식 문서와 결과가 다르면 수정하지 않고 차이를 보고
+  - 종료 코드 1이면 출력의 HTTP 오류나 `X-Warnings` 확인. 형식은 `https://labelary.com/service.html`의 `X-Warnings` 절
+  - `{S}/preview/<목록의 키>.png`를 Read로 열어 1단계 공식 문서의 설명과 비교
+- Labelary는 실제 프린터가 아니라 프린터 동작을 재현하는 서비스이므로, 결과가 1단계 공식 문서와 다르면 코드를 Labelary 결과에 맞추지 않고 차이를 7단계 보고에 기록
 - ZPL이 외부 서비스로 전송됨. 테스트용 값만 사용
 
 ## 7. 검증과 보고

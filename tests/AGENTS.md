@@ -32,6 +32,7 @@ tests/
 │   ├── {commandName}.test.tsx   # 명령 테스트 (barcodeQR)
 │   └── {utilName}.test.tsx      # 유틸 테스트 (escapedFieldData)
 ├── vitest.config.ts
+├── preview.mjs                  # Labelary 미리보기. `pnpm --filter @zpl-kit/tests preview`
 └── coverage/                    # `pnpm test:coverage` 산출물. gitignore 대상
 ```
 
@@ -92,10 +93,10 @@ describe('Circle', () => {
 
 ### React 트리 변환 검증 위치
 
-| 검증 내용               | 위치                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| 단순 노드 변환          | `ZplLabel.test.tsx`의 `it.each` 표(`'%s: 해당 노드 타입으로 변환'`)에 행 추가 |
-| 컴포넌트 고유 prop 전달 | 컴포넌트 파일의 `print` 블록                                                  |
+| 검증 내용               | 위치                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| 단순 노드 변환          | `ZplLabel.test.tsx`의 `it.each` 표(`'$label: 해당 노드 타입으로 변환'`)에 행 추가 |
+| 컴포넌트 고유 prop 전달 | 컴포넌트 파일의 `print` 블록                                                      |
 
 ### 파일별 역할
 
@@ -155,6 +156,19 @@ expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
 | 대상 접두      | `'{대상}: {위 형식}'`      | `'Text: 문자열, 숫자 외 자식이면 에러 throw'`  |
 
 > 대상 접두는 한 파일에서 여러 컴포넌트, 렌더러를 다룰 때 사용한다.
+
+### `it.each`
+
+각 행을 `label` 속성이 있는 객체로 작성하고, 케이스 이름에서 `$label`로 참조한다.
+
+```ts
+it.each([
+  { label: '1 미만(0)', height: 0 },
+  { label: 'NaN', height: NaN },
+])('height가 $label이면 에러 throw', ({ height }) => {
+  // ...
+});
+```
 
 ---
 
