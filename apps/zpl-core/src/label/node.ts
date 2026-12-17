@@ -3,6 +3,8 @@ import { renderBox } from '../renderers/box/render';
 import type { BoxCoreProps } from '../renderers/box/types';
 import { renderCircle } from '../renderers/circle/render';
 import type { CircleCoreProps } from '../renderers/circle/types';
+import { renderCode128 } from '../renderers/code128/render';
+import type { Code128CoreProps } from '../renderers/code128/types';
 import { renderDiagonalLine } from '../renderers/diagonalLine/render';
 import type { DiagonalLineCoreProps } from '../renderers/diagonalLine/types';
 import { renderEllipse } from '../renderers/ellipse/render';
@@ -23,7 +25,8 @@ export type ChildLabelNode =
   | { type: 'diagonalLine'; props: DiagonalLineCoreProps }
   | { type: 'circle'; props: CircleCoreProps }
   | { type: 'ellipse'; props: EllipseCoreProps }
-  | { type: 'qrCode'; props: QrCodeCoreProps };
+  | { type: 'qrCode'; props: QrCodeCoreProps }
+  | { type: 'code128'; props: Code128CoreProps };
 
 export interface LabelRootNode {
   type: 'label';
@@ -55,5 +58,7 @@ export function renderChildNode(node: ChildLabelNode, context: ZplElementContext
       return renderEllipse(node.props);
     case 'qrCode':
       return renderQrCode(node.props);
+    case 'code128':
+      return renderCode128(node.props, context);
   }
 }

@@ -4,6 +4,7 @@ import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/
 import {
   Box,
   Circle,
+  Code128,
   DiagonalLine,
   Ellipse,
   FieldBlock,
@@ -114,6 +115,11 @@ describe('ZplLabel', () => {
         label: 'Ellipse',
         element: createElement(Ellipse, { width: 80, height: 40 }),
         zpl: '^FO0,0^GE80,40,1,B^FS',
+      },
+      {
+        label: 'Code128',
+        element: createElement(Code128, { height: 100 }, 'CODE128'),
+        zpl: '^FO0,0^BY2^BCN,100,Y,N,N,N^FDCODE128^FS',
       },
     ])('$label: 해당 노드 타입으로 변환', ({ element, zpl }) => {
       expect(printField(element)).toBe(zpl);
