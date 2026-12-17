@@ -32,6 +32,7 @@ tests/
 │   ├── {commandName}.test.tsx   # 명령 테스트 (barcodeQR)
 │   └── {utilName}.test.tsx      # 유틸 테스트 (escapedFieldData)
 ├── vitest.config.ts
+├── preview.mjs                  # Labelary 미리보기. `pnpm --filter @zpl-kit/tests preview`
 └── coverage/                    # `pnpm test:coverage` 산출물. gitignore 대상
 ```
 
