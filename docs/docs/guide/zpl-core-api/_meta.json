@@ -8,5 +8,6 @@
   "render-circle",
   "render-ellipse",
   "render-qr-code",
+  "render-code128",
   "render-children"
 ]

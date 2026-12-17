@@ -1,0 +1,53 @@
+# renderCode128
+
+Code 128 바코드를 생성합니다. `^BY`, `^BC` 명령어를 사용합니다.
+
+```ts
+function renderCode128(props: Code128CoreProps, context: ZplElementContext): string;
+```
+
+## 사용 예시
+
+```ts
+import { createLabelContext, renderCode128 } from '@zpl-kit/zpl-core';
+
+const context = createLabelContext({ width: 400, height: 200 });
+
+const zpl = renderCode128(
+  { text: 'CODE128', height: 100, fieldOriginX: 20, fieldOriginY: 20 },
+  context
+);
+```
+
+## 데이터 입력
+
+- `text`의 `>`로 시작하는 2글자는 서브셋 전환 코드로 해석됩니다. 예: `>;` 서브셋 C, `>8` FNC1
+- `>`를 문자로 인쇄하려면 `>0`을 입력합니다.
+- `mode`가 `'D'`(UCC/EAN)이면 괄호와 공백은 해석 줄에만 인쇄되고 바코드에서는 제외됩니다.
+
+## 모듈 폭
+
+- `^BY`는 다음 `^BY`까지 유지되므로 바코드마다 `moduleWidth`로 `^BY`를 출력합니다.
+- Code 128은 고정 비율이라 `^BY`의 막대 폭 비율은 출력하지 않습니다.
+
+## 필드 반전 인쇄
+
+- `fieldReverse`를 지정하면 앞에 있는 필드와 겹치는 부분의 색을 반전해 인쇄합니다.
+- 반전할 필드는 ZPL 문자열에서 채운 상자(`renderBox`)보다 뒤에 배치합니다. 앞에 배치하면 뒤의 상자에 가려집니다.
+- 반전된 바코드는 반전 이미지를 인식하지 않는 스캐너에서 읽히지 않을 수 있습니다.
+
+## Props
+
+| 속성                      | 타입                       | 기본값    | 설명                          |
+| ------------------------- | -------------------------- | --------- | ----------------------------- |
+| `text`                    | `string`                   | 필수      | 바코드에 담을 데이터          |
+| `height`                  | `number`                   | 필수      | 바코드 높이 (1~32000 도트)    |
+| `fieldOriginX`            | `number`                   | `0`       | X 좌표                        |
+| `fieldOriginY`            | `number`                   | `0`       | Y 좌표                        |
+| `fieldReverse`            | `boolean`                  | `false`   | 필드 반전 인쇄 (`^FR`)        |
+| `fieldOrientation`        | `'N' \| 'R' \| 'I' \| 'B'` | 라벨 방향 | 바코드 방향                   |
+| `moduleWidth`             | `number`                   | `2`       | 모듈 폭 (1~10 도트, 정수)     |
+| `interpretationLine`      | `boolean`                  | `true`    | 해석 줄 인쇄                  |
+| `interpretationLineAbove` | `boolean`                  | `false`   | 해석 줄을 바코드 위에 인쇄    |
+| `checkDigit`              | `boolean`                  | `false`   | UCC 확인 숫자(Mod 10) 추가    |
+| `mode`                    | `'N' \| 'U' \| 'A' \| 'D'` | `'N'`     | 없음, UCC Case, 자동, UCC/EAN |
