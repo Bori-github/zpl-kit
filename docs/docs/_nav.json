@@ -8,5 +8,22 @@
     "text": "ZPL Commands Reference",
     "link": "/zpl-commands/reference",
     "activeMatch": "/zpl-commands/"
+  },
+  {
+    "text": "Playground",
+    "link": "https://zpl-kit-playground.vercel.app/"
+  },
+  {
+    "text": "npm",
+    "items": [
+      {
+        "text": "@zpl-kit/react-zpl",
+        "link": "https://www.npmjs.com/package/@zpl-kit/react-zpl"
+      },
+      {
+        "text": "@zpl-kit/zpl-core",
+        "link": "https://www.npmjs.com/package/@zpl-kit/zpl-core"
+      }
+    ]
   }
 ]

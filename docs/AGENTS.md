@@ -18,7 +18,10 @@ docs/
 │       └── _meta.json           # 사이드바 순서 정의 (배열)
 ├── doc_build/                   # 빌드 산출물. 직접 수정 금지
 ├── plans/                       # gitignore 대상
+├── styles/index.css             # 전역 스타일 (globalStyles)
+├── theme/index.tsx              # 기본 테마 확장. 홈 페이지 예제 영역
 ├── rspress.config.ts            # 전체 설정. nav, sidebar는 설정하지 않음
+├── tsconfig.json                # theme 타입 검사용 @theme 경로 지정
 └── package.json
 ```
 
