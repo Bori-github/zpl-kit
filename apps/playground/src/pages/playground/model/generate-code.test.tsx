@@ -161,6 +161,7 @@ describe('toReactZplCode', () => {
   it.each([
     { label: '중괄호와 꺾쇠괄호', data: 'a{b}<c>', expected: "{'a{b}<c>'}" },
     { label: 'HTML 엔티티', data: 'x&amp;y', expected: "{'x&amp;y'}" },
+    { label: '탭 문자', data: 'a\tb', expected: "{'a\\tb'}" },
   ])('자식 텍스트에 $label가 있으면 문자열 표현식으로 변환', ({ data, expected }) => {
     expect(toReactZplCode(parsed(`^XA^CFJ,30,30^FO0,0^FD${data}^FS^XZ`))).toContain(
       `    <Text fieldOriginX={0} fieldOriginY={0}>${expected}</Text>`

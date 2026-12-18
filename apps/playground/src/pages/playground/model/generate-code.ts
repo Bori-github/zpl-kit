@@ -73,9 +73,9 @@ const attributes = (props: object) =>
     return `${key}={${literal(value)}}`;
   });
 
-// JSX 텍스트의 {, }, <, >는 문법 기호, &는 HTML 엔티티 시작. 줄바꿈이 섞인 앞뒤 공백은 제거됨
+// JSX 텍스트의 {, }, <, >는 문법 기호, &는 HTML 엔티티 시작. 줄바꿈이 섞인 앞뒤 공백은 제거, Babel은 탭을 공백으로 변환
 function jsxText(text: string, ownLine: boolean): string {
-  const plain = !/[{}<>&\r\n]/.test(text) && !(ownLine && text !== text.trim());
+  const plain = !/[{}<>&\t\r\n]/.test(text) && !(ownLine && text !== text.trim());
   return plain ? text : `{${literal(text)}}`;
 }
 
