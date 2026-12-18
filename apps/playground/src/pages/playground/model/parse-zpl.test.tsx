@@ -279,6 +279,24 @@ describe('parseZpl - 검증', () => {
       problems: [{ line: 2, command: '^FB', message: '^FB는 텍스트 필드에서만 지원합니다' }],
     },
     {
+      label: '빈 입력',
+      zpl: '',
+      problems: [{ line: 1, command: '^XA', message: '^XA로 시작해야 합니다' }],
+    },
+    {
+      label: '^XZ 뒤의 명령',
+      zpl: '^XA^XZ\n^FO0,0^GB10,10^FS',
+      problems: [{ line: 2, command: '^FO', message: '^XZ 뒤에는 명령을 둘 수 없습니다' }],
+    },
+    {
+      label: '^FS, ^XZ 없이 끝나는 입력',
+      zpl: '^XA^FO0,0^GB10,10^FS\n^FO5,5^GB10,10',
+      problems: [
+        { line: 2, command: '^FO', message: '^FS로 닫지 않은 필드가 있습니다' },
+        { line: 2, command: '^XZ', message: '^XZ로 끝나야 합니다' },
+      ],
+    },
+    {
       label: '^FO 없는 필드 명령',
       zpl: '^XA\n^FDABC^FS\n^XZ',
       problems: [

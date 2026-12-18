@@ -55,6 +55,7 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
   const comments: ZplComment[] = [];
   const label: LabelCoreProps = { ...size };
   let started = false;
+  let ended = false;
   let hasCf = false;
   let hasCi = false;
   let hasNonAscii = false;
@@ -66,7 +67,10 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
   for (const cmd of tokenize(zpl)) {
     const { code, args, raw } = cmd;
     if (!started && code !== '^XA') problem(cmd, '^XA 앞에는 명령을 둘 수 없습니다');
-    else if (LABEL_COMMANDS.includes(code)) {
+    else if (ended && code !== '^XA') {
+      problem(cmd, '^XZ 뒤에는 명령을 둘 수 없습니다');
+      break;
+    } else if (LABEL_COMMANDS.includes(code)) {
       if (children.length > 0 || field)
         problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다');
       else if (code === '^PW') label.width = Number(args[0]);
@@ -103,10 +107,16 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else if (field.kind) problem(cmd, '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다');
       else field.kind = cmd;
     } else if (code === '^XA') {
-      if (started) problem(cmd, '라벨 여러 개는 지원하지 않습니다');
+      // 두 번째 라벨부터는 해석하지 않음
+      if (started) {
+        problem(cmd, '라벨 여러 개는 지원하지 않습니다');
+        break;
+      }
       started = true;
     } else if (code === '^XZ') {
       if (field) problem(cmd, '^FS로 닫지 않은 필드가 있습니다');
+      field = undefined;
+      ended = true;
     } else if (code === '^FX') comments.push({ index: children.length, text: raw.trim() });
     else if (code === '^BY') {
       barcode = {
@@ -140,6 +150,17 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       }
       field = undefined;
     } else problem(cmd, '아직 지원하지 않는 명령입니다');
+  }
+  if (!started) problems.push({ line: 1, command: '^XA', message: '^XA로 시작해야 합니다' });
+  else if (!ended) {
+    if (field) {
+      problems.push({
+        line: field.line,
+        command: '^FO',
+        message: '^FS로 닫지 않은 필드가 있습니다',
+      });
+    }
+    problems.push({ line: zpl.split('\n').length, command: '^XZ', message: '^XZ로 끝나야 합니다' });
   }
   if (problems.length > 0) return { ok: false, problems };
 
