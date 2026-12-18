@@ -122,6 +122,12 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
         problem(cmd, '^FO 없이 필드를 닫았습니다');
         continue;
       }
+      const textOnly = field.kind && (field.font ?? field.block);
+      if (textOnly) {
+        problem(textOnly, `${textOnly.code}는 텍스트 필드에서만 지원합니다`);
+        field = undefined;
+        continue;
+      }
       const node = buildNode(field, barcode);
       const location = { line: field.line, command: field.kind?.code ?? '^FD' };
       if (typeof node === 'string') problems.push({ ...location, message: node });
@@ -137,8 +143,11 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
   }
   if (problems.length > 0) return { ok: false, problems };
 
-  const usesDefaultFont = children.some(
-    (c) => (c.type === 'text' || c.type === 'fieldBlock') && c.props.fontInherit !== false
+  // Code 128, EAN-13 해석 줄도 ^CF 기본 글꼴로 인쇄
+  const usesDefaultFont = children.some((c) =>
+    c.type === 'text' || c.type === 'fieldBlock'
+      ? c.props.fontInherit !== false
+      : (c.type === 'code128' || c.type === 'ean13') && c.props.interpretationLine !== false
   );
   if (!hasCf && usesDefaultFont) Object.assign(label, PRINTER_DEFAULT_FONT);
   // ^CI 생략 시 프린터 기본값 ^CI0. ASCII 범위 밖 문자가 있을 때만 출력 차이 발생

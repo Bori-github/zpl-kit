@@ -59,6 +59,17 @@ describe('parseZpl', () => {
     });
   });
 
+  it.each([
+    { label: '^BC', fields: '^FO0,0^BCN,50^FDABC^FS' },
+    { label: '^BE', fields: '^FO0,0^BEN,50^FD590123412345^FS' },
+  ])('^CF가 없고 해석 줄을 인쇄하는 $label이 있으면 프린터 기본 글꼴 적용', ({ fields }) => {
+    expect(parsed(`^XA${fields}^XZ`).label.props).toMatchObject({ defaultFontName: 'A' });
+  });
+
+  it('^CF가 없어도 해석 줄을 인쇄하지 않는 ^BC만 있으면 기본 글꼴 생략', () => {
+    expect(parsed('^XA^FO0,0^BCN,50,N^FDABC^FS^XZ').label.props.defaultFontName).toBeUndefined();
+  });
+
   it('^CI가 없고 ^FD에 ASCII 범위 밖 문자가 있으면 encoding ["0"] 지정', () => {
     expect(parsed('^XA^FO0,0^A0N,20,20^FD가^FS^XZ').label.props.encoding).toEqual(['0']);
   });
@@ -256,6 +267,16 @@ describe('parseZpl - 검증', () => {
       label: '^FH로 변환한 바이트열이 UTF-8이 아닌 경우',
       zpl: '^XA\n^FO0,0^FH^FD_FF^FS\n^XZ',
       problems: [{ line: 2, command: '^FD', message: '^FH로 변환한 바이트열이 UTF-8이 아닙니다' }],
+    },
+    {
+      label: '바코드 필드의 ^A',
+      zpl: '^XA\n^FO0,0\n^A0N,50,50^BCN,50^FDABC^FS\n^XZ',
+      problems: [{ line: 3, command: '^A', message: '^A는 텍스트 필드에서만 지원합니다' }],
+    },
+    {
+      label: '그래픽 필드의 ^FB',
+      zpl: '^XA\n^FO0,0^FB100,2^GB10,10^FS\n^XZ',
+      problems: [{ line: 2, command: '^FB', message: '^FB는 텍스트 필드에서만 지원합니다' }],
     },
     {
       label: '^FO 없는 필드 명령',
