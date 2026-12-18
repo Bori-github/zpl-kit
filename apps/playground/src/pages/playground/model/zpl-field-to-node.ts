@@ -29,18 +29,23 @@ export const unless = <T>(value: T | undefined, defaultValue: T) =>
 const yesNo = (value: string | undefined, defaultValue: boolean) =>
   value ? unless(value === 'Y', defaultValue) : undefined;
 
-// ^FH: 표시자 + 16진수 2자리를 1바이트로 변환한 뒤 UTF-8 디코딩
-function decodeHex(data: string, indicator: string): string {
+// ^FH: 표시자 + 16진수 2자리를 1바이트로 변환한 뒤 UTF-8 디코딩. UTF-8이 아닌 바이트열은 undefined
+function decodeHex(data: string, indicator: string): string | undefined {
   const encoder = new TextEncoder();
   const bytes: number[] = [];
-  for (let i = 0; i < data.length; i++) {
-    const hex = data.slice(i + 1, i + 3);
-    if (data[i] === indicator && /^[0-9A-Fa-f]{2}$/.test(hex)) {
+  const chars = [...data];
+  for (let i = 0; i < chars.length; i++) {
+    const hex = chars[i + 1] + chars[i + 2];
+    if (chars[i] === indicator && /^[0-9A-Fa-f]{2}$/.test(hex)) {
       bytes.push(parseInt(hex, 16));
       i += 2;
-    } else bytes.push(...encoder.encode(data[i]));
+    } else bytes.push(...encoder.encode(chars[i]));
   }
-  return new TextDecoder().decode(new Uint8Array(bytes));
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes));
+  } catch {
+    return undefined;
+  }
 }
 
 // undefined 속성 제거. 해당 속성은 렌더러 기본값 적용
@@ -57,10 +62,14 @@ export function buildNode(
     fieldReverse: unless(field.reverse, false),
   };
   const { kind } = field;
-  const text =
+  const hexDecoded =
     field.data !== undefined && field.hexIndicator !== undefined
       ? decodeHex(field.data, field.hexIndicator)
       : field.data;
+  if (field.data !== undefined && hexDecoded === undefined) {
+    return '^FH로 변환한 바이트열이 UTF-8이 아닙니다';
+  }
+  const text = hexDecoded;
   const [o, ...p] = kind?.args ?? [];
   const n = p.map(toInt);
   const fieldOrientation = (o || undefined) as 'N' | undefined;

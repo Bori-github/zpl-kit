@@ -96,7 +96,6 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else if (code === '^FH') field.hexIndicator = raw || '_';
       else if (code === '^FD') {
         field.data = raw;
-        hasNonAscii ||= [...raw].some((char) => char.charCodeAt(0) > 0x7f);
       } else if (code === '^A') {
         if (!args[1] || !args[2]) problem(cmd, '^A는 높이와 너비를 모두 지정해야 합니다');
         else field.font = cmd;
@@ -129,6 +128,9 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else {
         children.push(node);
         childCommands.push(location);
+        // ^FH 복원 후의 데이터로 판단
+        const { text } = node.props as { text?: string };
+        hasNonAscii ||= [...(text ?? '')].some((char) => char > '\u007f');
       }
       field = undefined;
     } else problem(cmd, '아직 지원하지 않는 명령입니다');

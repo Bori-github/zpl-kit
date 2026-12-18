@@ -63,6 +63,10 @@ describe('parseZpl', () => {
     expect(parsed('^XA^FO0,0^A0N,20,20^FD가^FS^XZ').label.props.encoding).toEqual(['0']);
   });
 
+  it('^CI가 없고 ^FH로 복원한 데이터에 ASCII 범위 밖 문자가 있으면 encoding ["0"] 지정', () => {
+    expect(parsed('^XA^FO0,0^A0N,20,20^FH^FD_EA_B0_80^FS^XZ').label.props.encoding).toEqual(['0']);
+  });
+
   it('^CI28이면 encoding 생략', () => {
     expect(parsed('^XA^CI28^FO0,0^A0N,20,20^FD가^FS^XZ').label.props.encoding).toBeUndefined();
   });
@@ -113,6 +117,10 @@ describe('parseZpl', () => {
 
   it('^FH의 16진수를 UTF-8 글자로 복원', () => {
     expect(firstChild('^FO0,0^FH^FD_5E_EA_B0_80^FS')).toMatchObject({ props: { text: '^가' } });
+  });
+
+  it('^FH 데이터에 BMP 밖 문자가 있으면 그대로 유지', () => {
+    expect(firstChild('^FO0,0^FH^FD😀_5E^FS')).toMatchObject({ props: { text: '😀^' } });
   });
 
   it.each([
@@ -230,6 +238,11 @@ describe('parseZpl - 검증', () => {
       label: '^A 매개변수 누락',
       zpl: '^XA\n^FO0,0^A0N,20^FDA^FS\n^XZ',
       problems: [{ line: 2, command: '^A', message: '^A는 높이와 너비를 모두 지정해야 합니다' }],
+    },
+    {
+      label: '^FH로 변환한 바이트열이 UTF-8이 아닌 경우',
+      zpl: '^XA\n^FO0,0^FH^FD_FF^FS\n^XZ',
+      problems: [{ line: 2, command: '^FD', message: '^FH로 변환한 바이트열이 UTF-8이 아닙니다' }],
     },
     {
       label: '^FO 없는 필드 명령',
