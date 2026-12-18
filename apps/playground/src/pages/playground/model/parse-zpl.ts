@@ -1,4 +1,6 @@
 import {
+  ORIENTATION,
+  UTF8_ENCODING,
   createLabelContext,
   renderChildNode,
   renderLabel,
@@ -6,7 +8,16 @@ import {
   type LabelCoreProps,
   type LabelRootNode,
 } from '@zpl-kit/zpl-core';
-import { buildNode, defined, toInt, unless, type Command, type Field } from './zpl-field-to-node';
+import {
+  GRAPHIC_COMMANDS,
+  buildNode,
+  defined,
+  opt,
+  toInt,
+  unless,
+  type Command,
+  type Field,
+} from './zpl-field-to-node';
 
 export interface ZplProblem {
   line: number;
@@ -26,10 +37,14 @@ export type ParseZplResult =
 
 const LABEL_COMMANDS = ['^PW', '^LL', '^LH', '^FW', '^CI', '^CF'];
 const FIELD_COMMANDS = ['^A', '^FB', '^FR', '^FH', '^FD'];
-const KIND_COMMANDS = ['^GB', '^GC', '^GE', '^GD', '^BC', '^BE', '^BX', '^BQ'];
+const KIND_COMMANDS = [...GRAPHIC_COMMANDS, '^BC', '^BE', '^BX', '^BQ'];
+const UNCLOSED_FIELD = '^FS로 닫지 않은 필드가 있습니다';
 
 // ^CF 전원 투입 시 초기값(공식 문서): 글꼴 A, 높이 9, 너비 5
 const PRINTER_DEFAULT_FONT = { defaultFontName: 'A', defaultFontHeight: 9, defaultFontWidth: 5 };
+
+// renderLabel이 ^CF를 항상 출력하므로 같은 값이면 생략
+const CORE_DEFAULT_FONT = createLabelContext({ width: 1, height: 1 });
 
 function tokenize(zpl: string): Command[] {
   const starts = [...zpl.matchAll(/[\^~]/g)].map((m) => m.index);
@@ -60,7 +75,6 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
   let ended = false;
   let hasCf = false;
   let hasCi = false;
-  let hasNonAscii = false;
   let field: Field | undefined;
   let barcode = { moduleWidth: 2, height: 10 };
   const problem = (cmd: Command, message: string) =>
@@ -79,20 +93,25 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else if (code === '^LL') label.height = Number(args[0]);
       else if (code === '^LH')
         [label.offsetX, label.offsetY] = [unless(toInt(args[0]), 0), unless(toInt(args[1]), 0)];
-      else if (code === '^FW') label.labelOrientation = unless(args[0] || undefined, 'N') as 'R';
+      else if (code === '^FW') label.labelOrientation = opt(args[0], ORIENTATION.NO_ROTATION);
       else if (code === '^CI') {
         hasCi = true;
-        if (raw !== '28') label.encoding = args;
+        if (raw !== UTF8_ENCODING) label.encoding = args;
       } else if (args.length < 3 || args.some((a) => a === '')) {
         problem(cmd, '^CF는 글꼴, 높이, 너비를 모두 지정해야 합니다');
       } else {
         hasCf = true;
-        // zpl-core 기본값(J, 30, 30)은 renderLabel이 항상 출력하므로 생략
-        if (raw !== 'J,30,30') {
+        const [name, height, width] = [args[0], Number(args[1]), Number(args[2])];
+        const { defaultFontName, defaultFontHeight, defaultFontWidth } = CORE_DEFAULT_FONT;
+        if (
+          name !== defaultFontName ||
+          height !== defaultFontHeight ||
+          width !== defaultFontWidth
+        ) {
           [label.defaultFontName, label.defaultFontHeight, label.defaultFontWidth] = [
-            args[0],
-            Number(args[1]),
-            Number(args[2]),
+            name,
+            height,
+            width,
           ];
         }
       }
@@ -116,7 +135,7 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       }
       started = true;
     } else if (code === '^XZ') {
-      if (field) problem(cmd, '^FS로 닫지 않은 필드가 있습니다');
+      if (field) problem(cmd, UNCLOSED_FIELD);
       field = undefined;
       ended = true;
     } else if (code === '^FX') comments.push({ index: children.length, text: raw.trim() });
@@ -126,9 +145,9 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
         height: toInt(args[2]) ?? barcode.height,
       };
     } else if (code === '^FO') {
-      if (field) problem(cmd, '^FS로 닫지 않은 필드가 있습니다');
+      if (field) problem(cmd, UNCLOSED_FIELD);
       if (args[2]) problem(cmd, '세 번째 매개변수(정렬)는 지원하지 않습니다');
-      field = { line: cmd.line, x: Number(args[0] || 0), y: Number(args[1] || 0), reverse: false };
+      field = { line: cmd.line, x: Number(args[0] || 0), y: Number(args[1] || 0) };
     } else if (code === '^FS') {
       if (!field) {
         problem(cmd, '^FO 없이 필드를 닫았습니다');
@@ -146,22 +165,13 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else {
         children.push(node);
         childCommands.push(location);
-        // ^FH 복원 후의 데이터로 판단
-        const { text } = node.props as { text?: string };
-        hasNonAscii ||= [...(text ?? '')].some((char) => char > '\u007f');
       }
       field = undefined;
     } else problem(cmd, '아직 지원하지 않는 명령입니다');
   }
   if (!started) problems.push({ line: 1, command: '^XA', message: '^XA로 시작해야 합니다' });
   else if (!ended) {
-    if (field) {
-      problems.push({
-        line: field.line,
-        command: '^FO',
-        message: '^FS로 닫지 않은 필드가 있습니다',
-      });
-    }
+    if (field) problems.push({ line: field.line, command: '^FO', message: UNCLOSED_FIELD });
     problems.push({ line: zpl.split('\n').length, command: '^XZ', message: '^XZ로 끝나야 합니다' });
   }
   if (problems.length > 0) return { ok: false, problems };
@@ -173,7 +183,10 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       : (c.type === 'code128' || c.type === 'ean13') && c.props.interpretationLine !== false
   );
   if (!hasCf && usesDefaultFont) Object.assign(label, PRINTER_DEFAULT_FONT);
-  // ^CI 생략 시 프린터 기본값 ^CI0. ASCII 범위 밖 문자가 있을 때만 출력 차이 발생
+  // ^CI 생략 시 프린터 기본값 ^CI0. ASCII 범위 밖 문자가 있을 때만 출력 차이 발생. ^FH 복원 후 데이터로 판단
+  const hasNonAscii = children.some((c) =>
+    /[\u0080-\u{10ffff}]/u.test((c.props as { text?: string }).text ?? '')
+  );
   if (!hasCi && hasNonAscii) label.encoding = ['0'];
 
   const context = createLabelContext(label);

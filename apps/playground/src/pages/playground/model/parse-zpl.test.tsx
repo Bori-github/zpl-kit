@@ -5,8 +5,8 @@ import { parseZpl, type ParseZplResult } from './parse-zpl';
 
 const SIZE = { width: 399, height: 199 };
 
-function parsed(zpl: string) {
-  const result = parseZpl(zpl, SIZE);
+function parsed(zpl: string, size = SIZE) {
+  const result = parseZpl(zpl, size);
   if (!result.ok) throw new Error(JSON.stringify(result.problems));
   return result;
 }
@@ -23,8 +23,7 @@ describe('parseZpl', () => {
         width: example.widthMm * example.dpmm - 1,
         height: example.heightMm * example.dpmm - 1,
       };
-      const first = parseZpl(example.zpl, size);
-      if (!first.ok) throw new Error(JSON.stringify(first.problems));
+      const first = parsed(example.zpl, size);
       const second = parseZpl(renderLabel(first.label), size);
       expect(second.ok && second.label).toEqual(first.label);
     }
@@ -171,14 +170,6 @@ describe('parseZpl', () => {
       fields: '^FO0,0^GD30,30,1,B,L^FS',
       node: { type: 'diagonalLine', props: { width: 30, height: 30, orientation: 'L' } },
     },
-  ])('$label을 그래픽 노드로 변환하고 기본값은 생략', ({ fields, node }) => {
-    expect(firstChild(fields)).toEqual({
-      type: node.type,
-      props: { fieldOriginX: 0, fieldOriginY: 0, ...node.props },
-    });
-  });
-
-  it.each([
     {
       label: '^BC',
       fields: '^BY3^FO0,0^BCN,80,N^FDABC^FS',
@@ -211,7 +202,7 @@ describe('parseZpl', () => {
         props: { text: 'https://example.com', magnification: 6, errorCorrectionLevel: 'M' },
       },
     },
-  ])('$label을 바코드 노드로 변환하고 기본값은 생략', ({ fields, node }) => {
+  ])('$label을 노드로 변환하고 기본값은 생략', ({ fields, node }) => {
     expect(firstChild(fields)).toEqual({
       type: node.type,
       props: { fieldOriginX: 0, fieldOriginY: 0, ...node.props },
