@@ -116,7 +116,7 @@ export function buildNode(
     return { type: 'diagonalLine', props: defined({ ...start, ...size, orientation }) };
   }
 
-  if (text === undefined) return '^FD 데이터가 없습니다';
+  if (!text) return '^FD 데이터가 없습니다';
   // ^BC, ^BE 공통 매개변수: o, h, f(해석 줄), g(해석 줄 위치)
   const linear = {
     ...start,

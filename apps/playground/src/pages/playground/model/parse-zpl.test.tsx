@@ -318,6 +318,11 @@ describe('parseZpl - 검증', () => {
       problems: [{ line: 2, command: '^FD', message: '^FD 데이터가 없습니다' }],
     },
     {
+      label: '빈 ^FD',
+      zpl: '^XA\n^FO0,0^FD^FS\n^XZ',
+      problems: [{ line: 2, command: '^FD', message: '^FD 데이터가 없습니다' }],
+    },
+    {
       label: '그래픽 필드의 ^FD',
       zpl: '^XA\n^FO0,0^GB10,10^FDA^FS\n^XZ',
       problems: [{ line: 2, command: '^GB', message: '그래픽 필드에는 ^FD를 둘 수 없습니다' }],
