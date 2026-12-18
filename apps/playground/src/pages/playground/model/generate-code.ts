@@ -1,17 +1,11 @@
-import type { ChildLabelNode, LabelRootNode } from '@zpl-kit/zpl-core';
-import type { ZplComment } from './parse-zpl';
+import type { ChildLabelNode } from '@zpl-kit/zpl-core';
+import type { ParseZplResult } from './parse-zpl';
 
-interface ParsedLabel {
-  label: LabelRootNode;
-  comments: ZplComment[];
-}
+type ParsedLabel = Extract<ParseZplResult, { ok: true }>;
 
 const PRINT_WIDTH = 140;
 
 const fits = (line: string) => line.length <= PRINT_WIDTH;
-
-const entries = (props: object) =>
-  Object.entries(props).filter(([, value]) => value !== undefined) as [string, unknown][];
 
 function literal(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(literal).join(', ')}]`;
@@ -35,7 +29,7 @@ function withComments(
 }
 
 const properties = (props: object) =>
-  entries(props).map(([key, value]) => `${key}: ${literal(value)}`);
+  Object.entries(props).map(([key, value]) => `${key}: ${literal(value)}`);
 
 function objectLines(indent: string, head: string, items: string[], tail: string): string[] {
   const line = `${indent}${head}{ ${items.join(', ')} }${tail}`;
@@ -73,7 +67,7 @@ const componentName = (type: string) => type[0].toUpperCase() + type.slice(1);
 
 // JSX 문자열 속성은 이스케이프 문자를 처리하지 않고 &로 시작하는 HTML 엔티티를 해석
 const attributes = (props: object) =>
-  entries(props).map(([key, value]) => {
+  Object.entries(props).map(([key, value]) => {
     if (value === true) return key;
     if (typeof value === 'string' && !/["&\r\n]/.test(value)) return `${key}="${value}"`;
     return `${key}={${literal(value)}}`;
@@ -81,7 +75,7 @@ const attributes = (props: object) =>
 
 // JSX 텍스트의 {, }, <, >는 문법 기호, &는 HTML 엔티티 시작. 줄바꿈이 섞인 앞뒤 공백은 제거됨
 function jsxText(text: string, ownLine: boolean): string {
-  const plain = text !== '' && !/[{}<>&\r\n]/.test(text) && !(ownLine && text !== text.trim());
+  const plain = !/[{}<>&\r\n]/.test(text) && !(ownLine && text !== text.trim());
   return plain ? text : `{${literal(text)}}`;
 }
 
