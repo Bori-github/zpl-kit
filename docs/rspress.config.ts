@@ -20,25 +20,23 @@ export default defineConfig({
     // OpenGraph
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: '@zpl-kit' }],
-    ['meta', { property: 'og:title', content: '@zpl-kit — Composable ZPL for modern JavaScript' }],
+    ['meta', { property: 'og:title', content: '@zpl-kit — ZPL generation for JavaScript.' }],
     [
       'meta',
       {
         property: 'og:description',
-        content:
-          'Core primitives for Node.js, declarative components for React. Build and preview ZPL labels.',
+        content: 'A simple, composable way to build printer-ready labels with Node.js and React.',
       },
     ],
     ['meta', { property: 'og:url', content: 'https://bori-github.github.io/zpl-kit/' }],
     // Twitter Card
     ['meta', { name: 'twitter:card', content: 'summary' }],
-    ['meta', { name: 'twitter:title', content: '@zpl-kit — Composable ZPL for modern JavaScript' }],
+    ['meta', { name: 'twitter:title', content: '@zpl-kit — ZPL generation for JavaScript.' }],
     [
       'meta',
       {
         name: 'twitter:description',
-        content:
-          'Core primitives for Node.js, declarative components for React. Build and preview ZPL labels.',
+        content: 'A simple, composable way to build printer-ready labels with Node.js and React.',
       },
     ],
   ],
