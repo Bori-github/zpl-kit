@@ -52,6 +52,29 @@ export default defineConfig({
     }),
   ],
   builderConfig: {
+    // head 설정은 빌드에만 적용되므로 개발 서버에도 적용되는 html.tags 사용
+    html: {
+      tags: [
+        // Rspress 기본 스크립트가 저장된 테마 설정으로 클래스를 바꾼 뒤 실행되어 어두운 테마로 덮어씀
+        {
+          tag: 'script',
+          children:
+            "window.RSPRESS_THEME='dark';document.documentElement.classList.add('dark','rp-dark');document.documentElement.style.colorScheme='dark'",
+        },
+        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans+KR:wght@400;700&display=swap',
+          },
+        },
+      ],
+    },
     resolve: {
       alias: {
         '@zpl-kit/react-zpl': path.resolve(__dirname, '../apps/react-zpl/src/index.ts'),

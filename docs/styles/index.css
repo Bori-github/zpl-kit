@@ -1,3 +1,54 @@
+/* 값은 apps/playground/src/app/styles/index.css의 @theme와 동일 */
+:root {
+  --rp-c-bg: #1c1d1f;
+  --rp-c-bg-soft: #242528;
+  --rp-c-bg-mute: #2e2f33;
+  --rp-c-bg-alt: #161718;
+  --rp-c-divider: #3a3b40;
+  --rp-c-divider-light: #2e2f33;
+  --rp-c-text-0: #fff;
+  --rp-c-text-1: #e8e8e8;
+  --rp-c-text-2: #c4c4c4;
+  --rp-c-text-3: #7f7f7f;
+  --rp-c-text-4: #5c5c5c;
+  --rp-c-text-code: #9ecbff;
+  --rp-c-text-code-bg: #242528;
+  --rp-c-text-code-border: #3a3b40;
+  --rp-c-link: #e8ff00;
+
+  --rp-c-brand: #e8ff00;
+  --rp-c-brand-light: #e8ff00;
+  --rp-c-brand-lighter: #e8ff00;
+  --rp-c-brand-dark: #e8ff00;
+  --rp-c-brand-darker: #e8ff00;
+  --rp-c-brand-tint: #e8ff0029;
+
+  --rp-font-family-base: 'IBM Plex Sans KR', system-ui, sans-serif;
+  --rp-font-family-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --rp-radius: 0.5rem;
+  --rp-radius-small: 0.375rem;
+  --rp-radius-large: 0.5rem;
+
+  --rp-home-hero-secondary-color: #e8ff00;
+  --rp-home-background-bg: #1c1d1f;
+  --rp-home-feature-bg: #242528;
+}
+
+/* 기본 테마에 값이 직접 지정된 부분. 기본 테마 CSS가 나중에 로드되어 선택자 우선순위를 높임 */
+.rp-button.rp-button--brand {
+  color: #0f1011;
+}
+
+.rp-home-feature .rp-home-feature__card {
+  border-radius: var(--rp-radius-large);
+}
+
+.rp-switch-appearance,
+.rp-nav-screen-appearance {
+  display: none !important;
+}
+
 .rp-home-hero__subtitle {
   font-size: 3rem !important;
 }
