@@ -49,6 +49,10 @@
   display: none !important;
 }
 
+.rspress-logo {
+  height: 22px;
+}
+
 .rp-home-hero__subtitle {
   font-size: 3rem !important;
 }
