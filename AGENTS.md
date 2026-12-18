@@ -10,6 +10,7 @@ graph TD
   core["zpl-core<br/>LabelRootNode → ZPL 문자열 (^XA … ^XZ)"]
   consumers --> react
   consumers --> core
+  playground --> core
   react --> core
 ```
 
