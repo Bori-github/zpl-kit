@@ -33,7 +33,10 @@ const PRINTER_DEFAULT_FONT = { defaultFontName: 'A', defaultFontHeight: 9, defau
 
 function tokenize(zpl: string): Command[] {
   const starts = [...zpl.matchAll(/[\^~]/g)].map((m) => m.index);
+  let line = 1;
+  let counted = 0;
   return starts.map((start, i) => {
+    for (; counted < start; counted++) if (zpl[counted] === '\n') line++;
     let code = zpl.slice(start, start + 3);
     let raw = zpl.slice(start + 3, starts[i + 1] ?? zpl.length);
     // ^A 직후 1글자는 글꼴 이름
@@ -43,7 +46,6 @@ function tokenize(zpl: string): Command[] {
     }
     // ZPL은 CR, LF 무시
     raw = raw.replace(/[\r\n]/g, '');
-    const line = zpl.slice(0, start).split('\n').length;
     return { code, raw, args: raw.split(',').map((a) => a.trim()), line };
   });
 }
