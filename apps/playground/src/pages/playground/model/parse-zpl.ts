@@ -97,8 +97,10 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else if (code === '^FD') {
         field.data = raw;
         hasNonAscii ||= [...raw].some((char) => char.charCodeAt(0) > 0x7f);
-      } else if (code === '^A') field.font = cmd;
-      else if (code === '^FB') field.block = cmd;
+      } else if (code === '^A') {
+        if (!args[1] || !args[2]) problem(cmd, '^A는 높이와 너비를 모두 지정해야 합니다');
+        else field.font = cmd;
+      } else if (code === '^FB') field.block = cmd;
       else if (field.kind) problem(cmd, '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다');
       else field.kind = cmd;
     } else if (code === '^XA') {

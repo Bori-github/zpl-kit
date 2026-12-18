@@ -171,7 +171,6 @@ export function buildNode(
   let font = {};
   if (field.font) {
     const [fontOrientation, h, w] = field.font.raw.slice(1).split(',');
-    if (!h || !w) return '^A는 높이와 너비를 모두 지정해야 합니다';
     font = {
       fontInherit: false,
       fontName: field.font.raw[0],
