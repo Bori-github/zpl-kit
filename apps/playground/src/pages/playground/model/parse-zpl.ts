@@ -1,0 +1,158 @@
+import {
+  createLabelContext,
+  renderChildNode,
+  renderLabel,
+  type ChildLabelNode,
+  type LabelCoreProps,
+  type LabelRootNode,
+} from '@zpl-kit/zpl-core';
+import { buildNode, defined, toInt, unless, type Command, type Field } from './zpl-field-to-node';
+
+export interface ZplProblem {
+  line: number;
+  command: string;
+  message: string;
+}
+
+/** `^FX` 주석. `index`: 주석 다음 자식 노드의 위치 */
+export interface ZplComment {
+  index: number;
+  text: string;
+}
+
+export type ParseZplResult =
+  | { ok: true; label: LabelRootNode; comments: ZplComment[] }
+  | { ok: false; problems: ZplProblem[] };
+
+const LABEL_COMMANDS = ['^PW', '^LL', '^LH', '^FW', '^CI', '^CF'];
+const FIELD_COMMANDS = ['^A', '^FB', '^FR', '^FH', '^FD'];
+const KIND_COMMANDS = ['^GB', '^GC', '^GE', '^GD', '^BC', '^BE', '^BX', '^BQ'];
+
+// ^CF 전원 투입 시 초기값(공식 문서): 글꼴 A, 높이 9, 너비 5
+const PRINTER_DEFAULT_FONT = { defaultFontName: 'A', defaultFontHeight: 9, defaultFontWidth: 5 };
+
+function tokenize(zpl: string): Command[] {
+  const starts = [...zpl.matchAll(/[\^~]/g)].map((m) => m.index);
+  return starts.map((start, i) => {
+    let code = zpl.slice(start, start + 3);
+    let raw = zpl.slice(start + 3, starts[i + 1] ?? zpl.length);
+    // ^A 직후 1글자는 글꼴 이름
+    if (code.startsWith('^A') && code !== '^A@') {
+      raw = code[2] + raw;
+      code = '^A';
+    }
+    // ZPL은 CR, LF 무시
+    raw = raw.replace(/[\r\n]/g, '');
+    const line = zpl.slice(0, start).split('\n').length;
+    return { code, raw, args: raw.split(',').map((a) => a.trim()), line };
+  });
+}
+
+export function parseZpl(zpl: string, size: { width: number; height: number }): ParseZplResult {
+  const problems: ZplProblem[] = [];
+  const children: ChildLabelNode[] = [];
+  const childCommands: Omit<ZplProblem, 'message'>[] = [];
+  const comments: ZplComment[] = [];
+  const label: LabelCoreProps = { ...size };
+  let started = false;
+  let hasCf = false;
+  let hasCi = false;
+  let hasNonAscii = false;
+  let field: Field | undefined;
+  let barcode = { moduleWidth: 2, height: 10 };
+  const problem = (cmd: Command, message: string) =>
+    problems.push({ line: cmd.line, command: cmd.code, message });
+
+  for (const cmd of tokenize(zpl)) {
+    const { code, args, raw } = cmd;
+    if (!started && code !== '^XA') problem(cmd, '^XA 앞에는 명령을 둘 수 없습니다');
+    else if (LABEL_COMMANDS.includes(code)) {
+      if (children.length > 0 || field)
+        problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다');
+      else if (code === '^PW') label.width = Number(args[0]);
+      else if (code === '^LL') label.height = Number(args[0]);
+      else if (code === '^LH')
+        [label.offsetX, label.offsetY] = [unless(toInt(args[0]), 0), unless(toInt(args[1]), 0)];
+      else if (code === '^FW') label.labelOrientation = unless(args[0] || undefined, 'N') as 'R';
+      else if (code === '^CI') {
+        hasCi = true;
+        if (raw !== '28') label.encoding = args;
+      } else if (args.length < 3 || args.some((a) => a === '')) {
+        problem(cmd, '^CF는 글꼴, 높이, 너비를 모두 지정해야 합니다');
+      } else {
+        hasCf = true;
+        // zpl-core 기본값(J, 30, 30)은 renderLabel이 항상 출력하므로 생략
+        if (raw !== 'J,30,30') {
+          [label.defaultFontName, label.defaultFontHeight, label.defaultFontWidth] = [
+            args[0],
+            Number(args[1]),
+            Number(args[2]),
+          ];
+        }
+      }
+    } else if (FIELD_COMMANDS.includes(code) || KIND_COMMANDS.includes(code)) {
+      if (!field) problem(cmd, '^FO 뒤에서만 사용할 수 있습니다');
+      else if (code === '^FR') field.reverse = true;
+      else if (code === '^FH') field.hexIndicator = raw || '_';
+      else if (code === '^FD') {
+        field.data = raw;
+        hasNonAscii ||= [...raw].some((char) => char.charCodeAt(0) > 0x7f);
+      } else if (code === '^A') field.font = cmd;
+      else if (code === '^FB') field.block = cmd;
+      else if (field.kind) problem(cmd, '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다');
+      else field.kind = cmd;
+    } else if (code === '^XA') {
+      if (started) problem(cmd, '라벨 여러 개는 지원하지 않습니다');
+      started = true;
+    } else if (code === '^XZ') {
+      if (field) problem(cmd, '^FS로 닫지 않은 필드가 있습니다');
+    } else if (code === '^FX') comments.push({ index: children.length, text: raw.trim() });
+    else if (code === '^BY') {
+      barcode = {
+        moduleWidth: toInt(args[0]) ?? barcode.moduleWidth,
+        height: toInt(args[2]) ?? barcode.height,
+      };
+    } else if (code === '^FO') {
+      if (field) problem(cmd, '^FS로 닫지 않은 필드가 있습니다');
+      if (args[2]) problem(cmd, '세 번째 매개변수(정렬)는 지원하지 않습니다');
+      field = { line: cmd.line, x: Number(args[0] || 0), y: Number(args[1] || 0), reverse: false };
+    } else if (code === '^FS') {
+      if (!field) {
+        problem(cmd, '^FO 없이 필드를 닫았습니다');
+        continue;
+      }
+      const node = buildNode(field, barcode);
+      const location = { line: field.line, command: field.kind?.code ?? '^FD' };
+      if (typeof node === 'string') problems.push({ ...location, message: node });
+      else {
+        children.push(node);
+        childCommands.push(location);
+      }
+      field = undefined;
+    } else problem(cmd, '아직 지원하지 않는 명령입니다');
+  }
+  if (problems.length > 0) return { ok: false, problems };
+
+  const usesDefaultFont = children.some(
+    (c) => (c.type === 'text' || c.type === 'fieldBlock') && c.props.fontInherit !== false
+  );
+  if (!hasCf && usesDefaultFont) Object.assign(label, PRINTER_DEFAULT_FONT);
+  // ^CI 생략 시 프린터 기본값 ^CI0. ASCII 범위 밖 문자가 있을 때만 출력 차이 발생
+  if (!hasCi && hasNonAscii) label.encoding = ['0'];
+
+  const context = createLabelContext(label);
+  children.forEach((node, i) => {
+    try {
+      renderChildNode(node, context);
+    } catch (e) {
+      problems.push({ ...childCommands[i], message: (e as Error).message });
+    }
+  });
+  try {
+    renderLabel({ type: 'label', props: label, children: [] });
+  } catch (e) {
+    problems.push({ line: 1, command: '^XA', message: (e as Error).message });
+  }
+  if (problems.length > 0) return { ok: false, problems };
+  return { ok: true, label: { type: 'label', props: defined(label), children }, comments };
+}
