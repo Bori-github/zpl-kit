@@ -12,16 +12,26 @@ const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const errors = [];
 
 const docsRoot = 'docs/docs';
-const navLinks = JSON.parse(read(join(docsRoot, '_nav.json'))).map((item) => item.link);
+// public: Rspress 정적 파일 디렉터리. 문서 섹션 아님
+const publicDir = join(docsRoot, 'public');
+// 외부 링크 묶음 등 link 없는 항목 제외
+const navLinks = JSON.parse(read(join(docsRoot, '_nav.json')))
+  .map((item) => item.link)
+  .filter(Boolean);
 for (const section of readdirSync(docsRoot, { withFileTypes: true })) {
-  if (section.isDirectory() && !navLinks.some((link) => link.startsWith(`/${section.name}/`))) {
+  if (
+    section.isDirectory() &&
+    join(docsRoot, section.name) !== publicDir &&
+    !navLinks.some((link) => link.startsWith(`/${section.name}/`))
+  ) {
     errors.push(`${docsRoot}/_nav.json: ${section.name} 미등록`);
   }
 }
 
 const sectionDirs = readdirSync(docsRoot, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => join(entry.parentPath, entry.name));
+  .map((entry) => join(entry.parentPath, entry.name))
+  .filter((dir) => dir !== publicDir && !dir.startsWith(`${publicDir}/`));
 
 for (const dir of sectionDirs) {
   const entries = readdirSync(dir, { withFileTypes: true });
