@@ -18,6 +18,9 @@ function run(code: string): string {
   return new Function('renderLabel', body)(renderLabel);
 }
 
+const LONG_FIELD = '^FO296,10^FR^AJN,18,18^FB88,1,0,R^FD제거 금지\\&^FS';
+const LONG_LABEL = '^XA^PW600^LL400^LH10,20^FWR^CI0^CFA,20,10^XZ';
+
 describe('toZplCoreCode', () => {
   it.each(examples.map((example) => ({ label: example.label, example })))(
     '$label: 생성 코드를 실행하면 renderLabel 결과와 같음',
@@ -51,6 +54,48 @@ describe('toZplCoreCode', () => {
         '    // 상단',
         "    { type: 'box', props: { fieldOriginX: 0, fieldOriginY: 0, width: 10, height: 10 } },",
         '    // 끝',
+      ].join('\n')
+    );
+  });
+
+  it('자식 노드 한 줄이 140자를 넘으면 props 속성마다 줄 나눔', () => {
+    expect(toZplCoreCode(parsed(`^XA^CFJ,30,30${LONG_FIELD}^XZ`))).toContain(
+      [
+        '    {',
+        "      type: 'fieldBlock',",
+        '      props: {',
+        '        fieldOriginX: 296,',
+        '        fieldOriginY: 10,',
+        '        fieldReverse: true,',
+        '        fontInherit: false,',
+        "        fontName: 'J',",
+        '        fontHeight: 18,',
+        '        fontWidth: 18,',
+        "        fieldOrientation: 'N',",
+        "        text: '제거 금지',",
+        '        blockWidth: 88,',
+        '        maxLine: 1,',
+        "        align: 'R',",
+        '      },',
+        '    },',
+      ].join('\n')
+    );
+  });
+
+  it('라벨 props 한 줄이 140자를 넘으면 속성마다 줄 나눔', () => {
+    expect(toZplCoreCode(parsed(LONG_LABEL))).toContain(
+      [
+        '  props: {',
+        '    width: 600,',
+        '    height: 400,',
+        '    offsetX: 10,',
+        '    offsetY: 20,',
+        "    labelOrientation: 'R',",
+        "    encoding: ['0'],",
+        "    defaultFontName: 'A',",
+        '    defaultFontHeight: 20,',
+        '    defaultFontWidth: 10,',
+        '  },',
       ].join('\n')
     );
   });
@@ -97,6 +142,18 @@ describe('toReactZplCode', () => {
       form: '속성 이름만',
       expected: ' fieldReverse>',
     },
+    {
+      label: '"가 있는 문자열',
+      zpl: '^XA^FO0,0^A"N,20,20^FDA^FS^XZ',
+      form: 'JSX 표현식',
+      expected: `fontName={'"'}`,
+    },
+    {
+      label: '&가 있는 문자열',
+      zpl: '^XA^FO0,0^A&N,20,20^FDA^FS^XZ',
+      form: 'JSX 표현식',
+      expected: "fontName={'&'}",
+    },
   ])('속성 값이 $label이면 $form으로 변환', ({ zpl, expected }) => {
     expect(toReactZplCode(parsed(zpl))).toContain(expected);
   });
@@ -113,6 +170,53 @@ describe('toReactZplCode', () => {
   it('같은 줄의 자식 텍스트에 앞뒤 공백이 있으면 그대로 유지', () => {
     expect(toReactZplCode(parsed('^XA^CFJ,30,30^FO0,0^FD x ^FS^XZ'))).toContain(
       '    <Text fieldOriginX={0} fieldOriginY={0}> x </Text>'
+    );
+  });
+
+  it('자식 노드 한 줄이 140자를 넘으면 속성마다 줄 나누고 자식 텍스트를 별도 줄에 배치', () => {
+    expect(toReactZplCode(parsed(`^XA^CFJ,30,30${LONG_FIELD}^XZ`))).toContain(
+      [
+        '    <FieldBlock',
+        '      fieldOriginX={296}',
+        '      fieldOriginY={10}',
+        '      fieldReverse',
+        '      fontInherit={false}',
+        '      fontName="J"',
+        '      fontHeight={18}',
+        '      fontWidth={18}',
+        '      fieldOrientation="N"',
+        '      blockWidth={88}',
+        '      maxLine={1}',
+        '      align="R"',
+        '    >',
+        '      제거 금지',
+        '    </FieldBlock>',
+      ].join('\n')
+    );
+  });
+
+  it('자식 노드가 없고 ZplLabel 한 줄이 140자를 넘으면 속성마다 줄 나누고 스스로 닫음', () => {
+    expect(toReactZplCode(parsed(LONG_LABEL))).toContain(
+      [
+        '  <ZplLabel',
+        '    width={600}',
+        '    height={400}',
+        '    offsetX={10}',
+        '    offsetY={20}',
+        '    labelOrientation="R"',
+        "    encoding={['0']}",
+        '    defaultFontName="A"',
+        '    defaultFontHeight={20}',
+        '    defaultFontWidth={10}',
+        '  />',
+      ].join('\n')
+    );
+  });
+
+  it('별도 줄의 자식 텍스트에 앞뒤 공백이 있으면 문자열 표현식으로 변환', () => {
+    const text = ` ${'가나다라마바사아자차카타파하 '.repeat(4)}`;
+    expect(toReactZplCode(parsed(`^XA^CFJ,30,30^FO0,0^FB399,1^FD${text}^FS^XZ`))).toContain(
+      `\n      {'${text}'}\n`
     );
   });
 
