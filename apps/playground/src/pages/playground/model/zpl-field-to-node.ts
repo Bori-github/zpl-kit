@@ -160,7 +160,7 @@ export function buildNode(
     }
     case '^BQ': {
       if (o && o !== 'N') return 'QR 코드는 회전을 지원하지 않습니다';
-      const match = /^([HQML])A,(.*)$/.exec(text);
+      const match = /^([HQML])A,(.*)$/s.exec(text);
       if (!match) return '데이터는 오류 정정 수준과 A(자동 입력)로 시작해야 합니다. 예: QA,텍스트';
       if (n[1] === undefined) return '확대 배율을 지정해야 합니다';
       return {
@@ -190,13 +190,16 @@ export function buildNode(
   }
   if (!field.block) return { type: 'text', props: defined({ ...start, ...font, text }) };
   const [w, l, s, j, i] = field.block.args;
-  // ^FB의 \&는 줄바꿈. 렌더러가 끝에 \&를 추가하므로 마지막 \& 제거
+  // ^FB 이스케이프 복원: \\ → \, \& → 줄바꿈. 렌더러가 끝에 \&를 추가하므로 마지막 줄바꿈 제거
+  const blockText = text
+    .replace(/\\([\\&])/g, (_, char: string) => (char === '&' ? '\n' : '\\'))
+    .replace(/\n$/, '');
   return {
     type: 'fieldBlock',
     props: defined({
       ...start,
       ...font,
-      text: text.replace(/\\&$/, '').replace(/\\&/g, '\n'),
+      text: blockText,
       blockWidth: Number(w),
       maxLine: toInt(l) ?? 1,
       lineSpacing: unless(toInt(s), 0),

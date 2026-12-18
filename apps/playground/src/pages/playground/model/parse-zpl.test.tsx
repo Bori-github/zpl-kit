@@ -115,6 +115,19 @@ describe('parseZpl', () => {
     });
   });
 
+  it.each([
+    { label: '\\\\', data: 'C:\\\\dir\\&', text: 'C:\\dir' },
+    { label: '\\\\ 뒤의 &', data: 'a\\\\&b\\&', text: 'a\\&b' },
+  ])('^FB 데이터에 $label이 있으면 역슬래시 하나로 복원', ({ data, text }) => {
+    expect(firstChild(`^FO0,0^FB200,2^FD${data}^FS`)).toMatchObject({ props: { text } });
+  });
+
+  it('^BQ 데이터에 ^FH로 넣은 줄바꿈이 있으면 그대로 유지', () => {
+    expect(firstChild('^FO0,0^BQN,2,6^FH^FDQA,a_0Ab^FS')).toMatchObject({
+      props: { text: 'a\nb' },
+    });
+  });
+
   it('^FH의 16진수를 UTF-8 글자로 복원', () => {
     expect(firstChild('^FO0,0^FH^FD_5E_EA_B0_80^FS')).toMatchObject({ props: { text: '^가' } });
   });
