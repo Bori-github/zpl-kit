@@ -14,6 +14,11 @@ export const LABEL_MIN_MM = 1;
 export const LABEL_MAX_MM = 381;
 export const DPMM_VALUES: readonly LabelaryDpmm[] = [6, 8, 12, 24];
 
+const NETWORK_ERROR: ZplPreviewError = {
+  code: 'NETWORK',
+  message: '네트워크 오류가 발생했습니다.',
+};
+
 const labelaryClient = axios.create({
   baseURL: 'https://api.labelary.com/v1/printers',
   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -86,6 +91,8 @@ export async function fetchLabelaryPng(
 
     if (isAxiosError(e)) {
       if (e.code === 'ECONNABORTED') throw e;
+      // 응답 없음: 서버에 도달하지 못한 네트워크 오류
+      if (!e.response) throw NETWORK_ERROR;
 
       const status = e.response?.status;
 
@@ -115,7 +122,6 @@ export async function fetchLabelaryPng(
       throw err;
     }
 
-    const err: ZplPreviewError = { code: 'NETWORK', message: '네트워크 오류가 발생했습니다.' };
-    throw err;
+    throw NETWORK_ERROR;
   }
 }
