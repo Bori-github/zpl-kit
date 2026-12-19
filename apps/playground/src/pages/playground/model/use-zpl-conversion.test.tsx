@@ -21,7 +21,7 @@ describe('convertZpl', () => {
     expect(conversion.code).toBeNull();
     expect(conversion.result).toEqual({
       ok: false,
-      problems: [{ line: 1, command: '^B3', message: '아직 지원하지 않는 명령입니다' }],
+      problems: [{ line: 1, command: '^B3', message: '아직 지원하지 않는 명령입니다.' }],
     });
   });
 });
