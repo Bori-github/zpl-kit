@@ -73,6 +73,18 @@ const zpl = renderLabel({
 const EXAMPLE_OUTPUT =
   '^XA^PW400^LL200^FWN^LH0,0^CI28^CFJ,30,30^FO0,20^AJN,30,30^FB400,1,0,C,0^FDHello ZPL\\&^FS^FO77,70^BY2^BCN,80,Y,N,N,N^FDZPL-0001^FS^XZ';
 
+export function InstallTabs({ pkg }: { pkg: string }) {
+  return (
+    <PackageManagerTabs
+      command={{
+        npm: `npm install ${pkg}`,
+        yarn: `yarn add ${pkg}`,
+        pnpm: `pnpm add ${pkg}`,
+      }}
+    />
+  );
+}
+
 function HomeExample() {
   const [active, setActive] = useState(0);
   const { pkg, file, lang, code } = EXAMPLES[active];
@@ -91,13 +103,7 @@ function HomeExample() {
           </button>
         ))}
       </div>
-      <PackageManagerTabs
-        command={{
-          npm: `npm install ${pkg}`,
-          yarn: `yarn add ${pkg}`,
-          pnpm: `pnpm add ${pkg}`,
-        }}
-      />
+      <InstallTabs pkg={pkg} />
       <div className="home-example__code">
         <CodeBlockRuntime key={pkg} lang={lang} title={file} code={code} />
         <div className="home-example__output">
