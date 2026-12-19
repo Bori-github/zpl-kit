@@ -1,6 +1,8 @@
 # zpl-kit
 
-**Composable ZPL for modern JavaScript** — React에서는 JSX로, Node·CLI에서는 순수 함수로 ZPL 라벨 문자열(`^XA` … `^XZ`)을 만듭니다.
+**ZPL generation for JavaScript.**
+
+React에서는 JSX로, Node·CLI에서는 순수 함수로 ZPL 라벨 문자열(`^XA` … `^XZ`)을 만듭니다.
 
 ## 패키지
 
@@ -9,7 +11,7 @@
 | `@zpl-kit/react-zpl` | `ZplLabel`, `Text`, `Line`, `DiagonalLine`, `Circle`, `Ellipse`, `QrCode` 등 — `ZplLabel.print()`로 ZPL 생성 |
 | `@zpl-kit/zpl-core`  | `renderLabel()` 등 — React 없이 `LabelRootNode` 트리로 ZPL 생성                                              |
 
-`@zpl-kit/react-zpl`을 쓰면 `@zpl-kit/zpl-core`가 함께 포함되며, `print()`는 내부에서 `renderLabel()`을 호출합니다.
+`@zpl-kit/react-zpl`을 사용하면 `@zpl-kit/zpl-core`가 함께 포함되며, `print()`는 내부에서 `renderLabel()`을 호출합니다.
 
 ## 한 줄 예시
 
@@ -44,7 +46,7 @@ zpl-kit/
 
 ## 개발
 
-- **요구**: Node.js ≥ 22, pnpm ≥ 10
+- **요구**: Node.js ≥ 22.12, pnpm ≥ 10
 - **설치**: `pnpm install`
 
 ```sh
