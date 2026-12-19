@@ -37,7 +37,7 @@ jobs:
           fi
 
       - name: Build
-        run: pnpm --filter @zpl-kit/playground build
+        run: pnpm build:libs && pnpm --filter @zpl-kit/playground build
 
       # CLI 버전을 고정한다. `pnpm dlx vercel`은 매 실행마다 최신을 받아
       # 프로덕션 토큰을 바로 넘기는 구조라 락파일도 무결성 검사도 없었다.
