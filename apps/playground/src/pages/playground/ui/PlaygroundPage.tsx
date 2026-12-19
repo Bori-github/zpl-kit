@@ -117,9 +117,11 @@ export function PlaygroundPage() {
     width: toDots(widthMm, dpmm),
     height: toDots(heightMm, dpmm),
   });
+  // 생성 이후 편집 시 problems의 line과 현재 문서 불일치. 편집기 표시 대상에서 제외
+  const isGeneratedZpl = conversion.conversion?.source.zpl === zpl;
   const editorProblems = useMemo(
-    () => [...conversion.problems, ...warnings],
-    [conversion.problems, warnings]
+    () => (isGeneratedZpl ? [...conversion.problems, ...warnings] : warnings),
+    [isGeneratedZpl, conversion.problems, warnings]
   );
 
   const applyLabel = (patch: Partial<LabelSettings>) => {
