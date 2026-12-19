@@ -3,6 +3,7 @@ import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
+import { CodePanel } from './CodePanel';
 import { PanelTabs, panelId, tabId, type PanelTab } from './PanelTabs';
 import { ProblemPanel } from './ProblemPanel';
 import { ZplInput } from './ZplInput';
@@ -39,6 +40,7 @@ const EXAMPLES = examples as Example[];
 
 type OutputTab = 'preview' | 'core' | 'react';
 const CODE_TONE = { idle: 'idle', blocked: 'warn', stale: 'warn', done: 'ok' } as const;
+const CODE_FILES = { core: 'label.ts', react: 'label.tsx' } as const;
 const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
@@ -248,16 +250,29 @@ export function PlaygroundPage() {
     {
       id: 'core',
       label: 'zpl-core',
-      meta: codeMeta('label.ts', code?.core),
+      meta: codeMeta(CODE_FILES.core, code?.core),
       tone: CODE_TONE[conversion.status],
     },
     {
       id: 'react',
       label: 'react-zpl',
-      meta: codeMeta('label.tsx', code?.react),
+      meta: codeMeta(CODE_FILES.react, code?.react),
       tone: CODE_TONE[conversion.status],
     },
   ];
+  const converted = conversion.conversion;
+  const summary = converted?.result.ok
+    ? `ZPL ${converted.source.zpl.split('\n').length}줄 → 요소 ${converted.result.label.children.length}개`
+    : '';
+  const handleCodeCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const panelProps = (id: OutputTab) => ({
     role: 'tabpanel',
     id: panelId(outputId, id),
@@ -364,14 +379,27 @@ export function PlaygroundPage() {
               onUnitChange={(v) => applyLabel({ unit: v })}
             />
           </div>
-          <div {...panelProps('core')} />
-          <div {...panelProps('react')} />
+          {(['core', 'react'] as const).map((id) => (
+            <div key={id} {...panelProps(id)}>
+              <CodePanel
+                fileName={CODE_FILES[id]}
+                code={code?.[id]}
+                status={conversion.status}
+                summary={summary}
+                canConvert={!!zpl.trim()}
+                onConvert={conversion.convert}
+                onCopy={() => handleCodeCopy(code?.[id] ?? '')}
+                onSave={() => downloadBlob(new Blob([code?.[id] ?? '']), CODE_FILES[id])}
+              />
+            </div>
+          ))}
         </section>
       </main>
 
       <footer className="border-t border-gray-750 bg-gray-900 px-5 py-1.5 font-mono text-xs text-gray-500">
         ZPL 데이터는 미리보기 생성을 위해 Labelary(labelary.com)로 전송되며 최대 60일간 보존될 수
-        있습니다. 공유 링크에는 ZPL 내용이 그대로 담깁니다.
+        있습니다. 공유 링크에는 ZPL 내용이 그대로 담깁니다. 코드 생성은 브라우저 안에서만
+        실행됩니다.
       </footer>
     </div>
   );
