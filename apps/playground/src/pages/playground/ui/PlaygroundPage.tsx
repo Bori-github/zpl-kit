@@ -135,6 +135,7 @@ export function PlaygroundPage() {
   const handleSharedLabel = (shared: Partial<LabelSettings>) => {
     const next = withDefaults(shared);
     setExampleId('');
+    conversion.reset();
     applyLabel(next);
     setIsSharedLabel(true);
     schedule(toPreviewParams(next));
