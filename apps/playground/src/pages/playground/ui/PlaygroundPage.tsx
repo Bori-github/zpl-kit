@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
+import { PanelTabs, panelId, tabId, type PanelTab } from './PanelTabs';
 import { ProblemPanel } from './ProblemPanel';
 import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
@@ -35,6 +36,9 @@ import type {
 import examples from '../config/examples.json';
 
 const EXAMPLES = examples as Example[];
+
+type OutputTab = 'preview' | 'core' | 'react';
+const CODE_TONE = { idle: 'idle', blocked: 'warn', stale: 'warn', done: 'ok' } as const;
 const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
@@ -206,18 +210,61 @@ export function PlaygroundPage() {
     if (imageUrl !== null || isPending) schedule(toPreviewParams({ ...label, quality: value }));
   };
 
-  // Cmd/Ctrl+Enter
-  const handlePreviewRef = useLatestRef(handlePreview);
+  const outputId = useId();
+  const [outputTab, setOutputTab] = useState<OutputTab>('preview');
+  const handleShortcut = () => {
+    if (outputTab === 'preview') handlePreview();
+    else if (zpl.trim()) conversion.convert();
+  };
+
+  // Cmd/Ctrl+Enter: 보고 있는 탭의 동작
+  const handleShortcutRef = useLatestRef(handleShortcut);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handlePreviewRef.current();
+        handleShortcutRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handlePreviewRef]);
+  }, [handleShortcutRef]);
+
+  const codeMeta = (file: string, code: string | undefined) => {
+    if (conversion.status === 'idle') return '변환 전';
+    if (conversion.status === 'blocked')
+      return `변환 불가 · ZPL 문제 ${conversion.problems.length}개`;
+    if (conversion.status === 'stale') return '이전 ZPL 기준 · 다시 변환 필요';
+    return `${file} · ${code?.trimEnd().split('\n').length}줄`;
+  };
+  const { code } = conversion.conversion ?? {};
+  const outputTabs: PanelTab<OutputTab>[] = [
+    {
+      id: 'preview',
+      label: '미리보기',
+      meta: `${widthMm} × ${heightMm} mm · ${dpmm} dpmm`,
+      tone: error ? 'warn' : imageUrl ? 'ok' : 'idle',
+    },
+    {
+      id: 'core',
+      label: 'zpl-core',
+      meta: codeMeta('label.ts', code?.core),
+      tone: CODE_TONE[conversion.status],
+    },
+    {
+      id: 'react',
+      label: 'react-zpl',
+      meta: codeMeta('label.tsx', code?.react),
+      tone: CODE_TONE[conversion.status],
+    },
+  ];
+  const panelProps = (id: OutputTab) => ({
+    role: 'tabpanel',
+    id: panelId(outputId, id),
+    'aria-labelledby': tabId(outputId, id),
+    hidden: outputTab !== id,
+    className: 'flex min-h-0 flex-1 flex-col',
+  });
 
   const isPreviewDisabled = isPending || retryCountdown > 0 || !zpl.trim();
   const canDownload = !!zpl.trim() && !isPending && !isDownloading;
@@ -252,9 +299,6 @@ export function PlaygroundPage() {
         examples={EXAMPLES}
         exampleId={exampleId}
         onExampleChange={handleExampleSelect}
-        onPreview={handlePreview}
-        isPreviewDisabled={isPreviewDisabled}
-        retryCountdown={retryCountdown}
         saveLastLabel={saveLastLabel}
         onSaveLastLabelChange={handleSaveLastLabelChange}
         canShare={!!zpl.trim()}
@@ -275,39 +319,53 @@ export function PlaygroundPage() {
           <ProblemPanel problems={conversion.problems} warnings={warnings} />
         </section>
 
-        <section aria-label="미리보기" className="flex min-w-0 flex-col">
-          <PreviewToolbar
-            rotation={rotation}
-            onRotationChange={(v) => applyLabel({ rotation: v })}
-            quality={quality}
-            onQualityChange={handleQualityChange}
-            canDownload={canDownload}
-            onDownload={handleDownload}
-            downloadError={downloadError}
+        <section aria-label="출력" className="flex min-w-0 flex-col">
+          <PanelTabs
+            label="출력"
+            idPrefix={outputId}
+            tabs={outputTabs}
+            value={outputTab}
+            onChange={setOutputTab}
           />
+          <div {...panelProps('preview')}>
+            <PreviewToolbar
+              rotation={rotation}
+              onRotationChange={(v) => applyLabel({ rotation: v })}
+              quality={quality}
+              onQualityChange={handleQualityChange}
+              canDownload={canDownload}
+              onDownload={handleDownload}
+              downloadError={downloadError}
+              onPreview={handlePreview}
+              isPreviewDisabled={isPreviewDisabled}
+              retryCountdown={retryCountdown}
+            />
 
-          <ZplPreview
-            imageUrl={imageUrl}
-            isPending={isPending}
-            error={error}
-            retryCountdown={retryCountdown}
-            widthMm={widthMm}
-            heightMm={heightMm}
-            dpmm={dpmm}
-            rotation={rotation}
-            warningCount={warnings.length}
-          />
+            <ZplPreview
+              imageUrl={imageUrl}
+              isPending={isPending}
+              error={error}
+              retryCountdown={retryCountdown}
+              widthMm={widthMm}
+              heightMm={heightMm}
+              dpmm={dpmm}
+              rotation={rotation}
+              warningCount={warnings.length}
+            />
 
-          <MediaSettings
-            widthMm={widthMm}
-            heightMm={heightMm}
-            dpmm={dpmm}
-            unit={unit}
-            onWidthChange={(v) => applyLabel({ widthMm: v })}
-            onHeightChange={(v) => applyLabel({ heightMm: v })}
-            onDpmmChange={(v) => applyLabel({ dpmm: v })}
-            onUnitChange={(v) => applyLabel({ unit: v })}
-          />
+            <MediaSettings
+              widthMm={widthMm}
+              heightMm={heightMm}
+              dpmm={dpmm}
+              unit={unit}
+              onWidthChange={(v) => applyLabel({ widthMm: v })}
+              onHeightChange={(v) => applyLabel({ heightMm: v })}
+              onDpmmChange={(v) => applyLabel({ dpmm: v })}
+              onUnitChange={(v) => applyLabel({ unit: v })}
+            />
+          </div>
+          <div {...panelProps('core')} />
+          <div {...panelProps('react')} />
         </section>
       </main>
 
