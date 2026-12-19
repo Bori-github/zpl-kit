@@ -87,7 +87,7 @@ export function PlaygroundPage() {
     const url = buildShareUrl(label);
     if (url.length > SHARE_URL_MAX_LENGTH) {
       setShareError(
-        `링크가 너무 깁니다 (${url.length.toLocaleString()}자, 최대 ${SHARE_URL_MAX_LENGTH.toLocaleString()}자)`
+        `링크가 너무 깁니다. (${url.length.toLocaleString()}자, 최대 ${SHARE_URL_MAX_LENGTH.toLocaleString()}자)`
       );
       return false;
     }
@@ -181,13 +181,13 @@ export function PlaygroundPage() {
       );
       const formatted = (await blob.text()).trimEnd();
       if (zplRef.current !== zpl) {
-        setEditorError('포맷하는 동안 내용이 바뀌어 결과를 적용하지 않았습니다');
+        setEditorError('포맷하는 동안 내용이 바뀌어 결과를 적용하지 않았습니다.');
         return;
       }
       handleZplChange(formatted);
     } catch (e) {
       setEditorError(
-        `포맷 실패: ${(e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다'}`
+        `포맷 실패: ${(e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다.'}`
       );
     } finally {
       setIsFormatting(false);
@@ -289,7 +289,7 @@ export function PlaygroundPage() {
       const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
-      setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다');
+      setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다.');
     } finally {
       setIsDownloading(false);
     }
@@ -391,8 +391,7 @@ export function PlaygroundPage() {
 
       <footer className="border-t border-gray-750 bg-gray-900 px-5 py-1.5 font-mono text-xs text-gray-500">
         ZPL 데이터는 미리보기 생성을 위해 Labelary(labelary.com)로 전송되며 최대 60일간 보존될 수
-        있습니다. 공유 링크에는 ZPL 내용이 그대로 담깁니다. 코드 생성은 브라우저 안에서만
-        실행됩니다.
+        있어요. 공유 링크에는 ZPL 내용이 그대로 담겨요.
       </footer>
     </div>
   );

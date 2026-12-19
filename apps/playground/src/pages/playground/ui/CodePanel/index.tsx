@@ -39,7 +39,7 @@ export function CodePanel(props: CodePanelProps) {
           <CopyButton
             label="복사"
             icon={<CopyIcon />}
-            copiedMessage={`${fileName} 코드를 복사했습니다`}
+            copiedMessage={`${fileName} 코드를 복사했어요.`}
             disabled={!code}
             onCopy={props.onCopy}
           />

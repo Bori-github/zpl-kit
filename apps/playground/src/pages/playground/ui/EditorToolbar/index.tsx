@@ -26,7 +26,7 @@ export function EditorToolbar({ canEdit, canFormat, error, onFormat, onCopy }: E
         size="sm"
         label="복사"
         icon={<CopyIcon />}
-        copiedMessage="ZPL을 복사했습니다"
+        copiedMessage="ZPL을 복사했어요."
         disabled={!canEdit}
         onCopy={onCopy}
       />
