@@ -3,6 +3,7 @@ import { normalizeImagePath } from '@rspress/core/runtime';
 import {
   Layout as BasicLayout,
   CodeBlockRuntime,
+  Link,
   PackageManagerTabs,
 } from '@rspress/core/theme-original';
 
@@ -121,7 +122,16 @@ function HomeExample() {
   );
 }
 
-const Layout = () => <BasicLayout afterFeatures={<HomeExample />} />;
+// 기본 NavTitle은 로고 alt가 "logo"로 고정되어 직접 구성
+const navTitle = (
+  <div className="rp-nav__title">
+    <Link href="/" className="rp-nav__title__link">
+      <img className="home-nav-logo" src={normalizeImagePath('/logo.svg')} alt="zpl-kit" />
+    </Link>
+  </div>
+);
+
+const Layout = () => <BasicLayout navTitle={navTitle} afterFeatures={<HomeExample />} />;
 
 export { Layout };
 export * from '@rspress/core/theme-original';
