@@ -12,6 +12,7 @@ import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
 import { useZplConversion } from '../model/use-zpl-conversion';
 import { fetchLabelaryPng } from '../api/labelary';
+import { copyText } from '../lib/clipboard';
 import { downloadBlob } from '../lib/download';
 import { toDots } from '../lib/units';
 import { sanitizeLabel, withDefaults, type LabelSettings } from '../model/label-settings';
@@ -90,14 +91,9 @@ export function PlaygroundPage() {
       );
       return false;
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setShareError(null);
-      return true;
-    } catch {
-      setShareError('복사 실패: 브라우저가 클립보드 접근을 허용하지 않습니다');
-      return false;
-    }
+    const copyError = await copyText(url);
+    setShareError(copyError);
+    return !copyError;
   };
 
   const handleSaveLastLabelChange = (value: boolean) => {
@@ -197,14 +193,9 @@ export function PlaygroundPage() {
   };
 
   const handleCopy = async () => {
-    setEditorError(null);
-    try {
-      await navigator.clipboard.writeText(zpl);
-      return true;
-    } catch {
-      setEditorError('복사 실패: 브라우저가 클립보드 접근을 허용하지 않습니다');
-      return false;
-    }
+    const copyError = await copyText(zpl);
+    setEditorError(copyError);
+    return !copyError;
   };
 
   const handlePreview = () => trigger(toPreviewParams(label));
@@ -266,14 +257,7 @@ export function PlaygroundPage() {
   const summary = converted?.result.ok
     ? `ZPL ${converted.source.zpl.split('\n').length}줄 → 요소 ${converted.result.label.children.length}개`
     : '';
-  const handleCodeCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const handleCodeCopy = async (text: string) => !(await copyText(text));
 
   const panelProps = (id: OutputTab) => ({
     role: 'tabpanel',
