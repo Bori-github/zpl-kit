@@ -9,6 +9,7 @@ import { MediaSettings } from './MediaSettings';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
 import { fetchLabelaryPng } from '../api/labelary';
+import { downloadBlob } from '../lib/download';
 import { sanitizeLabel, withDefaults, type LabelSettings } from '../model/label-settings';
 import {
   loadLastLabel,
@@ -30,15 +31,6 @@ import type {
   ZplPreviewError,
 } from '../model/types';
 import examples from '../config/examples.json';
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 const EXAMPLES = examples as Example[];
 const STORE_DELAY_MS = 300;

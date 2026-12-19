@@ -1,3 +1,4 @@
+import { toDots } from '../../lib/units';
 import type { LabelaryDpmm, LabelaryRotation, ZplPreviewError } from '../../model/types';
 
 interface ZplPreviewProps {
@@ -65,7 +66,7 @@ function PreviewContent({ imageUrl, isPending, error, retryCountdown, rotation }
 export function ZplPreview(props: ZplPreviewProps) {
   const { widthMm, heightMm, dpmm, error, rotation, warningCount } = props;
   const aspectRatio = rotation % 180 ? `${heightMm} / ${widthMm}` : `${widthMm} / ${heightMm}`;
-  const [widthDots, heightDots] = [Math.round(widthMm * dpmm), Math.round(heightMm * dpmm)];
+  const [widthDots, heightDots] = [toDots(widthMm, dpmm), toDots(heightMm, dpmm)];
   const dots =
     rotation % 180 ? `${heightDots} × ${widthDots} dots` : `${widthDots} × ${heightDots} dots`;
 
