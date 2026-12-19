@@ -114,8 +114,9 @@ export function PlaygroundPage() {
     width: toDots(widthMm, dpmm),
     height: toDots(heightMm, dpmm),
   });
+  const generated = conversion.conversion;
   // 생성 이후 편집 시 problems의 line과 현재 문서 불일치. 편집기 표시 대상에서 제외
-  const isGeneratedZpl = conversion.conversion?.source.zpl === zpl;
+  const isGeneratedZpl = generated?.source.zpl === zpl;
   const editorProblems = useMemo(
     () => (isGeneratedZpl ? [...conversion.problems, ...warnings] : warnings),
     [isGeneratedZpl, conversion.problems, warnings]
@@ -228,13 +229,13 @@ export function PlaygroundPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleShortcutRef]);
 
-  const codeMeta = (file: string, code: string | undefined) => {
+  const codeMeta = (file: string, text: string | undefined) => {
     if (conversion.status === 'idle') return '';
     if (conversion.status === 'blocked') return `생성 불가, 문제 ${conversion.problems.length}개`;
     if (conversion.status === 'stale') return '변경됨';
-    return `${file}, ${code?.trimEnd().split('\n').length}줄`;
+    return `${file}, ${text?.trimEnd().split('\n').length}줄`;
   };
-  const { code } = conversion.conversion ?? {};
+  const code = generated?.code;
   const outputTabs: PanelTab<OutputTab>[] = [
     {
       id: 'preview',
@@ -255,9 +256,8 @@ export function PlaygroundPage() {
       tone: CODE_TONE[conversion.status],
     },
   ];
-  const converted = conversion.conversion;
-  const summary = converted?.result.ok
-    ? `ZPL ${converted.source.zpl.split('\n').length}줄 → 요소 ${converted.result.label.children.length}개`
+  const summary = generated?.result.ok
+    ? `ZPL ${generated.source.zpl.split('\n').length}줄 → 요소 ${generated.result.label.children.length}개`
     : '';
   const handleCodeCopy = async (text: string) => {
     const copyError = await copyText(text);
