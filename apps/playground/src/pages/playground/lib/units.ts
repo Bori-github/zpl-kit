@@ -7,3 +7,5 @@ export type LengthUnit = keyof typeof UNITS;
 
 export const fromMm = (mm: number, unit: LengthUnit) => mm / UNITS[unit].mmPerUnit;
 export const toMm = (value: number, unit: LengthUnit) => value * UNITS[unit].mmPerUnit;
+
+export const toDots = (mm: number, dpmm: number) => Math.round(mm * dpmm);

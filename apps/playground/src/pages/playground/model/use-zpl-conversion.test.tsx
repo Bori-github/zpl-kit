@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { toReactZplCode, toZplCoreCode } from './generate-code';
+import { parseZpl } from './parse-zpl';
+import { conversionStatus, convertZpl } from './use-zpl-conversion';
+
+const SOURCE = { zpl: '^XA^FO0,0^GB10,10^FS^XZ', width: 400, height: 200 };
+const BROKEN = { ...SOURCE, zpl: '^XA^B3^XZ' };
+
+describe('convertZpl', () => {
+  it('ZPL에 문제가 없으면 zpl-core, react-zpl 코드 생성', () => {
+    const result = parseZpl(SOURCE.zpl, { width: SOURCE.width, height: SOURCE.height });
+    if (!result.ok) throw new Error(JSON.stringify(result.problems));
+    expect(convertZpl(SOURCE).code).toEqual({
+      core: toZplCoreCode(result),
+      react: toReactZplCode(result),
+    });
+  });
+
+  it('ZPL에 문제가 있으면 코드 없이 문제 목록 반환', () => {
+    const conversion = convertZpl(BROKEN);
+    expect(conversion.code).toBeNull();
+    expect(conversion.result).toEqual({
+      ok: false,
+      problems: [{ line: 1, command: '^B3', message: '아직 지원하지 않는 명령입니다' }],
+    });
+  });
+});
+
+describe('conversionStatus', () => {
+  it('변환하지 않았으면 idle', () => {
+    expect(conversionStatus(null, SOURCE)).toBe('idle');
+  });
+
+  it('변환한 ZPL, 크기와 현재 값이 같으면 done', () => {
+    expect(conversionStatus(convertZpl(SOURCE), { ...SOURCE })).toBe('done');
+  });
+
+  it.each([
+    { label: 'ZPL', current: { ...SOURCE, zpl: '^XA^XZ' } },
+    { label: '너비 값', current: { ...SOURCE, width: 800 } },
+    { label: '높이 값', current: { ...SOURCE, height: 400 } },
+  ])('변환한 뒤 $label이 바뀌면 stale', ({ current }) => {
+    expect(conversionStatus(convertZpl(SOURCE), current)).toBe('stale');
+  });
+
+  it('문제가 있는 변환이면 ZPL이 바뀌어도 blocked', () => {
+    expect(conversionStatus(convertZpl(BROKEN), SOURCE)).toBe('blocked');
+  });
+});

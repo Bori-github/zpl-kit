@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
@@ -8,7 +8,10 @@ import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
+import { useZplConversion } from '../model/use-zpl-conversion';
 import { fetchLabelaryPng } from '../api/labelary';
+import { downloadBlob } from '../lib/download';
+import { toDots } from '../lib/units';
 import { sanitizeLabel, withDefaults, type LabelSettings } from '../model/label-settings';
 import {
   loadLastLabel,
@@ -30,15 +33,6 @@ import type {
   ZplPreviewError,
 } from '../model/types';
 import examples from '../config/examples.json';
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 const EXAMPLES = examples as Example[];
 const STORE_DELAY_MS = 300;
@@ -112,6 +106,15 @@ export function PlaygroundPage() {
 
   const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
+  const conversion = useZplConversion({
+    zpl,
+    width: toDots(widthMm, dpmm),
+    height: toDots(heightMm, dpmm),
+  });
+  const editorProblems = useMemo(
+    () => [...conversion.problems, ...warnings],
+    [conversion.problems, warnings]
+  );
 
   const applyLabel = (patch: Partial<LabelSettings>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
@@ -149,6 +152,7 @@ export function PlaygroundPage() {
     if (!example) return;
     const patch = sanitizeLabel(example);
     setExampleId(id);
+    conversion.reset();
     applyLabel(patch);
     schedule(toPreviewParams({ ...label, ...patch }));
   };
@@ -267,8 +271,8 @@ export function PlaygroundPage() {
             onFormat={handleFormat}
             onCopy={handleCopy}
           />
-          <ZplInput zpl={zpl} onZplChange={handleZplChange} warnings={warnings} />
-          <ProblemPanel warnings={warnings} />
+          <ZplInput zpl={zpl} onZplChange={handleZplChange} problems={editorProblems} />
+          <ProblemPanel problems={conversion.problems} warnings={warnings} />
         </section>
 
         <section aria-label="미리보기" className="flex min-w-0 flex-col">

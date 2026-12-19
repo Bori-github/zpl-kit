@@ -12,56 +12,18 @@ import {
 } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
 import { useLatestRef } from '@/shared/lib';
-import type { ZplWarning } from '../../model/types';
+import type { ZplProblem } from '../../model/parse-zpl';
+import { editorTheme } from '../editor-theme';
 import { setWarningLines, warningLinesExtension } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
 
 interface ZplInputProps {
   zpl: string;
   onZplChange: (zpl: string) => void;
-  warnings: ZplWarning[];
+  problems: ZplProblem[];
 }
 
-const editorTheme = EditorView.theme(
-  {
-    '&': {
-      height: '100%',
-      backgroundColor: 'var(--color-gray-900)',
-      color: 'var(--color-gray-200)',
-    },
-    '&.cm-focused': { outline: 'none' },
-    '.cm-scroller': { fontFamily: 'var(--font-mono)', fontSize: '14px', lineHeight: '22px' },
-    '.cm-content': { padding: '12px 0', caretColor: 'var(--color-gray-200)' },
-    '.cm-gutters': {
-      backgroundColor: 'var(--color-gray-900)',
-      color: 'var(--color-gray-600)',
-      border: 'none',
-    },
-    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'rgb(255 255 255 / 0.04)' },
-    '.cm-placeholder': { color: 'var(--color-gray-500)' },
-    '.cm-warning-line': {
-      backgroundColor: 'color-mix(in srgb, var(--color-amber-400) 10%, transparent)',
-    },
-    '.cm-gutterElement.cm-warning-line': { color: 'var(--color-amber-400)' },
-    '.cm-warning-gutter': { width: '16px' },
-    '.cm-warning-gutter .cm-gutterElement': {
-      display: 'flex',
-      alignItems: 'center',
-      paddingLeft: '8px',
-    },
-    '.cm-warning-dot': {
-      width: '6px',
-      height: '6px',
-      borderRadius: '50%',
-      backgroundColor: 'var(--color-amber-400)',
-    },
-    '.cm-lineNumbers .cm-gutterElement': { minWidth: '36px', padding: '0 14px 0 0' },
-    '.cm-line': { padding: '0' },
-  },
-  { dark: true }
-);
-
-export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
+export function ZplInput({ zpl, onZplChange, problems }: ZplInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onZplChangeRef = useLatestRef(onZplChange);
@@ -111,9 +73,9 @@ export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
 
   useEffect(() => {
     viewRef.current?.dispatch({
-      effects: setWarningLines.of([...new Set(warnings.map((w) => w.line))]),
+      effects: setWarningLines.of([...new Set(problems.map((p) => p.line))]),
     });
-  }, [warnings]);
+  }, [problems]);
 
   return (
     <div className="relative min-h-64 flex-1">
