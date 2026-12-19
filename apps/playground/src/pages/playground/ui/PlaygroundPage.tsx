@@ -39,7 +39,7 @@ import examples from '../config/examples.json';
 const EXAMPLES = examples as Example[];
 
 type OutputTab = 'preview' | 'core' | 'react';
-const CODE_TONE = { idle: 'idle', blocked: 'warn', stale: 'warn', done: 'ok' } as const;
+const CODE_TONE = { idle: 'idle', blocked: 'error', stale: 'warn', done: 'ok' } as const;
 const CODE_FILES = { core: 'label.ts', react: 'label.tsx' } as const;
 const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
@@ -233,18 +233,17 @@ export function PlaygroundPage() {
   }, [handleShortcutRef]);
 
   const codeMeta = (file: string, code: string | undefined) => {
-    if (conversion.status === 'idle') return '변환 전';
-    if (conversion.status === 'blocked')
-      return `변환 불가 · ZPL 문제 ${conversion.problems.length}개`;
-    if (conversion.status === 'stale') return '이전 ZPL 기준 · 다시 변환 필요';
-    return `${file} · ${code?.trimEnd().split('\n').length}줄`;
+    if (conversion.status === 'idle') return '';
+    if (conversion.status === 'blocked') return `생성 불가, 문제 ${conversion.problems.length}개`;
+    if (conversion.status === 'stale') return '변경됨';
+    return `${file}, ${code?.trimEnd().split('\n').length}줄`;
   };
   const { code } = conversion.conversion ?? {};
   const outputTabs: PanelTab<OutputTab>[] = [
     {
       id: 'preview',
       label: '미리보기',
-      meta: `${widthMm} × ${heightMm} mm · ${dpmm} dpmm`,
+      meta: `${widthMm} × ${heightMm} mm, ${dpmm} dpmm`,
       tone: error ? 'warn' : imageUrl ? 'ok' : 'idle',
     },
     {

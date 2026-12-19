@@ -19,7 +19,7 @@ function withKeys(problems: ZplProblem[]) {
 
 export function ProblemPanel({ problems, warnings }: ProblemPanelProps) {
   const groups = [
-    { title: '변환 문제', rows: problems },
+    { title: '해석 문제', rows: problems },
     { title: 'Labelary 경고', rows: warnings },
   ].filter((group) => group.rows.length > 0);
   if (groups.length === 0) return null;

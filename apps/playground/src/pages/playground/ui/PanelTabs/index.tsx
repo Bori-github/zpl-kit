@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { cn } from '@/shared/lib';
 
-export type TabTone = 'ok' | 'warn' | 'idle';
+export type TabTone = 'ok' | 'warn' | 'error' | 'idle';
 
 export interface PanelTab<T extends string> {
   id: T;
@@ -21,6 +21,7 @@ interface PanelTabsProps<T extends string> {
 const TONE_CLASS: Record<TabTone, string> = {
   ok: 'bg-lime-400',
   warn: 'bg-amber-400',
+  error: 'bg-red-500',
   idle: 'bg-gray-500',
 };
 
