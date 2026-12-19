@@ -122,11 +122,20 @@ function HomeExample() {
   );
 }
 
-// 기본 NavTitle은 로고 alt가 "logo"로 고정되어 직접 구성
+// 기본 NavTitle은 로고 alt가 "logo"로 고정되어 직접 구성.
+// 마크업과 클래스 이름은 @rspress/core 2.0.5 NavTitle 기준. 버전 업데이트 시 확인 필요
 const navTitle = (
   <div className="rp-nav__title">
     <Link href="/" className="rp-nav__title__link">
-      <img className="home-nav-logo" src={normalizeImagePath('/logo.svg')} alt="zpl-kit" />
+      <div className="rp-nav__title__logo">
+        <img
+          className="rp-nav__title__logo-image"
+          src={normalizeImagePath('/logo.svg')}
+          alt="@zpl-kit"
+          width={102}
+          height={22}
+        />
+      </div>
     </Link>
   </div>
 );

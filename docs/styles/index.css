@@ -49,11 +49,6 @@
   background-color: var(--rp-c-bg-mute);
 }
 
-.home-nav-logo {
-  display: block;
-  height: 22px;
-}
-
 .rp-switch-appearance,
 .rp-nav-screen-appearance,
 .rp-nav-screen-appearance + .rp-nav-screen-divider {
