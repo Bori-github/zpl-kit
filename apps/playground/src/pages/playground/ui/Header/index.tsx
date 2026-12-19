@@ -1,19 +1,13 @@
 import { useId } from 'react';
-import CommandIcon from './command.svg?react';
-import EnterIcon from './enter.svg?react';
 import LinkIcon from './link.svg?react';
 import logoUrl from './logo.svg';
-import PlayIcon from './play.svg?react';
-import { Button, CopyButton, SelectBox } from '@/shared/ui';
+import { CopyButton, SelectBox } from '@/shared/ui';
 import type { Example } from '../../model/types';
 
 interface HeaderProps {
   examples: Example[];
   exampleId: string;
   onExampleChange: (id: string) => void;
-  onPreview: () => void;
-  isPreviewDisabled: boolean;
-  retryCountdown: number;
   saveLastLabel: boolean;
   onSaveLastLabelChange: (saveLastLabel: boolean) => void;
   canShare: boolean;
@@ -25,9 +19,6 @@ export function Header({
   examples,
   exampleId,
   onExampleChange,
-  onPreview,
-  isPreviewDisabled,
-  retryCountdown,
   saveLastLabel,
   onSaveLastLabelChange,
   canShare,
@@ -100,31 +91,6 @@ export function Header({
           onCopy={onShare}
         />
       </div>
-
-      <Button
-        variant="primary"
-        data-testid="preview-button"
-        aria-label="미리보기 생성"
-        aria-keyshortcuts="Meta+Enter Control+Enter"
-        disabled={isPreviewDisabled}
-        onClick={onPreview}
-      >
-        <PlayIcon aria-hidden />
-        {retryCountdown > 0 ? `${retryCountdown}초 후 재시도` : '미리보기'}
-        <span aria-hidden className="flex gap-0.5">
-          {[
-            { name: 'command', KeyIcon: CommandIcon },
-            { name: 'enter', KeyIcon: EnterIcon },
-          ].map(({ name, KeyIcon }) => (
-            <kbd
-              key={name}
-              className="flex size-[18px] items-center justify-center rounded border border-b-2 border-current/30 bg-current/6"
-            >
-              <KeyIcon className="size-3" />
-            </kbd>
-          ))}
-        </span>
-      </Button>
     </header>
   );
 }
