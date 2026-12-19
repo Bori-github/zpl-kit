@@ -12,8 +12,6 @@ export default defineConfig({
   title: '@zpl-kit',
   description: '@zpl-kit Documentation',
   ssg: false, // LiveDemo + @zpl-kit/react-zpl SSG 시 'react' 모듈 resolve 실패. CSR 사용.
-  logo: '/logo.svg',
-  logoText: '@zpl-kit',
   head: [
     // 기본 메타
     ['meta', { name: 'keywords', content: 'ZPL, Zebra, label, react, typescript, zpl-kit' }],

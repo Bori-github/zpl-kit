@@ -49,24 +49,10 @@
   background-color: var(--rp-c-bg-mute);
 }
 
-.rp-nav__title__logo .rspress-logo {
-  height: 22px;
-}
-
 .rp-switch-appearance,
 .rp-nav-screen-appearance,
 .rp-nav-screen-appearance + .rp-nav-screen-divider {
   display: none !important;
-}
-
-/* logoText는 화면 낭독기용. 로고 이미지에 이미 이름이 있어 화면에서 숨김 */
-.rp-nav__title__link > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .rp-home-hero__subtitle {

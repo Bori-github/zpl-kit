@@ -3,6 +3,7 @@ import { normalizeImagePath } from '@rspress/core/runtime';
 import {
   Layout as BasicLayout,
   CodeBlockRuntime,
+  Link,
   PackageManagerTabs,
 } from '@rspress/core/theme-original';
 
@@ -73,6 +74,18 @@ const zpl = renderLabel({
 const EXAMPLE_OUTPUT =
   '^XA^PW400^LL200^FWN^LH0,0^CI28^CFJ,30,30^FO0,20^AJN,30,30^FB400,1,0,C,0^FDHello ZPL\\&^FS^FO77,70^BY2^BCN,80,Y,N,N,N^FDZPL-0001^FS^XZ';
 
+export function InstallTabs({ pkg }: { pkg: string }) {
+  return (
+    <PackageManagerTabs
+      command={{
+        npm: `npm install ${pkg}`,
+        yarn: `yarn add ${pkg}`,
+        pnpm: `pnpm add ${pkg}`,
+      }}
+    />
+  );
+}
+
 function HomeExample() {
   const [active, setActive] = useState(0);
   const { pkg, file, lang, code } = EXAMPLES[active];
@@ -91,13 +104,7 @@ function HomeExample() {
           </button>
         ))}
       </div>
-      <PackageManagerTabs
-        command={{
-          npm: `npm install ${pkg}`,
-          yarn: `yarn add ${pkg}`,
-          pnpm: `pnpm add ${pkg}`,
-        }}
-      />
+      <InstallTabs pkg={pkg} />
       <div className="home-example__code">
         <CodeBlockRuntime key={pkg} lang={lang} title={file} code={code} />
         <div className="home-example__output">
@@ -115,7 +122,25 @@ function HomeExample() {
   );
 }
 
-const Layout = () => <BasicLayout afterFeatures={<HomeExample />} />;
+// 기본 NavTitle은 로고 alt가 "logo"로 고정되어 직접 구성.
+// 마크업과 클래스 이름은 @rspress/core 2.0.5 NavTitle 기준. 버전 업데이트 시 확인 필요
+const navTitle = (
+  <div className="rp-nav__title">
+    <Link href="/" className="rp-nav__title__link">
+      <div className="rp-nav__title__logo">
+        <img
+          className="rp-nav__title__logo-image"
+          src={normalizeImagePath('/logo.svg')}
+          alt="@zpl-kit"
+          width={102}
+          height={22}
+        />
+      </div>
+    </Link>
+  </div>
+);
+
+const Layout = () => <BasicLayout navTitle={navTitle} afterFeatures={<HomeExample />} />;
 
 export { Layout };
 export * from '@rspress/core/theme-original';
