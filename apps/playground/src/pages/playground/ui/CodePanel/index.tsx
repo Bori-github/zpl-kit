@@ -1,5 +1,6 @@
 import CopyIcon from '../EditorToolbar/copy.svg?react';
 import DownloadIcon from '../PreviewToolbar/download.svg?react';
+import { Banner } from '../Banner';
 import { CodeView } from '../CodeView';
 import { ShortcutButton } from '../ShortcutButton';
 import { Button, CopyButton } from '@/shared/ui';
@@ -52,26 +53,11 @@ export function CodePanel(props: CodePanelProps) {
           </ShortcutButton>
         </div>
       </div>
-      {props.copyError && (
-        <p
-          role="alert"
-          className="flex items-center gap-2.5 border-b border-gray-700 bg-red-500/10 px-4 py-2 text-xs text-red-300 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none"
-        >
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-red-500" />
-          {props.copyError}
-        </p>
-      )}
+      {props.copyError && <Banner tone="error">{props.copyError}</Banner>}
       {status === 'stale' && (
-        <p
-          role="status"
-          className="flex items-center gap-2.5 border-b border-gray-700 bg-amber-400/10 px-4 py-2 text-xs text-amber-300 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none"
-        >
-          <span aria-hidden className="relative flex size-1.5 shrink-0">
-            <span className="absolute size-full animate-ping rounded-full bg-amber-400 [animation-iteration-count:2] motion-reduce:animate-none" />
-            <span className="relative size-1.5 rounded-full bg-amber-400" />
-          </span>
+        <Banner tone="warn">
           ZPL이 변경되었어요. 최신 내용을 반영하려면 코드를 다시 생성해 주세요.
-        </p>
+        </Banner>
       )}
       {code ? (
         <div
