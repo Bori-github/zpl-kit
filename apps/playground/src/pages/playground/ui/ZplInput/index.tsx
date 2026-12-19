@@ -14,16 +14,17 @@ import { useEffect, useRef } from 'react';
 import { useLatestRef } from '@/shared/lib';
 import type { ZplProblem } from '../../model/parse-zpl';
 import { editorTheme } from '../editor-theme';
-import { setWarningLines, warningLinesExtension } from './warning-lines';
+import { setWarningLines, warningLinesExtension, type LineTone } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
 
 interface ZplInputProps {
   zpl: string;
   onZplChange: (zpl: string) => void;
   problems: ZplProblem[];
+  warnings: ZplProblem[];
 }
 
-export function ZplInput({ zpl, onZplChange, problems }: ZplInputProps) {
+export function ZplInput({ zpl, onZplChange, problems, warnings }: ZplInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onZplChangeRef = useLatestRef(onZplChange);
@@ -72,10 +73,13 @@ export function ZplInput({ zpl, onZplChange, problems }: ZplInputProps) {
   }, [zpl]);
 
   useEffect(() => {
+    // 같은 줄에 problems, warnings가 모두 있으면 error로 표시
+    const tones = new Map<number, LineTone>(warnings.map((w) => [w.line, 'warn']));
+    for (const p of problems) tones.set(p.line, 'error');
     viewRef.current?.dispatch({
-      effects: setWarningLines.of([...new Set(problems.map((p) => p.line))]),
+      effects: setWarningLines.of([...tones].map(([line, tone]) => ({ line, tone }))),
     });
-  }, [problems]);
+  }, [problems, warnings]);
 
   return (
     <div className="relative min-h-64 flex-1">

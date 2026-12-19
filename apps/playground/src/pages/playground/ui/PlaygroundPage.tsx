@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
@@ -10,7 +10,7 @@ import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
-import { useZplConversion } from '../model/use-zpl-conversion';
+import { NO_PROBLEMS, useZplConversion } from '../model/use-zpl-conversion';
 import { fetchLabelaryPng } from '../api/labelary';
 import { copyText } from '../lib/clipboard';
 import { downloadBlob } from '../lib/download';
@@ -117,10 +117,7 @@ export function PlaygroundPage() {
   const generated = conversion.conversion;
   // 생성 이후 편집 시 problems의 line과 현재 문서 불일치. 편집기 표시 대상에서 제외
   const isGeneratedZpl = generated?.source.zpl === zpl;
-  const editorProblems = useMemo(
-    () => (isGeneratedZpl ? [...conversion.problems, ...warnings] : warnings),
-    [isGeneratedZpl, conversion.problems, warnings]
-  );
+  const editorProblems = isGeneratedZpl ? conversion.problems : NO_PROBLEMS;
 
   const applyLabel = (patch: Partial<LabelSettings>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
@@ -322,7 +319,12 @@ export function PlaygroundPage() {
             onFormat={handleFormat}
             onCopy={handleCopy}
           />
-          <ZplInput zpl={zpl} onZplChange={handleZplChange} problems={editorProblems} />
+          <ZplInput
+            zpl={zpl}
+            onZplChange={handleZplChange}
+            problems={editorProblems}
+            warnings={warnings}
+          />
           <ProblemPanel problems={conversion.problems} warnings={warnings} />
         </section>
 

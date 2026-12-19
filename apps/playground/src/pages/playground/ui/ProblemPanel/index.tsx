@@ -19,8 +19,8 @@ function withKeys(problems: ZplProblem[]) {
 
 export function ProblemPanel({ problems, warnings }: ProblemPanelProps) {
   const groups = [
-    { title: '해석 문제', rows: problems },
-    { title: 'Labelary 경고', rows: warnings },
+    { title: '해석 문제', rows: problems, iconClass: 'text-red-500' },
+    { title: 'Labelary 경고', rows: warnings, iconClass: 'text-amber-400' },
   ].filter((group) => group.rows.length > 0);
   if (groups.length === 0) return null;
 
@@ -38,7 +38,7 @@ export function ProblemPanel({ problems, warnings }: ProblemPanelProps) {
                 className="flex items-start gap-2.5 px-4 py-1.5 hover:bg-white/4"
               >
                 <span className="flex h-5 shrink-0 items-center">
-                  <AlertTriangleIcon aria-hidden className="text-amber-400" />
+                  <AlertTriangleIcon aria-hidden className={group.iconClass} />
                 </span>
                 <span className="shrink-0 pt-0.5 font-mono text-xs text-gray-400">
                   {problem.line}행 {problem.command}

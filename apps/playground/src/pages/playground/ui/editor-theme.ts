@@ -33,6 +33,11 @@ export const editorTheme = EditorView.theme(
       borderRadius: '50%',
       backgroundColor: 'var(--color-amber-400)',
     },
+    '.cm-error-line': {
+      backgroundColor: 'color-mix(in srgb, var(--color-red-500) 12%, transparent)',
+    },
+    '.cm-gutterElement.cm-error-line': { color: 'var(--color-red-500)' },
+    '.cm-error-dot': { backgroundColor: 'var(--color-red-500)' },
     '.cm-lineNumbers .cm-gutterElement': { minWidth: '36px', padding: '0 14px 0 0' },
     '.cm-line': { padding: '0' },
   },
