@@ -12,7 +12,7 @@ import {
 } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
 import { useLatestRef } from '@/shared/lib';
-import type { ZplWarning } from '../../model/types';
+import type { ZplProblem } from '../../model/parse-zpl';
 import { editorTheme } from '../editor-theme';
 import { setWarningLines, warningLinesExtension } from './warning-lines';
 import { zplHighlightStyle, zplLanguage } from './zpl-language';
@@ -20,10 +20,10 @@ import { zplHighlightStyle, zplLanguage } from './zpl-language';
 interface ZplInputProps {
   zpl: string;
   onZplChange: (zpl: string) => void;
-  warnings: ZplWarning[];
+  problems: ZplProblem[];
 }
 
-export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
+export function ZplInput({ zpl, onZplChange, problems }: ZplInputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onZplChangeRef = useLatestRef(onZplChange);
@@ -73,9 +73,9 @@ export function ZplInput({ zpl, onZplChange, warnings }: ZplInputProps) {
 
   useEffect(() => {
     viewRef.current?.dispatch({
-      effects: setWarningLines.of([...new Set(warnings.map((w) => w.line))]),
+      effects: setWarningLines.of([...new Set(problems.map((p) => p.line))]),
     });
-  }, [warnings]);
+  }, [problems]);
 
   return (
     <div className="relative min-h-64 flex-1">

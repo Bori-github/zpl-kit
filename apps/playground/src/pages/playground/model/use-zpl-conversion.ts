@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toReactZplCode, toZplCoreCode } from './generate-code';
-import { parseZpl, type ParseZplResult } from './parse-zpl';
+import { parseZpl, type ParseZplResult, type ZplProblem } from './parse-zpl';
 
 export interface ConversionSource {
   zpl: string;
@@ -15,6 +15,8 @@ export interface Conversion {
 }
 
 export type ConversionStatus = 'idle' | 'blocked' | 'done' | 'stale';
+
+const NO_PROBLEMS: ZplProblem[] = [];
 
 export function convertZpl(source: ConversionSource): Conversion {
   const result = parseZpl(source.zpl, { width: source.width, height: source.height });
@@ -40,7 +42,7 @@ export function useZplConversion(current: ConversionSource) {
   return {
     conversion,
     status: conversionStatus(conversion, current),
-    problems: conversion && !conversion.result.ok ? conversion.result.problems : [],
+    problems: conversion && !conversion.result.ok ? conversion.result.problems : NO_PROBLEMS,
     convert: () => setConversion(convertZpl(current)),
     reset: () => setConversion(null),
   };
