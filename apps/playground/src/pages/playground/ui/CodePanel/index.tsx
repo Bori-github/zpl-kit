@@ -14,6 +14,7 @@ interface CodePanelProps {
   canConvert: boolean;
   onConvert: () => void;
   onCopy: () => Promise<boolean>;
+  copyError: string | null;
   onSave: () => void;
 }
 
@@ -51,6 +52,15 @@ export function CodePanel(props: CodePanelProps) {
           </ShortcutButton>
         </div>
       </div>
+      {props.copyError && (
+        <p
+          role="alert"
+          className="flex items-center gap-2.5 border-b border-gray-700 bg-red-500/10 px-4 py-2 text-xs text-red-300 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none"
+        >
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-red-500" />
+          {props.copyError}
+        </p>
+      )}
       {status === 'stale' && (
         <p
           role="status"

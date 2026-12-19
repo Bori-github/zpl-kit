@@ -105,6 +105,7 @@ export function PlaygroundPage() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [isFormatting, setIsFormatting] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
+  const [codeCopyError, setCodeCopyError] = useState<string | null>(null);
 
   const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
@@ -126,6 +127,7 @@ export function PlaygroundPage() {
     if ('zpl' in patch) {
       setEditorError(null);
       setShareError(null);
+      setCodeCopyError(null);
     }
     if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
   };
@@ -257,7 +259,11 @@ export function PlaygroundPage() {
   const summary = converted?.result.ok
     ? `ZPL ${converted.source.zpl.split('\n').length}줄 → 요소 ${converted.result.label.children.length}개`
     : '';
-  const handleCodeCopy = async (text: string) => !(await copyText(text));
+  const handleCodeCopy = async (text: string) => {
+    const copyError = await copyText(text);
+    setCodeCopyError(copyError);
+    return !copyError;
+  };
 
   const panelProps = (id: OutputTab) => ({
     role: 'tabpanel',
@@ -375,6 +381,7 @@ export function PlaygroundPage() {
                 canConvert={!!zpl.trim()}
                 onConvert={conversion.convert}
                 onCopy={() => handleCodeCopy(code?.[id] ?? '')}
+                copyError={codeCopyError}
                 onSave={() => downloadBlob(new Blob([code?.[id] ?? '']), CODE_FILES[id])}
               />
             </div>
