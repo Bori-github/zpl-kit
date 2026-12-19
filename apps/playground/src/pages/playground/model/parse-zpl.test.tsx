@@ -219,17 +219,17 @@ describe('parseZpl - 검증', () => {
     {
       label: '지원하지 않는 명령',
       zpl: '^XA\n^FO0,0^B3N,N,80^FD123^FS\n^XZ',
-      problems: [{ line: 2, command: '^B3', message: '아직 지원하지 않는 명령입니다' }],
+      problems: [{ line: 2, command: '^B3', message: '아직 지원하지 않는 명령입니다.' }],
     },
     {
       label: '^XA 앞의 명령',
       zpl: '^PW100\n^XA^XZ',
-      problems: [{ line: 1, command: '^PW', message: '^XA 앞에는 명령을 둘 수 없습니다' }],
+      problems: [{ line: 1, command: '^PW', message: '^XA 앞에는 명령을 둘 수 없습니다.' }],
     },
     {
       label: '여러 라벨',
       zpl: '^XA^XZ\n^XA^XZ',
-      problems: [{ line: 2, command: '^XA', message: '라벨 여러 개는 지원하지 않습니다' }],
+      problems: [{ line: 2, command: '^XA', message: '라벨 여러 개는 지원하지 않습니다.' }],
     },
     {
       label: '첫 필드 뒤의 라벨 설정',
@@ -238,7 +238,7 @@ describe('parseZpl - 검증', () => {
         {
           line: 3,
           command: '^CF',
-          message: '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다',
+          message: '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다.',
         },
       ],
     },
@@ -246,86 +246,86 @@ describe('parseZpl - 검증', () => {
       label: '^CF 매개변수 누락',
       zpl: '^XA\n^CFA,20\n^XZ',
       problems: [
-        { line: 2, command: '^CF', message: '^CF는 글꼴, 높이, 너비를 모두 지정해야 합니다' },
+        { line: 2, command: '^CF', message: '^CF는 글꼴, 높이, 너비를 모두 지정해야 합니다.' },
       ],
     },
     {
       label: '^A 매개변수 누락',
       zpl: '^XA\n^FO0,0^A0N,20^FDA^FS\n^XZ',
-      problems: [{ line: 2, command: '^A', message: '^A는 높이와 너비를 모두 지정해야 합니다' }],
+      problems: [{ line: 2, command: '^A', message: '^A는 높이와 너비를 모두 지정해야 합니다.' }],
     },
     {
       label: '^FH로 변환한 바이트열이 UTF-8이 아닌 경우',
       zpl: '^XA\n^FO0,0^FH^FD_FF^FS\n^XZ',
-      problems: [{ line: 2, command: '^FD', message: '^FH로 변환한 바이트열이 UTF-8이 아닙니다' }],
+      problems: [{ line: 2, command: '^FD', message: '^FH로 변환한 바이트열이 UTF-8이 아닙니다.' }],
     },
     {
       label: '바코드 필드의 ^A',
       zpl: '^XA\n^FO0,0\n^A0N,50,50^BCN,50^FDABC^FS\n^XZ',
-      problems: [{ line: 3, command: '^A', message: '^A는 텍스트 필드에서만 지원합니다' }],
+      problems: [{ line: 3, command: '^A', message: '^A는 텍스트 필드에서만 지원합니다.' }],
     },
     {
       label: '그래픽 필드의 ^FB',
       zpl: '^XA\n^FO0,0^FB100,2^GB10,10^FS\n^XZ',
-      problems: [{ line: 2, command: '^FB', message: '^FB는 텍스트 필드에서만 지원합니다' }],
+      problems: [{ line: 2, command: '^FB', message: '^FB는 텍스트 필드에서만 지원합니다.' }],
     },
     {
       label: '빈 입력',
       zpl: '',
-      problems: [{ line: 1, command: '^XA', message: '^XA로 시작해야 합니다' }],
+      problems: [{ line: 1, command: '^XA', message: '^XA로 시작해야 합니다.' }],
     },
     {
       label: '^XZ 뒤의 명령',
       zpl: '^XA^XZ\n^FO0,0^GB10,10^FS',
-      problems: [{ line: 2, command: '^FO', message: '^XZ 뒤에는 명령을 둘 수 없습니다' }],
+      problems: [{ line: 2, command: '^FO', message: '^XZ 뒤에는 명령을 둘 수 없습니다.' }],
     },
     {
       label: '^FS, ^XZ 없이 끝나는 입력',
       zpl: '^XA^FO0,0^GB10,10^FS\n^FO5,5^GB10,10',
       problems: [
-        { line: 2, command: '^FO', message: '^FS로 닫지 않은 필드가 있습니다' },
-        { line: 2, command: '^XZ', message: '^XZ로 끝나야 합니다' },
+        { line: 2, command: '^FO', message: '^FS로 닫지 않은 필드가 있습니다.' },
+        { line: 2, command: '^XZ', message: '^XZ로 끝나야 합니다.' },
       ],
     },
     {
       label: '^FO 없는 필드 명령',
       zpl: '^XA\n^FDABC^FS\n^XZ',
       problems: [
-        { line: 2, command: '^FD', message: '^FO 뒤에서만 사용할 수 있습니다' },
-        { line: 2, command: '^FS', message: '^FO 없이 필드를 닫았습니다' },
+        { line: 2, command: '^FD', message: '^FO 뒤에서만 사용할 수 있습니다.' },
+        { line: 2, command: '^FS', message: '^FO 없이 필드를 닫았습니다.' },
       ],
     },
     {
       label: '^FO 없는 ^FS',
       zpl: '^XA\n^FS\n^XZ',
-      problems: [{ line: 2, command: '^FS', message: '^FO 없이 필드를 닫았습니다' }],
+      problems: [{ line: 2, command: '^FS', message: '^FO 없이 필드를 닫았습니다.' }],
     },
     {
       label: '^FS로 닫지 않은 필드',
       zpl: '^XA\n^FO0,0^FDA\n^XZ',
-      problems: [{ line: 3, command: '^XZ', message: '^FS로 닫지 않은 필드가 있습니다' }],
+      problems: [{ line: 3, command: '^XZ', message: '^FS로 닫지 않은 필드가 있습니다.' }],
     },
     {
       label: '^FO의 세 번째 매개변수',
       zpl: '^XA\n^FO0,0,1^FDA^FS\n^XZ',
       problems: [
-        { line: 2, command: '^FO', message: '세 번째 매개변수(정렬)는 지원하지 않습니다' },
+        { line: 2, command: '^FO', message: '세 번째 매개변수(정렬)는 지원하지 않습니다.' },
       ],
     },
     {
       label: '^FD 없는 텍스트 필드',
       zpl: '^XA\n^FO0,0^A0N,20,20^FS\n^XZ',
-      problems: [{ line: 2, command: '^FD', message: '^FD 데이터가 없습니다' }],
+      problems: [{ line: 2, command: '^FD', message: '^FD 데이터가 없습니다.' }],
     },
     {
       label: '빈 ^FD',
       zpl: '^XA\n^FO0,0^FD^FS\n^XZ',
-      problems: [{ line: 2, command: '^FD', message: '^FD 데이터가 없습니다' }],
+      problems: [{ line: 2, command: '^FD', message: '^FD 데이터가 없습니다.' }],
     },
     {
       label: '그래픽 필드의 ^FD',
       zpl: '^XA\n^FO0,0^GB10,10^FDA^FS\n^XZ',
-      problems: [{ line: 2, command: '^GB', message: '그래픽 필드에는 ^FD를 둘 수 없습니다' }],
+      problems: [{ line: 2, command: '^GB', message: '그래픽 필드에는 ^FD를 둘 수 없습니다.' }],
     },
     {
       label: '한 필드의 그래픽 두 개',
@@ -334,24 +334,26 @@ describe('parseZpl - 검증', () => {
         {
           line: 2,
           command: '^GC',
-          message: '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다',
+          message: '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다.',
         },
       ],
     },
     {
       label: '^GB 너비, 높이 누락',
       zpl: '^XA\n^FO0,0^GB,,3^FS\n^XZ',
-      problems: [{ line: 2, command: '^GB', message: '너비와 높이를 지정해야 합니다' }],
+      problems: [{ line: 2, command: '^GB', message: '너비와 높이를 지정해야 합니다.' }],
     },
     {
       label: '^BX 모듈 크기 누락',
       zpl: '^XA\n^FO0,0^BXN,,200^FDA^FS\n^XZ',
-      problems: [{ line: 2, command: '^BX', message: '모듈 크기를 지정해야 합니다' }],
+      problems: [{ line: 2, command: '^BX', message: '모듈 크기를 지정해야 합니다.' }],
     },
     {
       label: '^BX quality 200 외의 값',
       zpl: '^XA\n^FO0,0^BXN,4,140^FDA^FS\n^XZ',
-      problems: [{ line: 2, command: '^BX', message: 'quality 200 외의 설정은 지원하지 않습니다' }],
+      problems: [
+        { line: 2, command: '^BX', message: 'quality 200 외의 설정은 지원하지 않습니다.' },
+      ],
     },
     {
       label: '^BX 이스케이프 문자를 지정하지 않은 데이터의 _',
@@ -360,7 +362,7 @@ describe('parseZpl - 검증', () => {
         {
           line: 2,
           command: '^BX',
-          message: '_가 있는 데이터는 이스케이프 문자를 _로 지정해야 합니다',
+          message: '_가 있는 데이터는 이스케이프 문자를 _로 지정해야 합니다.',
         },
       ],
     },
@@ -368,13 +370,13 @@ describe('parseZpl - 검증', () => {
       label: '^BX __ 외의 이스케이프 시퀀스',
       zpl: '^XA\n^FO0,0^BXN,4,200,,,,_^FDA_1B^FS\n^XZ',
       problems: [
-        { line: 2, command: '^BX', message: '__ 외의 이스케이프 시퀀스는 지원하지 않습니다' },
+        { line: 2, command: '^BX', message: '__ 외의 이스케이프 시퀀스는 지원하지 않습니다.' },
       ],
     },
     {
       label: '^BQ 회전',
       zpl: '^XA\n^FO0,0^BQR,2,6^FDQA,A^FS\n^XZ',
-      problems: [{ line: 2, command: '^BQ', message: 'QR 코드는 회전을 지원하지 않습니다' }],
+      problems: [{ line: 2, command: '^BQ', message: 'QR 코드는 회전을 지원하지 않습니다.' }],
     },
     {
       label: '^BQ 데이터 형식 오류',
@@ -383,14 +385,14 @@ describe('parseZpl - 검증', () => {
         {
           line: 2,
           command: '^BQ',
-          message: '데이터는 오류 정정 수준과 A(자동 입력)로 시작해야 합니다. 예: QA,텍스트',
+          message: '데이터는 오류 정정 수준과 A(자동 입력)로 시작해야 합니다. (예: QA,텍스트)',
         },
       ],
     },
     {
       label: '^BQ 확대 배율 누락',
       zpl: '^XA\n^FO0,0^BQN,2^FDQA,A^FS\n^XZ',
-      problems: [{ line: 2, command: '^BQ', message: '확대 배율을 지정해야 합니다' }],
+      problems: [{ line: 2, command: '^BQ', message: '확대 배율을 지정해야 합니다.' }],
     },
     {
       label: 'zpl-core 범위 검사 오류',

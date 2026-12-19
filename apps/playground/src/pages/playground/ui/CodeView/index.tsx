@@ -12,6 +12,14 @@ interface CodeViewProps {
   label: string;
 }
 
+// editable(false)로 포커스 불가. 키보드 스크롤용 tabindex와 포커스 표시 추가
+const keyboardFocusTheme = EditorView.theme({
+  '.cm-content:focus-visible': {
+    outline: '2px solid var(--color-lime-400)',
+    outlineOffset: '-2px',
+  },
+});
+
 const codeHighlightStyle = HighlightStyle.define([
   { tag: [tags.keyword, tags.bool], color: 'var(--color-blue-300)' },
   { tag: tags.string, color: 'var(--color-green-300)' },
@@ -38,8 +46,9 @@ export function CodeView({ code, label }: CodeViewProps) {
           EditorView.editable.of(false),
           javascript({ jsx: true, typescript: true }),
           syntaxHighlighting(codeHighlightStyle),
-          EditorView.contentAttributes.of({ 'aria-label': label }),
+          EditorView.contentAttributes.of({ 'aria-label': label, tabindex: '0' }),
           editorTheme,
+          keyboardFocusTheme,
         ],
       }),
     });

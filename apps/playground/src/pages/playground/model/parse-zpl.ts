@@ -38,7 +38,7 @@ export type ParseZplResult =
 const LABEL_COMMANDS = ['^PW', '^LL', '^LH', '^FW', '^CI', '^CF'];
 const FIELD_COMMANDS = ['^A', '^FB', '^FR', '^FH', '^FD'];
 const KIND_COMMANDS = [...GRAPHIC_COMMANDS, '^BC', '^BE', '^BX', '^BQ'];
-const UNCLOSED_FIELD = '^FS로 닫지 않은 필드가 있습니다';
+const UNCLOSED_FIELD = '^FS로 닫지 않은 필드가 있습니다.';
 
 // ^CF 전원 투입 시 초기값(공식 문서): 글꼴 A, 높이 9, 너비 5
 const PRINTER_DEFAULT_FONT = { defaultFontName: 'A', defaultFontHeight: 9, defaultFontWidth: 5 };
@@ -82,13 +82,13 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
 
   for (const cmd of tokenize(zpl)) {
     const { code, args, raw } = cmd;
-    if (!started && code !== '^XA') problem(cmd, '^XA 앞에는 명령을 둘 수 없습니다');
+    if (!started && code !== '^XA') problem(cmd, '^XA 앞에는 명령을 둘 수 없습니다.');
     else if (ended && code !== '^XA') {
-      problem(cmd, '^XZ 뒤에는 명령을 둘 수 없습니다');
+      problem(cmd, '^XZ 뒤에는 명령을 둘 수 없습니다.');
       break;
     } else if (LABEL_COMMANDS.includes(code)) {
       if (children.length > 0 || field)
-        problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다');
+        problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다.');
       else if (code === '^PW') label.width = Number(args[0]);
       else if (code === '^LL') label.height = Number(args[0]);
       else if (code === '^LH')
@@ -98,7 +98,7 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
         hasCi = true;
         if (raw !== UTF8_ENCODING) label.encoding = args;
       } else if (args.length < 3 || args.some((a) => a === '')) {
-        problem(cmd, '^CF는 글꼴, 높이, 너비를 모두 지정해야 합니다');
+        problem(cmd, '^CF는 글꼴, 높이, 너비를 모두 지정해야 합니다.');
       } else {
         hasCf = true;
         const [name, height, width] = [args[0], Number(args[1]), Number(args[2])];
@@ -116,21 +116,21 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
         }
       }
     } else if (FIELD_COMMANDS.includes(code) || KIND_COMMANDS.includes(code)) {
-      if (!field) problem(cmd, '^FO 뒤에서만 사용할 수 있습니다');
+      if (!field) problem(cmd, '^FO 뒤에서만 사용할 수 있습니다.');
       else if (code === '^FR') field.reverse = true;
       else if (code === '^FH') field.hexIndicator = raw || '_';
       else if (code === '^FD') {
         field.data = raw;
       } else if (code === '^A') {
-        if (!args[1] || !args[2]) problem(cmd, '^A는 높이와 너비를 모두 지정해야 합니다');
+        if (!args[1] || !args[2]) problem(cmd, '^A는 높이와 너비를 모두 지정해야 합니다.');
         else field.font = cmd;
       } else if (code === '^FB') field.block = cmd;
-      else if (field.kind) problem(cmd, '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다');
+      else if (field.kind) problem(cmd, '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다.');
       else field.kind = cmd;
     } else if (code === '^XA') {
       // 두 번째 라벨부터는 해석하지 않음
       if (started) {
-        problem(cmd, '라벨 여러 개는 지원하지 않습니다');
+        problem(cmd, '라벨 여러 개는 지원하지 않습니다.');
         break;
       }
       started = true;
@@ -146,16 +146,16 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       };
     } else if (code === '^FO') {
       if (field) problem(cmd, UNCLOSED_FIELD);
-      if (args[2]) problem(cmd, '세 번째 매개변수(정렬)는 지원하지 않습니다');
+      if (args[2]) problem(cmd, '세 번째 매개변수(정렬)는 지원하지 않습니다.');
       field = { line: cmd.line, x: Number(args[0] || 0), y: Number(args[1] || 0) };
     } else if (code === '^FS') {
       if (!field) {
-        problem(cmd, '^FO 없이 필드를 닫았습니다');
+        problem(cmd, '^FO 없이 필드를 닫았습니다.');
         continue;
       }
       const textOnly = field.kind && (field.font ?? field.block);
       if (textOnly) {
-        problem(textOnly, `${textOnly.code}는 텍스트 필드에서만 지원합니다`);
+        problem(textOnly, `${textOnly.code}는 텍스트 필드에서만 지원합니다.`);
         field = undefined;
         continue;
       }
@@ -167,12 +167,16 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
         childCommands.push(location);
       }
       field = undefined;
-    } else problem(cmd, '아직 지원하지 않는 명령입니다');
+    } else problem(cmd, '아직 지원하지 않는 명령입니다.');
   }
-  if (!started) problems.push({ line: 1, command: '^XA', message: '^XA로 시작해야 합니다' });
+  if (!started) problems.push({ line: 1, command: '^XA', message: '^XA로 시작해야 합니다.' });
   else if (!ended) {
     if (field) problems.push({ line: field.line, command: '^FO', message: UNCLOSED_FIELD });
-    problems.push({ line: zpl.split('\n').length, command: '^XZ', message: '^XZ로 끝나야 합니다' });
+    problems.push({
+      line: zpl.split('\n').length,
+      command: '^XZ',
+      message: '^XZ로 끝나야 합니다.',
+    });
   }
   if (problems.length > 0) return { ok: false, problems };
 

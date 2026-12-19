@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLatestRef } from '@/shared/lib';
 import { EditorToolbar } from './EditorToolbar';
 import { Header } from './Header';
@@ -10,8 +10,9 @@ import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
 import { ZplPreview } from './ZplPreview';
 import { useZplPreview } from '../model/use-zpl-preview';
-import { useZplConversion } from '../model/use-zpl-conversion';
+import { NO_PROBLEMS, useZplConversion } from '../model/use-zpl-conversion';
 import { fetchLabelaryPng } from '../api/labelary';
+import { copyText } from '../lib/clipboard';
 import { downloadBlob } from '../lib/download';
 import { toDots } from '../lib/units';
 import { sanitizeLabel, withDefaults, type LabelSettings } from '../model/label-settings';
@@ -86,18 +87,13 @@ export function PlaygroundPage() {
     const url = buildShareUrl(label);
     if (url.length > SHARE_URL_MAX_LENGTH) {
       setShareError(
-        `링크가 너무 깁니다 (${url.length.toLocaleString()}자, 최대 ${SHARE_URL_MAX_LENGTH.toLocaleString()}자)`
+        `링크가 너무 깁니다. (${url.length.toLocaleString()}자, 최대 ${SHARE_URL_MAX_LENGTH.toLocaleString()}자)`
       );
       return false;
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      setShareError(null);
-      return true;
-    } catch {
-      setShareError('복사 실패: 브라우저가 클립보드 접근을 허용하지 않습니다');
-      return false;
-    }
+    const copyError = await copyText(url);
+    setShareError(copyError);
+    return !copyError;
   };
 
   const handleSaveLastLabelChange = (value: boolean) => {
@@ -109,6 +105,7 @@ export function PlaygroundPage() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [isFormatting, setIsFormatting] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
+  const [codeCopyError, setCodeCopyError] = useState<string | null>(null);
 
   const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
     useZplPreview();
@@ -117,12 +114,10 @@ export function PlaygroundPage() {
     width: toDots(widthMm, dpmm),
     height: toDots(heightMm, dpmm),
   });
+  const generated = conversion.conversion;
   // 생성 이후 편집 시 problems의 line과 현재 문서 불일치. 편집기 표시 대상에서 제외
-  const isGeneratedZpl = conversion.conversion?.source.zpl === zpl;
-  const editorProblems = useMemo(
-    () => (isGeneratedZpl ? [...conversion.problems, ...warnings] : warnings),
-    [isGeneratedZpl, conversion.problems, warnings]
-  );
+  const isGeneratedZpl = generated?.source.zpl === zpl;
+  const editorProblems = isGeneratedZpl ? conversion.problems : NO_PROBLEMS;
 
   const applyLabel = (patch: Partial<LabelSettings>) => {
     setLabel((prev) => ({ ...prev, ...patch }));
@@ -130,6 +125,7 @@ export function PlaygroundPage() {
     if ('zpl' in patch) {
       setEditorError(null);
       setShareError(null);
+      setCodeCopyError(null);
     }
     if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
   };
@@ -183,13 +179,13 @@ export function PlaygroundPage() {
       );
       const formatted = (await blob.text()).trimEnd();
       if (zplRef.current !== zpl) {
-        setEditorError('포맷하는 동안 내용이 바뀌어 결과를 적용하지 않았습니다');
+        setEditorError('포맷하는 동안 내용이 바뀌어 결과를 적용하지 않았습니다.');
         return;
       }
       handleZplChange(formatted);
     } catch (e) {
       setEditorError(
-        `포맷 실패: ${(e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다'}`
+        `포맷 실패: ${(e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다.'}`
       );
     } finally {
       setIsFormatting(false);
@@ -197,14 +193,9 @@ export function PlaygroundPage() {
   };
 
   const handleCopy = async () => {
-    setEditorError(null);
-    try {
-      await navigator.clipboard.writeText(zpl);
-      return true;
-    } catch {
-      setEditorError('복사 실패: 브라우저가 클립보드 접근을 허용하지 않습니다');
-      return false;
-    }
+    const copyError = await copyText(zpl);
+    setEditorError(copyError);
+    return !copyError;
   };
 
   const handlePreview = () => trigger(toPreviewParams(label));
@@ -235,13 +226,13 @@ export function PlaygroundPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleShortcutRef]);
 
-  const codeMeta = (file: string, code: string | undefined) => {
+  const codeMeta = (file: string, text: string | undefined) => {
     if (conversion.status === 'idle') return '';
     if (conversion.status === 'blocked') return `생성 불가, 문제 ${conversion.problems.length}개`;
     if (conversion.status === 'stale') return '변경됨';
-    return `${file}, ${code?.trimEnd().split('\n').length}줄`;
+    return `${file}, ${text?.trimEnd().split('\n').length}줄`;
   };
-  const { code } = conversion.conversion ?? {};
+  const code = generated?.code;
   const outputTabs: PanelTab<OutputTab>[] = [
     {
       id: 'preview',
@@ -262,17 +253,13 @@ export function PlaygroundPage() {
       tone: CODE_TONE[conversion.status],
     },
   ];
-  const converted = conversion.conversion;
-  const summary = converted?.result.ok
-    ? `ZPL ${converted.source.zpl.split('\n').length}줄 → 요소 ${converted.result.label.children.length}개`
+  const summary = generated?.result.ok
+    ? `ZPL ${generated.source.zpl.split('\n').length}줄 → 요소 ${generated.result.label.children.length}개`
     : '';
   const handleCodeCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return false;
-    }
+    const copyError = await copyText(text);
+    setCodeCopyError(copyError);
+    return !copyError;
   };
 
   const panelProps = (id: OutputTab) => ({
@@ -299,7 +286,7 @@ export function PlaygroundPage() {
       const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
-      setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다');
+      setDownloadError((e as ZplPreviewError).message ?? '네트워크 오류가 발생했습니다.');
     } finally {
       setIsDownloading(false);
     }
@@ -332,7 +319,12 @@ export function PlaygroundPage() {
             onFormat={handleFormat}
             onCopy={handleCopy}
           />
-          <ZplInput zpl={zpl} onZplChange={handleZplChange} problems={editorProblems} />
+          <ZplInput
+            zpl={zpl}
+            onZplChange={handleZplChange}
+            problems={editorProblems}
+            warnings={warnings}
+          />
           <ProblemPanel problems={conversion.problems} warnings={warnings} />
         </section>
 
@@ -391,6 +383,7 @@ export function PlaygroundPage() {
                 canConvert={!!zpl.trim()}
                 onConvert={conversion.convert}
                 onCopy={() => handleCodeCopy(code?.[id] ?? '')}
+                copyError={codeCopyError}
                 onSave={() => downloadBlob(new Blob([code?.[id] ?? '']), CODE_FILES[id])}
               />
             </div>
@@ -400,8 +393,7 @@ export function PlaygroundPage() {
 
       <footer className="border-t border-gray-750 bg-gray-900 px-5 py-1.5 font-mono text-xs text-gray-500">
         ZPL 데이터는 미리보기 생성을 위해 Labelary(labelary.com)로 전송되며 최대 60일간 보존될 수
-        있습니다. 공유 링크에는 ZPL 내용이 그대로 담깁니다. 코드 생성은 브라우저 안에서만
-        실행됩니다.
+        있어요. 공유 링크에는 ZPL 내용이 그대로 담겨요.
       </footer>
     </div>
   );

@@ -86,7 +86,7 @@ export function Header({
         <CopyButton
           label="공유"
           icon={<LinkIcon />}
-          copiedMessage="공유 링크를 복사했습니다"
+          copiedMessage="공유 링크를 복사했어요."
           disabled={!canShare}
           onCopy={onShare}
         />

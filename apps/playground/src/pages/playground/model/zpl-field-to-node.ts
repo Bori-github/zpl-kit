@@ -81,14 +81,14 @@ export function buildNode(
       ? decodeHex(field.data, field.hexIndicator)
       : field.data;
   if (field.data !== undefined && text === undefined)
-    return '^FH로 변환한 바이트열이 UTF-8이 아닙니다';
+    return '^FH로 변환한 바이트열이 UTF-8이 아닙니다.';
   const [o, ...p] = kind?.args ?? [];
   const n = p.map(toInt);
   const fieldOrientation = (o || undefined) as 'N' | undefined;
   const moduleWidth = unless(barcode.moduleWidth, 2);
 
   if (kind && GRAPHIC_COMMANDS.includes(kind.code)) {
-    if (text !== undefined) return '그래픽 필드에는 ^FD를 둘 수 없습니다';
+    if (text !== undefined) return '그래픽 필드에는 ^FD를 둘 수 없습니다.';
     const [a, b, c, d, e] = kind.args;
     if (kind.code === '^GC') {
       return {
@@ -101,7 +101,7 @@ export function buildNode(
         }),
       };
     }
-    if (!a || !b) return '너비와 높이를 지정해야 합니다';
+    if (!a || !b) return '너비와 높이를 지정해야 합니다.';
     const size = {
       width: Number(a),
       height: Number(b),
@@ -116,7 +116,7 @@ export function buildNode(
     return { type: 'diagonalLine', props: defined({ ...start, ...size, orientation }) };
   }
 
-  if (!text) return '^FD 데이터가 없습니다';
+  if (!text) return '^FD 데이터가 없습니다.';
   // ^BC, ^BE 공통 매개변수: o, h, f(해석 줄), g(해석 줄 위치)
   const linear = {
     ...start,
@@ -137,16 +137,16 @@ export function buildNode(
     case '^BE':
       return { type: 'ean13', props: defined(linear) };
     case '^BX': {
-      if (!n[0]) return '모듈 크기를 지정해야 합니다';
+      if (!n[0]) return '모듈 크기를 지정해야 합니다.';
       if (p[1] !== '200' || p[2] || p[3] || p[4] || p[6]) {
-        return 'quality 200 외의 설정은 지원하지 않습니다';
+        return 'quality 200 외의 설정은 지원하지 않습니다.';
       }
       // quality 200 이스케이프 문자는 펌웨어에 따라 _ 또는 ~. g=_ 지정 시에만 해석. __ 복원은 zpl-core renderDataMatrix의 역변환
       if (p[5] !== '_' && text.includes('_')) {
-        return '_가 있는 데이터는 이스케이프 문자를 _로 지정해야 합니다';
+        return '_가 있는 데이터는 이스케이프 문자를 _로 지정해야 합니다.';
       }
       if (text.replace(/__/g, '').includes('_'))
-        return '__ 외의 이스케이프 시퀀스는 지원하지 않습니다';
+        return '__ 외의 이스케이프 시퀀스는 지원하지 않습니다.';
       return {
         type: 'dataMatrix',
         props: defined({
@@ -158,10 +158,11 @@ export function buildNode(
       };
     }
     case '^BQ': {
-      if (o && o !== ORIENTATION.NO_ROTATION) return 'QR 코드는 회전을 지원하지 않습니다';
+      if (o && o !== ORIENTATION.NO_ROTATION) return 'QR 코드는 회전을 지원하지 않습니다.';
       const match = /^([HQML])A,(.*)$/s.exec(text);
-      if (!match) return '데이터는 오류 정정 수준과 A(자동 입력)로 시작해야 합니다. 예: QA,텍스트';
-      if (n[1] === undefined) return '확대 배율을 지정해야 합니다';
+      if (!match)
+        return '데이터는 오류 정정 수준과 A(자동 입력)로 시작해야 합니다. (예: QA,텍스트)';
+      if (n[1] === undefined) return '확대 배율을 지정해야 합니다.';
       return {
         type: 'qrCode',
         props: defined({

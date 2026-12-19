@@ -14,6 +14,11 @@ export const LABEL_MIN_MM = 1;
 export const LABEL_MAX_MM = 381;
 export const DPMM_VALUES: readonly LabelaryDpmm[] = [6, 8, 12, 24];
 
+const NETWORK_ERROR: ZplPreviewError = {
+  code: 'NETWORK',
+  message: '네트워크 오류가 발생했습니다.',
+};
+
 const labelaryClient = axios.create({
   baseURL: 'https://api.labelary.com/v1/printers',
   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -41,26 +46,26 @@ export async function fetchLabelaryPng(
   const { zpl, widthMm, heightMm, dpmm, quality, rotation, lint, format } = params;
 
   if (!zpl.trim()) {
-    const err: ZplPreviewError = { code: 'EMPTY_ZPL', message: 'ZPL을 입력해 주세요' };
+    const err: ZplPreviewError = { code: 'EMPTY_ZPL', message: 'ZPL을 입력해 주세요.' };
     throw err;
   }
 
   const bytes = new TextEncoder().encode(zpl);
   if (bytes.length > 1024 * 1024) {
-    const err: ZplPreviewError = { code: 'BAD_REQUEST', message: 'ZPL 크기가 1MB를 초과합니다' };
+    const err: ZplPreviewError = { code: 'BAD_REQUEST', message: 'ZPL 크기가 1MB를 초과합니다.' };
     throw err;
   }
 
   if (!isValidSizeMm(widthMm) || !isValidSizeMm(heightMm)) {
     const err: ZplPreviewError = {
       code: 'BAD_REQUEST',
-      message: `라벨 크기가 유효하지 않습니다 (${LABEL_MIN_MM}~${LABEL_MAX_MM}mm)`,
+      message: `라벨 크기가 유효하지 않습니다. (${LABEL_MIN_MM}~${LABEL_MAX_MM}mm)`,
     };
     throw err;
   }
 
   if (!isValidDpmm(dpmm)) {
-    const err: ZplPreviewError = { code: 'BAD_REQUEST', message: '잘못된 dpmm 값입니다' };
+    const err: ZplPreviewError = { code: 'BAD_REQUEST', message: '잘못된 dpmm 값입니다.' };
     throw err;
   }
 
@@ -86,6 +91,8 @@ export async function fetchLabelaryPng(
 
     if (isAxiosError(e)) {
       if (e.code === 'ECONNABORTED') throw e;
+      // 응답 없음: 서버에 도달하지 못한 네트워크 오류
+      if (!e.response) throw NETWORK_ERROR;
 
       const status = e.response?.status;
 
@@ -95,13 +102,13 @@ export async function fetchLabelaryPng(
         );
         const err: ZplPreviewError = {
           code: 'RATE_LIMIT',
-          message: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요',
+          message: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
           retryAfterSeconds,
         };
         throw err;
       }
 
-      let message = `오류가 발생했습니다 (HTTP ${status})`;
+      let message = `오류가 발생했습니다. (HTTP ${status})`;
       const data: unknown = e.response?.data;
       if (data instanceof Blob) {
         try {
@@ -115,7 +122,6 @@ export async function fetchLabelaryPng(
       throw err;
     }
 
-    const err: ZplPreviewError = { code: 'NETWORK', message: '네트워크 오류가 발생했습니다' };
-    throw err;
+    throw NETWORK_ERROR;
   }
 }

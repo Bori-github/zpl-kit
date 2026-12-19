@@ -16,7 +16,7 @@ export interface Conversion {
 
 export type ConversionStatus = 'idle' | 'blocked' | 'done' | 'stale';
 
-const NO_PROBLEMS: ZplProblem[] = [];
+export const NO_PROBLEMS: ZplProblem[] = [];
 
 export function convertZpl(source: ConversionSource): Conversion {
   const result = parseZpl(source.zpl, { width: source.width, height: source.height });
