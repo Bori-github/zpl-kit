@@ -55,31 +55,40 @@ describe('Line', () => {
   describe('renderLine - 검증', () => {
     it('length가 1 미만이면 에러 throw', () => {
       expect(() => renderLine({ length: 0, direction: 'horizontal' })).toThrow(
-        'length는 1 이상이어야 합니다'
+        'length는 1~32000 사이여야 합니다'
       );
     });
 
     it('length가 음수이면 에러 throw', () => {
       expect(() => renderLine({ length: -10, direction: 'vertical' })).toThrow(
-        'length는 1 이상이어야 합니다'
+        'length는 1~32000 사이여야 합니다'
       );
     });
 
     it('thickness가 1 미만이면 에러 throw', () => {
       expect(() => renderLine({ length: 100, direction: 'horizontal', thickness: 0 })).toThrow(
-        'thickness는 1 이상이어야 합니다'
+        'thickness는 1~32000 사이여야 합니다'
       );
     });
 
     it('length가 NaN이면 에러 throw', () => {
       expect(() => renderLine({ length: NaN, direction: 'horizontal' })).toThrow(
-        'renderLine: length는 1 이상이어야 합니다. (length=NaN)'
+        'renderLine: length는 1~32000 사이여야 합니다. (length=NaN)'
       );
     });
 
     it('length가 Infinity이면 에러 throw', () => {
       expect(() => renderLine({ length: Infinity, direction: 'horizontal' })).toThrow(
-        'renderLine: length는 1 이상이어야 합니다. (length=Infinity)'
+        'renderLine: length는 1~32000 사이여야 합니다. (length=Infinity)'
+      );
+    });
+
+    it('length, thickness가 32000을 넘으면 에러 throw', () => {
+      expect(() => renderLine({ length: 32001, direction: 'horizontal' })).toThrow(
+        'renderLine: length는 1~32000 사이여야 합니다. (length=32001)'
+      );
+      expect(() => renderLine({ length: 100, direction: 'vertical', thickness: 32001 })).toThrow(
+        'renderLine: thickness는 1~32000 사이여야 합니다. (thickness=32001)'
       );
     });
 
