@@ -1,4 +1,4 @@
-/** ZPL 좌표, 크기 매개변수의 공통 상한 (`^FO`, `^LH`, `^LL`, `^A`, `^CF`) */
+/** ZPL 좌표, 크기 매개변수의 공통 상한 */
 export const MAX_DOTS = 32000;
 
 export function isInRange(value: number, min: number, max = Infinity): boolean {

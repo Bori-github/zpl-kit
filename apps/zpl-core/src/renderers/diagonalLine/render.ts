@@ -1,5 +1,5 @@
 import { COLOR } from '../../shared/constants';
-import { assertInRange, isInRange } from '../../shared/utils/assertInRange';
+import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { graphicDiagonal } from './commands';
 import { DIAGONAL_ORIENTATION } from './constants';
@@ -17,12 +17,9 @@ export function renderDiagonalLine(props: DiagonalLineCoreProps): string {
     lineColor = COLOR.BLACK,
   } = props;
 
-  if (!isInRange(width, DIAGONAL_MIN) || !isInRange(height, DIAGONAL_MIN)) {
-    throw new Error(
-      `renderDiagonalLine: width와 height는 ${DIAGONAL_MIN} 이상이어야 합니다. (width=${width}, height=${height})`
-    );
-  }
-  assertInRange('renderDiagonalLine', 'thickness', thickness, MIN_THICKNESS);
+  assertInRange('renderDiagonalLine', 'width', width, DIAGONAL_MIN, MAX_DOTS);
+  assertInRange('renderDiagonalLine', 'height', height, DIAGONAL_MIN, MAX_DOTS);
+  assertInRange('renderDiagonalLine', 'thickness', thickness, MIN_THICKNESS, MAX_DOTS);
 
   return (
     renderFieldStart('renderDiagonalLine', props) +

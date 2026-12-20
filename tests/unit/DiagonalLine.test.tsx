@@ -43,34 +43,46 @@ describe('DiagonalLine', () => {
   describe('renderDiagonalLine - 검증', () => {
     it('width가 3 미만이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: 2, height: 30 })).toThrow(
-        'width와 height는 3 이상이어야 합니다'
+        'width는 3~32000 사이여야 합니다'
       );
     });
 
     it('height가 3 미만이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: 30, height: 2 })).toThrow(
-        'width와 height는 3 이상이어야 합니다'
+        'height는 3~32000 사이여야 합니다'
       );
     });
 
     it('thickness가 1 미만이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: 30, height: 30, thickness: 0 })).toThrow(
-        'thickness는 1 이상이어야 합니다'
+        'thickness는 1~32000 사이여야 합니다'
       );
     });
 
     it('width, thickness가 NaN이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: NaN, height: 30 })).toThrow(
-        'width와 height는 3 이상이어야 합니다'
+        'width는 3~32000 사이여야 합니다'
       );
       expect(() => renderDiagonalLine({ width: 30, height: 30, thickness: NaN })).toThrow(
-        'renderDiagonalLine: thickness는 1 이상이어야 합니다. (thickness=NaN)'
+        'renderDiagonalLine: thickness는 1~32000 사이여야 합니다. (thickness=NaN)'
+      );
+    });
+
+    it('width, height, thickness가 32000을 넘으면 에러 throw', () => {
+      expect(() => renderDiagonalLine({ width: 32001, height: 30 })).toThrow(
+        'renderDiagonalLine: width는 3~32000 사이여야 합니다. (width=32001)'
+      );
+      expect(() => renderDiagonalLine({ width: 30, height: 32001 })).toThrow(
+        'renderDiagonalLine: height는 3~32000 사이여야 합니다. (height=32001)'
+      );
+      expect(() => renderDiagonalLine({ width: 30, height: 30, thickness: 32001 })).toThrow(
+        'renderDiagonalLine: thickness는 1~32000 사이여야 합니다. (thickness=32001)'
       );
     });
 
     it('width가 Infinity이면 에러 throw', () => {
       expect(() => renderDiagonalLine({ width: Infinity, height: 30 })).toThrow(
-        'width와 height는 3 이상이어야 합니다'
+        'width는 3~32000 사이여야 합니다'
       );
     });
 
