@@ -11,13 +11,13 @@ import {
   printWidth,
   startFormat,
 } from './commands';
-import { DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, UTF8_ENCODING } from './constants';
+import { DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE } from './constants';
 import type { LabelRootNode } from './node';
 import { renderChildren } from './node';
 import type { LabelCoreProps } from './types';
 
 export function renderLabel(node: LabelRootNode): string {
-  const { width, height, encoding = [UTF8_ENCODING] } = node.props;
+  const { width, height, encoding } = node.props;
   const offsetX = node.props.offsetX ?? 0;
   const offsetY = node.props.offsetY ?? 0;
 
