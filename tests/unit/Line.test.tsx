@@ -92,6 +92,12 @@ describe('Line', () => {
       );
     });
 
+    it('length가 thickness보다 작으면 에러 throw', () => {
+      expect(() => renderLine({ length: 2, direction: 'horizontal', thickness: 10 })).toThrow(
+        'renderLine: length는 10~32000 사이여야 합니다. (length=2)'
+      );
+    });
+
     it('fieldOriginX가 0~32000 밖이면 에러 throw', () => {
       expect(() => renderLine({ length: 10, direction: 'horizontal', fieldOriginX: -5 })).toThrow(
         'renderLine: fieldOriginX는 0~32000 사이여야 합니다. (fieldOriginX=-5)'
