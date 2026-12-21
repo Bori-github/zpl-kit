@@ -4,10 +4,10 @@
 
 `tests/`는 `@zpl-kit/zpl-core`와 `@zpl-kit/react-zpl`의 테스트를 관리하는 패키지다. 모든 테스트는 Vitest `node` 환경에서 실행한다.
 
-| 구분      | 검증 대상                                                    | 검증 방법                                          |
-| --------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| zpl-core  | 렌더러(`renderCircle`, `renderText`), 명령 함수(`barcodeQR`) | 반환된 ZPL 문자열 비교                             |
-| react-zpl | 컴포넌트 `displayName`, `ZplLabel.print`                     | `createElement`로 만든 React 트리의 변환 결과 비교 |
+| 구분      | 검증 대상                                                       | 검증 방법                                          |
+| --------- | --------------------------------------------------------------- | -------------------------------------------------- |
+| zpl-core  | 렌더러(`renderCircle`, `renderText`), 명령 함수(`barcodeQR`)    | 반환된 ZPL 문자열 비교                             |
+| react-zpl | 컴포넌트 `displayName`, `ZplLabel.print`, `ZplLabel.printAsync` | `createElement`로 만든 React 트리의 변환 결과 비교 |
 
 ## 실행 방법
 
@@ -89,7 +89,7 @@ describe('Circle', () => {
 
 - 명령, 유틸 테스트는 `describe` 하나로 구성
 - 정상 동작 블록은 경우별로 분리 가능. 예: `renderLine - 수평선`, `renderLine - 수직선`
-- `ZplLabel`은 `renderLabel`, `print` 두 블록으로 구성
+- `ZplLabel`은 `renderLabel`, `print`, `printAsync` 세 블록으로 구성
 
 ### React 트리 변환 검증 위치
 
