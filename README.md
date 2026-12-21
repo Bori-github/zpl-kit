@@ -37,9 +37,6 @@ zpl-kit/
 │   ├── react-zpl/     # @zpl-kit/react-zpl
 │   ├── zpl-core/      # @zpl-kit/zpl-core
 │   └── playground/    # ZPL 플레이그라운드 웹
-├── demos/
-│   ├── web/
-│   └── electron/
 ├── docs/              # 문서 (Rspress)
 └── tests/
 ```
@@ -51,9 +48,7 @@ zpl-kit/
 
 ```sh
 pnpm dev            # apps/* 개발
-pnpm demo:web       # 웹 데모
-pnpm demo:electron  # Electron 데모
-pnpm build          # zpl-core → 기타 apps, demos (docs 제외)
+pnpm build          # zpl-core → 기타 apps (docs 제외)
 pnpm test           # Vitest
 pnpm lint / pnpm format
 pnpm docs:dev       # 문서 (포트 8000)

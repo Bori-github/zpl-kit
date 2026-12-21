@@ -12,7 +12,6 @@
 - [ ] `apps/zpl-core` — 렌더링 코어 (npm 공개)
 - [ ] `apps/react-zpl` — React 어댑터 (npm 공개)
 - [ ] `apps/playground` — 플레이그라운드 웹 (Vercel 배포)
-- [ ] `demos` — 웹, Electron 데모
 - [ ] `docs` — 문서 사이트 (GitHub Pages)
 - [ ] `tests`
 - [ ] CI, 툴링, 설정

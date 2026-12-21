@@ -11,8 +11,6 @@ export default {
         'zpl-core',
         'react-zpl',
         'playground',
-        'demo-web',
-        'demo-electron',
         'docs',
         'tests',
         'ci',

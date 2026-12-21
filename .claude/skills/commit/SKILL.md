@@ -35,7 +35,6 @@ scope는 변경 대상 워크스페이스 또는 영역이다. 변경이 여러 
 | ------------------------------------ | ----------------------------- |
 | `zpl-core`, `react-zpl`              | `apps/` 공개 패키지           |
 | `playground`                         | `apps/playground`             |
-| `demo-web`, `demo-electron`          | `demos/`                      |
 | `docs`                               | `docs/` 문서 사이트           |
 | `tests`                              | `tests/`                      |
 | `ci`, `release`, `github`, `scripts` | 워크플로, 릴리즈, 저장소 설정 |
