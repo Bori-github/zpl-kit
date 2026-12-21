@@ -48,6 +48,38 @@ ZplLabel.print(element: ReactElement<ZplLabelProps>): string
 
 `element`는 반드시 `<ZplLabel ...>` 루트여야 합니다.
 
+## ZplLabel.printAsync()
+
+비동기 컴포넌트를 포함한 JSX 트리를 ZPL 문자열로 변환하는 정적 메서드입니다.
+
+```ts
+ZplLabel.printAsync(element: ReactElement<ZplLabelProps>): Promise<string>
+```
+
+```tsx
+import { ZplLabel, Text } from '@zpl-kit/react-zpl';
+
+const Price = async ({ id }: { id: number }) => {
+  const price = await fetchPrice(id);
+  return (
+    <Text fieldOriginX={10} fieldOriginY={10}>
+      {price}원
+    </Text>
+  );
+};
+
+const zpl = await ZplLabel.printAsync(
+  <ZplLabel width={400} height={200}>
+    <Price id={1} />
+  </ZplLabel>
+);
+```
+
+- 형제 컴포넌트는 병렬로 변환하며, 일반 컴포넌트와 비동기 컴포넌트가 섞여 있어도 선언한 순서를 유지합니다.
+- 비동기 컴포넌트에서 에러가 발생하면 `printAsync()`도 동일한 에러로 실패합니다.
+- 비동기 컴포넌트가 포함된 트리에서 `print()`를 호출하면 에러가 발생합니다. `printAsync()`를 사용하세요.
+- JSX에서 비동기 컴포넌트를 사용하려면 `@types/react` 19 이상이 필요합니다. 18에서는 `'Price' cannot be used as a JSX component` 타입 에러가 발생합니다.
+
 ## 관련 문서
 
 - `@zpl-kit/zpl-core`: [renderLabel](/guide/zpl-core-api/render-label)
