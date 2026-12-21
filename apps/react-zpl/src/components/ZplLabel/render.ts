@@ -1,4 +1,4 @@
-import type { ComponentClass, FunctionComponent, ReactElement, ReactNode } from 'react';
+import type { ComponentClass, ReactElement, ReactNode } from 'react';
 import { Children } from 'react';
 
 /**
@@ -27,15 +27,17 @@ import { Children } from 'react';
  */
 export const renderReactElement = (element: ReactElement): ReactNode[] => {
   let rendered: ReactNode | ReactNode[] = [];
+  const props = element.props as { children?: ReactNode };
 
   if (typeof element.type === 'function') {
     const isClassComponent = !!element.type.prototype && !!element.type.prototype.isReactComponent;
 
+    // print()가 동기 함수이므로 async 컴포넌트(Promise 반환)를 지원하지 않음
     rendered = isClassComponent
-      ? new (element.type as ComponentClass)(element.props).render()
-      : (element.type as FunctionComponent)(element.props);
-  } else if (element.props.children) {
-    rendered = element.props.children;
+      ? new (element.type as ComponentClass)(props).render()
+      : (element.type as (props: object) => ReactNode)(props);
+  } else if (props.children) {
+    rendered = props.children;
   }
 
   return Children.toArray(rendered);

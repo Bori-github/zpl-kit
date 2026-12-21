@@ -10,7 +10,7 @@ export interface ZplLabelProps extends LabelCoreProps, PropsWithChildren {}
 export interface ZplElement<Props = unknown> {
   displayName: string;
 
-  (props: Props): JSX.Element;
+  (props: Props): ReactElement;
 
   print: (element: ReactElement<Props>) => string;
 }
