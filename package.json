@@ -13,9 +13,7 @@
   "packageManager": "pnpm@10.29.2",
   "scripts": {
     "dev": "pnpm --filter './apps/*' dev",
-    "demo:web": "pnpm --filter './demos/web' dev",
-    "demo:electron": "pnpm --filter './demos/electron' dev",
-    "build": "pnpm --filter @zpl-kit/zpl-core build && pnpm --filter './apps/*' --filter '!@zpl-kit/zpl-core' build && pnpm --filter './demos/*' build",
+    "build": "pnpm --filter @zpl-kit/zpl-core build && pnpm --filter './apps/*' --filter '!@zpl-kit/zpl-core' build",
     "build:libs": "pnpm --filter @zpl-kit/zpl-core build && pnpm --filter @zpl-kit/react-zpl build",
     "test": "pnpm --filter @zpl-kit/tests --filter @zpl-kit/playground test",
     "test:watch": "pnpm --filter @zpl-kit/tests test:watch",
@@ -44,7 +42,6 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "electron",
       "esbuild",
       "lefthook"
     ]
