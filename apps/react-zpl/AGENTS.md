@@ -22,7 +22,7 @@
 ## 컴포넌트 추가 절차
 
 1. `src/components/<이름>/`에 컴포넌트 파일과 `types.ts` 추가
-2. 컴포넌트 반환 타입을 `ReactElement`로 명시: 생략 시 `.d.ts`가 `react/jsx-runtime`의 `JSX`를 참조해 `@types/react` 18.2.6 미만에서 오류 발생
+2. 컴포넌트 반환 타입을 `ReactElement`로 명시: 생략 시 `.d.ts`가 `react/jsx-runtime`의 `JSX`를 참조해 `@types/react` 18.2.6 미만에서 에러 발생
 3. 컴포넌트에 `displayName` 지정, `registerToNode`로 변환 함수 등록
 4. `src/components/index.ts`에서 컴포넌트와 Props를 이름 지정 방식으로 export
 
