@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from 'react';
+import { createElement, type FunctionComponent, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 import {
@@ -27,6 +27,12 @@ const defaultZpl =
 
 const label = (props: LabelCoreProps) =>
   renderLabel({ type: 'label', props, children: childNodes });
+
+/** React 18 타입은 비동기 컴포넌트를 createElement 인자로 허용하지 않아 타입만 변환 */
+const asAsync = <P,>(component: (props: P) => Promise<ReactNode>) =>
+  component as unknown as FunctionComponent<P>;
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('ZplLabel', () => {
   describe('renderLabel', () => {
@@ -200,6 +206,95 @@ describe('ZplLabel', () => {
       });
 
       expect(printField(createElement(CopiedText, null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
+    });
+
+    it('비동기 컴포넌트가 있으면 에러 throw', () => {
+      const AsyncText = asAsync(async () => createElement(Text, null, 'A'));
+
+      expect(() => printField(createElement(AsyncText))).toThrow(
+        'ZplLabel.print: 비동기 컴포넌트를 지원하지 않습니다. ZplLabel.printAsync()를 사용하세요.'
+      );
+    });
+
+    it('비동기 컴포넌트가 실패하면 처리되지 않은 거부 없이 에러 throw', async () => {
+      const Failing = asAsync(async () => {
+        await delay(1);
+        throw new Error('조회 실패');
+      });
+
+      expect(() => printField(createElement(Failing))).toThrow(
+        'ZplLabel.print: 비동기 컴포넌트를 지원하지 않습니다.'
+      );
+      await delay(10);
+    });
+  });
+
+  describe('printAsync', () => {
+    const printFieldsAsync = async (...children: ReturnType<typeof createElement>[]) =>
+      (await ZplLabel.printAsync(createElement(ZplLabel, size, ...children))).match(
+        /\^FO.*\^FS/
+      )?.[0];
+
+    it('비동기 컴포넌트가 없으면 print()와 같은 ZPL로 변환', async () => {
+      const element = createElement(
+        ZplLabel,
+        size,
+        createElement(Text, null, 'A'),
+        createElement(Circle, { diameter: 50 })
+      );
+
+      await expect(ZplLabel.printAsync(element)).resolves.toBe(defaultZpl);
+    });
+
+    it('비동기 컴포넌트의 완료 값을 ZPL 요소로 변환', async () => {
+      const Price = asAsync(async ({ value }: { value: number }) => {
+        await delay(1);
+        return createElement(Text, null, value, '원');
+      });
+
+      await expect(printFieldsAsync(createElement(Price, { value: 1000 }))).resolves.toBe(
+        '^FO0,0^AJN,30,30^FD1000원^FS'
+      );
+    });
+
+    it('비동기 컴포넌트 안의 비동기 컴포넌트도 변환', async () => {
+      const Inner = asAsync(async () => createElement(Text, null, 'A'));
+      const Outer = asAsync(async () => createElement(Inner));
+
+      await expect(printFieldsAsync(createElement(Outer))).resolves.toBe('^FO0,0^AJN,30,30^FDA^FS');
+    });
+
+    it('형제 비동기 컴포넌트는 완료 순서와 관계없이 선언한 순서대로 변환', async () => {
+      const Slow = asAsync(async () => {
+        await delay(20);
+        return createElement(Text, null, 'A');
+      });
+      const Fast = asAsync(async () => createElement(Text, null, 'B'));
+
+      await expect(printFieldsAsync(createElement(Slow), createElement(Fast))).resolves.toBe(
+        '^FO0,0^AJN,30,30^FDA^FS^FO0,0^AJN,30,30^FDB^FS'
+      );
+    });
+
+    it('일반 컴포넌트와 비동기 컴포넌트가 섞여 있으면 선언한 순서대로 변환', async () => {
+      const Slow = asAsync(async () => {
+        await delay(20);
+        return createElement(Text, null, 'A');
+      });
+      const Plain = () => createElement(Text, null, 'B');
+      const Fast = asAsync(async () => createElement(Text, null, 'C'));
+
+      await expect(
+        printFieldsAsync(createElement(Slow), createElement(Plain), createElement(Fast))
+      ).resolves.toBe('^FO0,0^AJN,30,30^FDA^FS^FO0,0^AJN,30,30^FDB^FS^FO0,0^AJN,30,30^FDC^FS');
+    });
+
+    it('비동기 컴포넌트에서 에러가 발생하면 printAsync()도 실패', async () => {
+      const Failing = asAsync(async () => {
+        throw new Error('조회 실패');
+      });
+
+      await expect(printFieldsAsync(createElement(Failing))).rejects.toThrow('조회 실패');
     });
   });
 });
