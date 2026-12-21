@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "react": ["./node_modules/react-19-types"],
+      "react/*": ["./node_modules/react-19-types/*"]
+    }
+  }
+}
