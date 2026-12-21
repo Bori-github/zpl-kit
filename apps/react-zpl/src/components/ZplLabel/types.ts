@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactElement } from 'react';
 import type { LabelCoreProps } from '@zpl-kit/zpl-core';
 
-export interface ZplLabelProps extends LabelCoreProps, PropsWithChildren {}
+export interface ZplLabelProps extends PropsWithChildren<LabelCoreProps> {}
 
 /**
  * ZPL 라벨 루트 컴포넌트(ZplLabel)의 인터페이스
