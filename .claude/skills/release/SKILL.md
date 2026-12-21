@@ -97,14 +97,43 @@ gh pr list --state open --search 'head:chore/release-<패키지>-' --json number
     - react-zpl의 `workspace:^`는 npm 발행 시 `^<zpl-core 버전>`으로 변경
     - 새 zpl-core 버전이 `npm view @zpl-kit/react-zpl dependencies`에 표시된 의존성 범위를 벗어나면 react-zpl도 배포. 예: `^0.1.2`는 `0.2.0`을 포함하지 않음
   - **react-zpl 배포**
-    - 최신 `zpl-core/v*` 태그 이후 `apps/zpl-core`에 변경 사항이 있으면 zpl-core를 먼저 배포
+    - react-zpl에 영향을 주는 변경이 zpl-core에 있으면 zpl-core를 먼저 배포. 그 외에는 react-zpl만 별도 배포
+    - 다음에 해당하면 react-zpl에 영향을 주는 변경으로 판단
+      - `origin/main`의 zpl-core 버전이 npm 최신 버전과 다름. react-zpl의 `workspace:^`는 발행 시 저장소 버전 기준으로 변경
+      - npm에 발행된 zpl-core 기준으로 `origin/main`의 react-zpl 타입 검사 시 오류 발생. 「react-zpl 단독 배포 검사」 명령 사용
+      - 최신 `react-zpl/v*` 태그 이후 react-zpl 커밋이 아직 발행하지 않은 zpl-core 동작에 의존
     - 발행된 react-zpl은 npm에 발행된 zpl-core를 설치하므로, 아직 발행하지 않은 변경 사항은 사용할 수 없음
+
   - **playground, docs 배포**
     - 생성 코드나 문서에서 아직 발행하지 않은 zpl-core 또는 react-zpl 기능을 사용하면 해당 패키지를 먼저 배포
   - **배포 순서**
     - 여러 대상을 배포할 때는 대상마다 버전 변경 PR, 머지 커밋, 태그를 별도로 생성
     - 각 대상의 버전은 이 단계에서 확인한 값 사용
+
 - 승인 이후 배포 대상이나 버전이 변경되면 재확인 요청
+
+### react-zpl 단독 배포 검사
+
+`{S}`는 스크래치패드 경로. 검사 후 3단계에서 `origin/main` 기준 브랜치를 새로 생성하므로 detached HEAD 상태로 유지해도 됨
+
+```sh
+git fetch origin
+git switch --detach origin/main
+pnpm install --frozen-lockfile
+git show origin/main:apps/zpl-core/package.json | grep '"version"'
+v=$(npm view @zpl-kit/zpl-core version)
+mkdir -p {S}/zpl-core-npm
+npm pack -q @zpl-kit/zpl-core@$v --pack-destination {S}/zpl-core-npm >/dev/null
+tar xzf {S}/zpl-core-npm/zpl-kit-zpl-core-$v.tgz -C {S}/zpl-core-npm
+cat > {S}/zpl-core-npm/tsconfig.json <<EOF
+{
+  "extends": "$PWD/apps/react-zpl/tsconfig.json",
+  "compilerOptions": { "paths": { "@zpl-kit/zpl-core": ["{S}/zpl-core-npm/package/dist/index.d.ts"] } },
+  "include": ["$PWD/apps/react-zpl/src"]
+}
+EOF
+apps/react-zpl/node_modules/.bin/tsc -p {S}/zpl-core-npm/tsconfig.json
+```
 
 ## 3. 버전 변경 PR 및 머지
 
