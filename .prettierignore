@@ -13,6 +13,5 @@ references
 apps/playground/.agents
 
 # 빌드 산출물
-out
 docs/doc_build
 .vercel

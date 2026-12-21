@@ -4,7 +4,7 @@
 
 ```mermaid
 graph TD
-  consumers["demos/*, docs, tests"]
+  consumers["docs, tests"]
   playground["apps/playground"]
   react["react-zpl<br/>JSX 트리 → LabelRootNode"]
   core["zpl-core<br/>LabelRootNode → ZPL 문자열 (^XA … ^XZ)"]

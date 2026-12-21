@@ -41,7 +41,7 @@
   },
   "overrides": [
     {
-      "files": ["apps/zpl-core/src/**", "apps/react-zpl/src/**", "demos/**"],
+      "files": ["apps/zpl-core/src/**", "apps/react-zpl/src/**"],
       "rules": {
         "no-console": "error"
       }

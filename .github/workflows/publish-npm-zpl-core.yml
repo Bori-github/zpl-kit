@@ -65,7 +65,6 @@ jobs:
 
       # id-token이 노출되는 잡에서 의존성 lifecycle 스크립트 실행 차단. --filter는
       # 루트 개발 의존성을 설치 대상에서 제외하지 않으므로 --ignore-scripts로 차단.
-      # --filter는 데모의 Electron 다운로드를 발행 경로에서 제외
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --filter "@zpl-kit/zpl-core..."
 
