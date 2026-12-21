@@ -4,7 +4,7 @@ import { isValidElement } from 'react';
 import type { ChildLabelNode, LabelCoreProps, LabelRootNode } from '@zpl-kit/zpl-core';
 
 import { ZPL_TO_NODE, type ToNode } from '../../shared/toNode';
-import { renderReactElement, renderReactElementAsync } from './render';
+import { renderReactElement, renderReactElementAsync, unwrapMemo } from './render';
 
 /**
  * ReactElement 트리를 LabelRootNode로 변환한다.
@@ -55,5 +55,5 @@ async function extractChildrenAsync(element: ReactElement): Promise<ChildLabelNo
 }
 
 function getToNode(element: ReactElement): ToNode | undefined {
-  return (element.type as { [ZPL_TO_NODE]?: ToNode })[ZPL_TO_NODE];
+  return (unwrapMemo(element.type) as { [ZPL_TO_NODE]?: ToNode } | null)?.[ZPL_TO_NODE];
 }

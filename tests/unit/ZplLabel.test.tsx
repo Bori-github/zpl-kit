@@ -1,4 +1,11 @@
-import { createElement, type FunctionComponent, type ReactNode } from 'react';
+import {
+  createElement,
+  forwardRef,
+  lazy,
+  memo,
+  type FunctionComponent,
+  type ReactNode,
+} from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 import {
@@ -206,6 +213,28 @@ describe('ZplLabel', () => {
       });
 
       expect(printField(createElement(CopiedText, null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
+    });
+
+    const UserText = () => createElement(Text, null, 'A');
+
+    it.each([
+      { label: 'memo', element: createElement(memo(UserText)) },
+      { label: 'forwardRef', element: createElement(forwardRef(UserText)) },
+      { label: 'memo와 forwardRef', element: createElement(memo(forwardRef(UserText))) },
+    ])('$label로 감싼 사용자 컴포넌트는 렌더링 결과의 ZPL 요소를 변환', ({ element }) => {
+      expect(printField(element)).toBe('^FO0,0^AJN,30,30^FDA^FS');
+    });
+
+    it('memo로 감싼 zpl-kit 컴포넌트도 ZPL 요소로 변환', () => {
+      expect(printField(createElement(memo(Text), null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
+    });
+
+    it('React.lazy 컴포넌트가 있으면 에러 throw', () => {
+      const Lazy = lazy(async () => ({ default: () => createElement(Text, null, 'A') }));
+
+      expect(() => printField(createElement(Lazy))).toThrow(
+        'ZplLabel: React.lazy 컴포넌트를 지원하지 않습니다.'
+      );
     });
 
     it('비동기 컴포넌트가 있으면 에러 throw', () => {

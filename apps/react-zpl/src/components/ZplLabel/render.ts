@@ -44,16 +44,37 @@ export const renderReactElementAsync = async (element: ReactElement): Promise<Re
 /** 비동기 컴포넌트는 Promise 반환 */
 const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
   const props = element.props as { children?: ReactNode };
+  const type = unwrapMemo(element.type);
+  const wrapped = type as WrappedType | null;
 
-  if (typeof element.type === 'function') {
-    const isClassComponent = !!element.type.prototype && !!element.type.prototype.isReactComponent;
+  if (wrapped?.$$typeof === FORWARD_REF) return wrapped.render(props, null);
+  // lazy는 React 내부 필드로만 컴포넌트를 불러올 수 있어 지원하지 않음
+  if (wrapped?.$$typeof === LAZY) {
+    throw new Error('ZplLabel: React.lazy 컴포넌트를 지원하지 않습니다.');
+  }
+  if (typeof type === 'function') {
+    const isClassComponent = !!type.prototype && !!type.prototype.isReactComponent;
 
     return isClassComponent
-      ? new (element.type as ComponentClass)(props).render()
-      : (element.type as (props: object) => ReactNode | Promise<ReactNode>)(props);
+      ? new (type as ComponentClass)(props).render()
+      : (type as (props: object) => ReactNode | Promise<ReactNode>)(props);
   }
   return props.children ? props.children : [];
 };
+
+const MEMO = Symbol.for('react.memo');
+const FORWARD_REF = Symbol.for('react.forward_ref');
+const LAZY = Symbol.for('react.lazy');
+
+type WrappedType = {
+  $$typeof?: symbol;
+  type?: unknown;
+  render: (props: object, ref: null) => ReactNode;
+};
+
+/** memo로 감싼 컴포넌트의 원래 타입. memo가 중첩되면 모두 제거 */
+export const unwrapMemo = (type: unknown): unknown =>
+  (type as WrappedType | null)?.$$typeof === MEMO ? unwrapMemo((type as WrappedType).type) : type;
 
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof (value as PromiseLike<unknown> | null)?.then === 'function';
