@@ -1,8 +1,9 @@
+import type { ReactElement } from 'react';
 import { registerToNode } from '../../shared/toNode';
 import { toText } from '../../shared/toText';
 import type { TextProps } from './types';
 
-export const Text = ({ children }: TextProps) => <span>{children}</span>;
+export const Text = ({ children }: TextProps): ReactElement => <span>{children}</span>;
 
 Text.displayName = 'Text';
 

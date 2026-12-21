@@ -1,8 +1,9 @@
+import type { ReactElement } from 'react';
 import { registerToNode } from '../../shared/toNode';
 import { toText } from '../../shared/toText';
 import type { QrCodeProps } from './types';
 
-export const QrCode = ({ children }: QrCodeProps) => <span>{children}</span>;
+export const QrCode = ({ children }: QrCodeProps): ReactElement => <span>{children}</span>;
 
 QrCode.displayName = 'QrCode';
 

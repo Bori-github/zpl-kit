@@ -1,8 +1,9 @@
+import type { ReactElement } from 'react';
 import { registerToNode } from '../../shared/toNode';
 import { toText } from '../../shared/toText';
 import type { Ean13Props } from './types';
 
-export const Ean13 = ({ children }: Ean13Props) => <span>{children}</span>;
+export const Ean13 = ({ children }: Ean13Props): ReactElement => <span>{children}</span>;
 
 Ean13.displayName = 'Ean13';
 
