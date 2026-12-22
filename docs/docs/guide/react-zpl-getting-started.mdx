@@ -38,6 +38,72 @@ const zpl = ZplLabel.print(
 );
 ```
 
+## React Native
+
+React Native 환경을 지원합니다. zpl-kit 컴포넌트는 화면에 렌더링되지 않으며, `<View>` 등의 화면 트리가 아닌 `ZplLabel.print()`, `ZplLabel.printAsync()`에 전달해 ZPL 문자열로 변환합니다.
+
+```tsx
+import { useState } from 'react';
+import { Button, Text, TextInput, View } from 'react-native';
+import { Code128, Line, QrCode, ZplLabel, Text as ZplText } from '@zpl-kit/react-zpl';
+
+type Order = {
+  id: string;
+  recipient: string;
+  quantity: number;
+};
+
+const OrderLabel = ({ order }: { order: Order }) => {
+  const title = `${order.recipient} (${order.quantity}개)`;
+
+  return (
+    <>
+      <ZplText fieldOriginX={20} fieldOriginY={20}>
+        {title}
+      </ZplText>
+      <Line direction="horizontal" length={360} fieldOriginX={20} fieldOriginY={60} />
+      <QrCode fieldOriginX={20} fieldOriginY={80} magnification={4}>
+        {`https://example.com/orders/${order.id}`}
+      </QrCode>
+      <Code128 fieldOriginX={180} fieldOriginY={100} height={80}>
+        {order.id}
+      </Code128>
+    </>
+  );
+};
+
+export default function App() {
+  const [orderId, setOrderId] = useState('A-1024');
+  const [zpl, setZpl] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleCreateZpl = () => {
+    const order: Order = { id: orderId, recipient: '홍길동', quantity: 2 };
+    try {
+      setZpl(
+        ZplLabel.print(
+          <ZplLabel width={400} height={300}>
+            <OrderLabel order={order} />
+          </ZplLabel>
+        )
+      );
+      setErrorMessage('');
+    } catch (error) {
+      setZpl('');
+      setErrorMessage((error as Error).message);
+    }
+  };
+
+  return (
+    <View>
+      <TextInput value={orderId} onChangeText={setOrderId} placeholder="주문 번호" />
+      <Button title="ZPL 생성" onPress={handleCreateZpl} />
+      {errorMessage ? <Text>{errorMessage}</Text> : <Text>{zpl}</Text>}
+    </View>
+  );
+}
+```
+
 ## 지원하는 컴포넌트
 
 | 컴포넌트       | 설명               |
