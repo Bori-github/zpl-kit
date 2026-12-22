@@ -167,15 +167,14 @@ git log -1 --format=%H --fixed-strings --grep='chore(release): <패키지> <버�
 
 ## 4. 배포 전 점검
 
-3단계의 머지 커밋에서 「배포 전 점검」을 실행한다. 빌드 명령은 기존 결과물을 삭제하지 않으므로 빌드 전에 결과물을 삭제한다.
+3단계의 머지 커밋에서 「배포 전 점검」을 실행한다.
 
-zpl-core, react-zpl은 아래 명령을 사용한다.
+zpl-core, react-zpl은 아래 명령을 사용한다. 빌드(tsdown)가 `dist`를 비운 뒤 결과물을 생성한다.
 
 ```sh
 git fetch origin
 git switch --detach <머지 커밋>
 pnpm install --frozen-lockfile
-rm -rf apps/zpl-core/dist apps/react-zpl/dist
 pnpm build:libs
 pnpm --filter @zpl-kit/<패키지> pack --pack-destination {S}
 tar -tzf {S}/zpl-kit-<패키지>-<버전>.tgz
