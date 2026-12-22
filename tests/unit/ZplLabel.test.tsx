@@ -229,6 +229,17 @@ describe('ZplLabel', () => {
       expect(printField(createElement(memo(Text), null, 'A'))).toBe('^FO0,0^AJN,30,30^FDA^FS');
     });
 
+    it('memo로 감싼 ZplLabel을 renderLabel과 같은 ZPL로 변환', () => {
+      const element = createElement(
+        memo(ZplLabel),
+        size,
+        createElement(Text, null, 'A'),
+        createElement(Circle, { diameter: 50 })
+      );
+
+      expect(ZplLabel.print(element)).toBe(defaultZpl);
+    });
+
     it('React.lazy 컴포넌트가 있으면 에러 throw', () => {
       const Lazy = lazy(async () => ({ default: () => createElement(Text, null, 'A') }));
 
@@ -255,6 +266,17 @@ describe('ZplLabel', () => {
         'ZplLabel.print: 비동기 컴포넌트를 지원하지 않습니다.'
       );
       await delay(10);
+    });
+
+    it('최상위 요소가 ZplLabel이 아니면 에러 throw', () => {
+      const UserLabel = () => createElement(ZplLabel, size, createElement(Text, null, 'A'));
+
+      expect(() => ZplLabel.print(createElement(UserLabel))).toThrow(
+        'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.'
+      );
+      expect(() => ZplLabel.print(null as never)).toThrow(
+        'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.'
+      );
     });
   });
 
@@ -324,6 +346,25 @@ describe('ZplLabel', () => {
       });
 
       await expect(printFieldsAsync(createElement(Failing))).rejects.toThrow('조회 실패');
+    });
+
+    it('최상위 요소가 ZplLabel이 아니면 에러 throw', async () => {
+      const UserLabel = () => createElement(ZplLabel, size, createElement(Text, null, 'A'));
+
+      await expect(ZplLabel.printAsync(createElement(UserLabel))).rejects.toThrow(
+        'ZplLabel.printAsync: 최상위 요소는 ZplLabel이어야 합니다.'
+      );
+      await expect(ZplLabel.printAsync(null as never)).rejects.toThrow(
+        'ZplLabel.printAsync: 최상위 요소는 ZplLabel이어야 합니다.'
+      );
+    });
+
+    it('await하지 않은 비동기 컴포넌트 결과를 전달하면 에러 throw', async () => {
+      const UserLabel = async () => createElement(ZplLabel, size, createElement(Text, null, 'A'));
+
+      await expect(ZplLabel.printAsync(UserLabel() as never)).rejects.toThrow(
+        'ZplLabel.printAsync: Promise를 전달할 수 없습니다. await한 결과를 전달하세요.'
+      );
     });
   });
 });
