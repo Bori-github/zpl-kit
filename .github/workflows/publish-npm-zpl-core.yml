@@ -28,6 +28,9 @@ jobs:
       - name: Build libs
         run: pnpm build:libs
 
+      - name: Type check
+        run: pnpm type-check
+
       - name: Run tests
         run: pnpm test
 
