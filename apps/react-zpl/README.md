@@ -10,7 +10,7 @@ JSX로 라벨을 조립하면 프린터에 보낼 ZPL 문자열이 나옵니다.
 pnpm add @zpl-kit/react-zpl
 ```
 
-React 18 또는 19가 필요합니다. `@zpl-kit/zpl-core`는 의존성으로 함께 설치됩니다.
+React 18 또는 19가 필요하며, 웹과 React Native 환경을 지원합니다. `@zpl-kit/zpl-core`는 의존성으로 함께 설치됩니다.
 
 ## 사용법
 
