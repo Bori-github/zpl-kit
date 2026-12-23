@@ -12,8 +12,9 @@ export interface ZplElement<Props = unknown> {
 
   (props: Props): ReactElement;
 
-  print: (element: ReactElement<Props>) => string;
+  /** 최상위 요소는 ZplLabel 또는 ZplLabel을 반환하는 컴포넌트 */
+  print: (element: ReactElement) => string;
 
   /** 비동기 컴포넌트를 포함한 ReactElement 트리를 ZPL 문자열로 변환 */
-  printAsync: (element: ReactElement<Props>) => Promise<string>;
+  printAsync: (element: ReactElement) => Promise<string>;
 }

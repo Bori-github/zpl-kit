@@ -43,17 +43,17 @@ const zpl = ZplLabel.print(
 JSX 트리를 ZPL 문자열로 변환하는 정적 메서드입니다.
 
 ```ts
-ZplLabel.print(element: ReactElement<ZplLabelProps>): string
+ZplLabel.print(element: ReactElement): string
 ```
 
-`element`는 반드시 `<ZplLabel ...>` 을 루트로 가져야 합니다. `ZplLabel`은 중첩해서 사용할 수 없습니다.
+`element`는 `<ZplLabel ...>` 요소이거나 `<ZplLabel ...>`을 반환하는 컴포넌트여야 합니다. `ZplLabel`은 중첩해서 사용할 수 없습니다.
 
 ## ZplLabel.printAsync()
 
 비동기 컴포넌트를 포함한 JSX 트리를 ZPL 문자열로 변환하는 정적 메서드입니다.
 
 ```ts
-ZplLabel.printAsync(element: ReactElement<ZplLabelProps>): Promise<string>
+ZplLabel.printAsync(element: ReactElement): Promise<string>
 ```
 
 ```tsx
