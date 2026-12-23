@@ -362,15 +362,32 @@ describe('ZplLabel', () => {
       expect(() => ZplLabel.print(createElement(MemoLabel))).toThrow(
         'ZplLabel: 라벨 컴포넌트에서는 훅(useMemo)을 사용할 수 없습니다.'
       );
+      expect(() => ZplLabel.print(createElement(MemoLabel))).toThrow(TypeError);
       expect(() => printField(createElement(ContextText))).toThrow(
         'ZplLabel: 라벨 컴포넌트에서는 훅(useContext)을 사용할 수 없습니다.'
       );
     });
 
-    it('훅 호출 외의 TypeError는 그대로 throw', () => {
-      const Broken = () => createElement(Text, null, (null as unknown as { name: string }).name);
+    it.each([
+      { label: 'V8', message: "Cannot read properties of null (reading 'useState')" },
+      { label: 'Hermes', message: "Cannot read property 'useState' of null" },
+      { label: 'JavaScriptCore', message: "null is not an object (evaluating 'H.useState')" },
+      { label: 'SpiderMonkey', message: 'can\'t access property "useState", H is null' },
+    ])('$label 형식의 훅 호출 실패 TypeError이면 에러 throw', ({ message }) => {
+      const Failing = () => {
+        throw new TypeError(message);
+      };
 
-      expect(() => printField(createElement(Broken))).toThrow(TypeError);
+      expect(() => printField(createElement(Failing))).toThrow(
+        'ZplLabel: 라벨 컴포넌트에서는 훅(useState)을 사용할 수 없습니다.'
+      );
+    });
+
+    it('훅 호출 외의 TypeError는 그대로 throw', () => {
+      const config = null as unknown as { useCache: boolean };
+      const CacheText = () => createElement(Text, null, String(config.useCache));
+
+      expect(() => printField(createElement(CacheText))).toThrow("reading 'useCache'");
     });
   });
 

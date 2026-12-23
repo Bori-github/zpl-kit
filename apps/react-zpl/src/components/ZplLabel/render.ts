@@ -1,4 +1,5 @@
 import type { ComponentClass, ReactElement, ReactNode } from 'react';
+import * as React from 'react';
 import { Children } from 'react';
 
 /**
@@ -26,12 +27,7 @@ import { Children } from 'react';
  * @returns 렌더링된 ReactNode 배열. 엘리먼트를 렌더링할 수 없는 경우 빈 배열을 반환합니다.
  */
 export const renderReactElement = (element: ReactElement): ReactNode[] => {
-  let rendered: ReactNode | Promise<ReactNode>;
-  try {
-    rendered = callElement(element);
-  } catch (error) {
-    throw toHookError(error);
-  }
+  const rendered = callElement(element);
   if (isPromiseLike(rendered)) {
     // 사용하지 않는 Promise가 거부되면 처리되지 않은 거부로 프로세스가 종료되므로 거부 처리
     void Promise.allSettled([rendered]);
@@ -58,35 +54,47 @@ export const assertDepth = (depth: number) => {
 };
 
 /** 비동기 컴포넌트가 반환한 Promise의 완료 값을 ReactNode 배열로 변환 */
-export const renderReactElementAsync = async (element: ReactElement): Promise<ReactNode[]> => {
-  try {
-    return Children.toArray(await callElement(element));
-  } catch (error) {
-    throw toHookError(error);
-  }
-};
+export const renderReactElementAsync = async (element: ReactElement): Promise<ReactNode[]> =>
+  Children.toArray(await callElement(element));
+
+/** 설치된 React가 제공하는 훅 이름 */
+const HOOK_NAMES = Object.keys(React).filter((key) => /^use([A-Z]|$)/.test(key));
 
 /**
- * 훅 호출 실패 TypeError의 훅 이름 판별. React 밖에서 실행한 컴포넌트는 훅 처리 객체가 null
+ * 훅 호출 실패 TypeError 문구에서 훅 이름을 추출. React 밖에서 실행한 컴포넌트는 React 내부 dispatcher가 null
  *
  * - V8: Cannot read properties of null (reading 'useState')
  * - Hermes: Cannot read property 'useState' of null
  * - JavaScriptCore: null is not an object (evaluating 'H.useState')
+ * - SpiderMonkey: can't access property "useState", H is null
  */
-const HOOK_CALL_ERROR = /[.'](use(?:[A-Z]\w*)?)'/;
+const HOOK_CALL_ERROR = new RegExp(`[.'"](${HOOK_NAMES.join('|')})['"]`);
 
 /** 훅 호출 실패이면 안내 에러로 변환. 원래 에러는 cause에 보존 */
 const toHookError = (error: unknown): unknown => {
-  if (!(error instanceof TypeError) || !error.message.includes('null')) return error;
-  const hookName = HOOK_CALL_ERROR.exec(error.message)?.[1];
+  const hookName = error instanceof TypeError && HOOK_CALL_ERROR.exec(error.message)?.[1];
   if (!hookName) return error;
-  return new Error(`ZplLabel: 라벨 컴포넌트에서는 훅(${hookName})을 사용할 수 없습니다.`, {
+  return new TypeError(`ZplLabel: 라벨 컴포넌트에서는 훅(${hookName})을 사용할 수 없습니다.`, {
     cause: error,
   });
 };
 
-/** 비동기 컴포넌트는 Promise 반환 */
+/** invokeElement로 컴포넌트를 실행하고, 동기 에러와 Promise 거부 중 훅 호출 실패를 안내 에러로 변환 */
 const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
+  let rendered: ReactNode | Promise<ReactNode>;
+  try {
+    rendered = invokeElement(element);
+  } catch (error) {
+    throw toHookError(error);
+  }
+  if (!isPromiseLike(rendered)) return rendered;
+  return Promise.resolve(rendered).catch((error: unknown) => {
+    throw toHookError(error);
+  });
+};
+
+/** 컴포넌트를 직접 호출해 반환값을 얻음. 비동기 컴포넌트는 Promise 반환 */
+const invokeElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
   const props = element.props as { children?: ReactNode };
   const type = unwrapMemo(element.type);
   const wrapped = type as WrappedType | null;
