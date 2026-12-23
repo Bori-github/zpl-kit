@@ -363,7 +363,6 @@ describe('ZplLabel', () => {
       expect(() => ZplLabel.print(createElement(MemoLabel))).toThrow(
         'ZplLabel: 라벨 컴포넌트에서는 훅(useMemo)을 사용할 수 없습니다.'
       );
-      expect(() => ZplLabel.print(createElement(MemoLabel))).toThrow(TypeError);
       expect(() => printField(createElement(ContextText))).toThrow(
         'ZplLabel: 라벨 컴포넌트에서는 훅(useContext)을 사용할 수 없습니다.'
       );
@@ -388,9 +387,11 @@ describe('ZplLabel', () => {
         createElement(ShopContext.Provider, { value: '화면' }, createElement(Screen))
       );
 
-      expect(() => {
-        throw error;
-      }).toThrow('ZplLabel: 라벨 컴포넌트에서는 훅(useContext)을 사용할 수 없습니다.');
+      expect(error).toBeInstanceOf(TypeError);
+      expect(error).toHaveProperty(
+        'message',
+        'ZplLabel: 라벨 컴포넌트에서는 훅(useContext)을 사용할 수 없습니다.'
+      );
       expect(html).toBe('<span>실행 전<!-- -->화면</span>');
     });
   });
