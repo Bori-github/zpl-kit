@@ -1,6 +1,7 @@
 import {
   createElement,
   forwardRef,
+  Fragment,
   lazy,
   memo,
   type FunctionComponent,
@@ -289,12 +290,24 @@ describe('ZplLabel', () => {
         createElement(UserLabel, { key: 1 }),
         createElement(UserLabel, { key: 2 }),
       ]) as unknown as FunctionComponent;
+      const FragmentLabel = () => createElement(Fragment, null, createElement(UserLabel));
+      const DivLabel = () => createElement('div', null, createElement(UserLabel));
+      const fragmentRoot = createElement(Fragment, null, createElement(UserLabel));
       const message = 'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.';
 
       expect(() => ZplLabel.print(createElement('div'))).toThrow(message);
+      expect(() => ZplLabel.print(fragmentRoot)).toThrow(message);
+      expect(() => ZplLabel.print(null as never)).toThrow(message);
       expect(() => ZplLabel.print(createElement(UserText))).toThrow(message);
       expect(() => ZplLabel.print(createElement(TwoLabels))).toThrow(message);
-      expect(() => ZplLabel.print(null as never)).toThrow(message);
+      expect(() => ZplLabel.print(createElement(FragmentLabel))).toThrow(message);
+      expect(() => ZplLabel.print(createElement(DivLabel))).toThrow(message);
+    });
+
+    it('자기 자신을 반환하는 컴포넌트를 최상위로 전달하면 에러 throw', () => {
+      const Loop = (): ReturnType<typeof createElement> => createElement(Loop);
+
+      expect(() => ZplLabel.print(createElement(Loop))).toThrow(RangeError);
     });
 
     it('비동기 컴포넌트를 최상위로 전달하면 에러 throw', () => {
@@ -385,7 +398,7 @@ describe('ZplLabel', () => {
       await expect(printFieldsAsync(createElement(Failing))).rejects.toThrow('조회 실패');
     });
 
-    it('ZplLabel을 반환하는 비동기 컴포넌트를 전달하면 완료 값을 변환', async () => {
+    it('ZplLabel을 반환하는 비동기 컴포넌트를 전달하면 renderLabel과 같은 ZPL로 변환', async () => {
       const AsyncLabel = asAsync(async () => {
         await delay(1);
         return createElement(

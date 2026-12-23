@@ -72,6 +72,19 @@ type WrappedType = {
   render: (props: object, ref: null) => ReactNode;
 };
 
+/**
+ * 함수, 클래스, memo, forwardRef, lazy 컴포넌트 타입인지 판정.
+ * 호스트 요소(문자열), Fragment(심벌), Context.Provider(객체)는 거짓
+ */
+export const isComponentType = (type: unknown): boolean => {
+  const unwrapped = unwrapMemo(type) as WrappedType | null;
+  return (
+    typeof unwrapped === 'function' ||
+    unwrapped?.$$typeof === FORWARD_REF ||
+    unwrapped?.$$typeof === LAZY
+  );
+};
+
 /** memo로 감싼 컴포넌트의 원래 타입. memo가 중첩되면 모두 제거 */
 export const unwrapMemo = (type: unknown): unknown =>
   (type as WrappedType | null)?.$$typeof === MEMO ? unwrapMemo((type as WrappedType).type) : type;
