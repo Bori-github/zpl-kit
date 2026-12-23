@@ -46,7 +46,7 @@ JSX 트리를 ZPL 문자열로 변환하는 정적 메서드입니다.
 ZplLabel.print(element: ReactElement<ZplLabelProps>): string
 ```
 
-`element`는 반드시 `<ZplLabel ...>` 루트여야 합니다.
+`element`는 반드시 `<ZplLabel ...>` 을 루트로 가져야 합니다. `ZplLabel`은 중첩해서 사용할 수 없습니다.
 
 ## ZplLabel.printAsync()
 

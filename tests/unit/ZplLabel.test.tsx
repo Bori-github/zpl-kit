@@ -278,6 +278,17 @@ describe('ZplLabel', () => {
         'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.'
       );
     });
+
+    it('ZplLabel이 중첩되면 에러 throw', () => {
+      const InnerLabel = () => createElement(ZplLabel, { width: 800, height: 600 });
+
+      expect(() => printField(createElement(InnerLabel))).toThrow(
+        'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
+      );
+      expect(() => printField(createElement(memo(ZplLabel), size))).toThrow(
+        'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
+      );
+    });
   });
 
   describe('printAsync', () => {
@@ -356,6 +367,14 @@ describe('ZplLabel', () => {
       );
       await expect(ZplLabel.printAsync(null as never)).rejects.toThrow(
         'ZplLabel.printAsync: 최상위 요소는 ZplLabel이어야 합니다.'
+      );
+    });
+
+    it('ZplLabel이 중첩되면 에러 throw', async () => {
+      const InnerLabel = asAsync(async () => createElement(ZplLabel, { width: 800, height: 600 }));
+
+      await expect(printFieldsAsync(createElement(InnerLabel))).rejects.toThrow(
+        'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
       );
     });
 

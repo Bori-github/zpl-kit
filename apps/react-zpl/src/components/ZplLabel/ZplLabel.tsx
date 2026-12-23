@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { renderLabel } from '@zpl-kit/zpl-core';
+import { registerToNode } from '../../shared/toNode';
 import { isPromiseLike, unwrapMemo } from './render';
 import { toLabelNode, toLabelNodeAsync } from './toLabelNode';
 import type { ZplElement, ZplLabelProps } from './types';
@@ -9,6 +10,11 @@ export const ZplLabel: ZplElement<ZplLabelProps> = ({ children }) => {
 };
 
 ZplLabel.displayName = 'ZplLabel';
+
+// 중첩된 ZplLabel은 하위 노드로 변환하지 않고 에러 처리
+registerToNode(ZplLabel, () => {
+  throw new Error('ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.');
+});
 
 const assertLabelRoot = (functionName: string, element: ReactElement) => {
   if (unwrapMemo(element?.type) !== ZplLabel) {
