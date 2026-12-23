@@ -1,6 +1,5 @@
 import type { ComponentClass, ReactElement, ReactNode } from 'react';
 import * as React from 'react';
-import { Children } from 'react';
 
 /**
  * React 엘리먼트를 렌더링하여 ReactNode 배열로 변환하는 함수
@@ -35,7 +34,7 @@ export const renderReactElement = (element: ReactElement): ReactNode[] => {
       'ZplLabel.print: 비동기 컴포넌트를 지원하지 않습니다. ZplLabel.printAsync()를 사용하세요.'
     );
   }
-  return Children.toArray(rendered);
+  return React.Children.toArray(rendered);
 };
 
 const MAX_DEPTH = 1000;
@@ -55,9 +54,10 @@ export const assertDepth = (depth: number) => {
 
 /** 비동기 컴포넌트가 반환한 Promise의 완료 값을 ReactNode 배열로 변환 */
 export const renderReactElementAsync = async (element: ReactElement): Promise<ReactNode[]> =>
-  Children.toArray(await callElement(element));
+  React.Children.toArray(await callElement(element));
 
-type DispatcherSlot = { get: () => unknown; set: (value: unknown) => void };
+/** React 내부 dispatcher를 담은 객체와 필드 이름 */
+type DispatcherSlot = [owner: Record<string, unknown>, key: string];
 
 /**
  * 훅 호출을 처리하는 React 내부 dispatcher의 위치. 찾지 못하면 null
@@ -68,14 +68,10 @@ type DispatcherSlot = { get: () => unknown; set: (value: unknown) => void };
 const findDispatcherSlot = (): DispatcherSlot | null => {
   const internals = React as unknown as Record<string, Record<string, unknown> | undefined>;
   const react18 = internals.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED
-    ?.ReactCurrentDispatcher as { current: unknown } | undefined;
-  if (react18 && 'current' in react18) {
-    return { get: () => react18.current, set: (value) => (react18.current = value) };
-  }
+    ?.ReactCurrentDispatcher as Record<string, unknown> | undefined;
+  if (react18 && 'current' in react18) return [react18, 'current'];
   const react19 = internals.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-  if (react19 && 'H' in react19) {
-    return { get: () => react19.H, set: (value) => (react19.H = value) };
-  }
+  if (react19 && 'H' in react19) return [react19, 'H'];
   return null;
 };
 
@@ -94,29 +90,30 @@ const blockedDispatcher = new Proxy(
 );
 
 /**
- * invokeElement로 컴포넌트를 실행. 실행하는 동안 React 내부 dispatcher를 blockedDispatcher로 교체
+ * 컴포넌트 호출 동안 React 내부 dispatcher를 blockedDispatcher로 교체하고 호출 후 복원
  *
  * 렌더링 중에 print()를 호출하면 라벨 컴포넌트의 훅이 화면 컴포넌트의 훅으로 처리되므로, 호출 시점과
  * 관계없이 훅을 막기 위해 교체한다. 비동기 컴포넌트는 첫 await 이전까지만 교체 구간에 포함된다.
  */
-const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
-  if (!dispatcherSlot) return invokeElement(element);
-  const previous = dispatcherSlot.get();
-  dispatcherSlot.set(blockedDispatcher);
+const withBlockedHooks = <T>(call: () => T): T => {
+  if (!dispatcherSlot) return call();
+  const [owner, key] = dispatcherSlot;
+  const previous = owner[key];
+  owner[key] = blockedDispatcher;
   try {
-    return invokeElement(element);
+    return call();
   } finally {
-    dispatcherSlot.set(previous);
+    owner[key] = previous;
   }
 };
 
 /** 컴포넌트를 직접 호출해 반환값을 얻음. 비동기 컴포넌트는 Promise 반환 */
-const invokeElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
+const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
   const props = element.props as { children?: ReactNode };
   const type = unwrapMemo(element.type);
   const wrapped = type as WrappedType | null;
 
-  if (wrapped?.$$typeof === FORWARD_REF) return wrapped.render(props, null);
+  if (wrapped?.$$typeof === FORWARD_REF) return withBlockedHooks(() => wrapped.render(props, null));
   // lazy는 React 내부 필드(_payload, _init)로 불러오는 동작을 직접 구현해야 해서 지원하지 않음
   if (wrapped?.$$typeof === LAZY) {
     throw new Error('ZplLabel: React.lazy 컴포넌트를 지원하지 않습니다.');
@@ -124,9 +121,11 @@ const invokeElement = (element: ReactElement): ReactNode | Promise<ReactNode> =>
   if (typeof type === 'function') {
     const isClassComponent = !!type.prototype && !!type.prototype.isReactComponent;
 
-    return isClassComponent
-      ? new (type as ComponentClass)(props).render()
-      : (type as (props: object) => ReactNode | Promise<ReactNode>)(props);
+    return withBlockedHooks(() =>
+      isClassComponent
+        ? new (type as ComponentClass)(props).render()
+        : (type as (props: object) => ReactNode | Promise<ReactNode>)(props)
+    );
   }
   return props.children ? props.children : [];
 };
