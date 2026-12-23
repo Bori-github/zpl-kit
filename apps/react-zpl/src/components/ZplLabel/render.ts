@@ -76,5 +76,5 @@ type WrappedType = {
 export const unwrapMemo = (type: unknown): unknown =>
   (type as WrappedType | null)?.$$typeof === MEMO ? unwrapMemo((type as WrappedType).type) : type;
 
-const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+export const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof (value as PromiseLike<unknown> | null)?.then === 'function';

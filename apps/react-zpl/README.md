@@ -54,10 +54,10 @@ const OrderLabel = ({ orderNo }: { orderNo: string }) => (
 );
 
 ZplLabel.print(OrderLabel({ orderNo: 'A-1024' })); // ✅
-ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌
+ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌ error
 ```
 
-> ⚠️ `print()`에 `<OrderLabel />`처럼 **감싼 컴포넌트를 넘기면 `^PWundefined`가 나옵니다.** `print()`가 넘겨받은 엘리먼트의 props에서 라벨 크기를 읽는데, 그 자리에 `OrderLabel`의 props가 들어오기 때문입니다. 예외 없이 조용히 잘못된 ZPL이 생성되고 타입 검사에도 걸리지 않으니 주의하세요.
+> ⚠️ 컴포넌트를 JSX로 전달하면 타입 검사에서는 감지되지 않고, 실행 시 에러가 발생합니다.
 
 비동기 컴포넌트를 포함한 라벨은 [`ZplLabel.printAsync()`](https://bori-github.github.io/zpl-kit/guide/react-zpl-api/zpl-label#zpllabelprintasync)로 변환합니다.
 
