@@ -17,11 +17,12 @@ JSX 트리                              LabelRootNode              ZPL 문자열
                                        }
 ```
 
-`react-zpl`의 `ZplLabel.print()`는 두 단계로 동작합니다.
+`react-zpl`의 `ZplLabel.print()`는 최상위 컴포넌트를 전개해 ZplLabel 요소를 찾은 다음, 두 단계에 걸쳐 ZPL로 변환합니다.
 
 ```ts
 ZplLabel.print = (element) => {
-  const node = toLabelNode(element); // 1. ReactElement → LabelRootNode
+  const root = resolveLabelRoot('ZplLabel.print', element); // 최상위 컴포넌트를 전개해 ZplLabel 요소를 찾음
+  const node = toLabelNode(root); // 1. ReactElement → LabelRootNode
   return renderLabel(node); // 2. LabelRootNode → ZPL (@zpl-kit/zpl-core)
 };
 ```

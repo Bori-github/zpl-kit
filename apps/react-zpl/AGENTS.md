@@ -14,6 +14,8 @@
 - `renderReactElement`: ReactDOM 없이 함수 컴포넌트를 직접 호출해 트리를 전개. 사용자 정의 컴포넌트는 zpl-kit 컴포넌트를 찾을 때까지 재귀로 전개
 - `toLabelNode`: 컴포넌트에 등록된 `ZPL_TO_NODE` 변환 함수를 호출해 `ChildLabelNode`를 생성하고 `renderLabel`에 전달. 호스트 요소(`div` 등)는 에러 발생
 - `renderReactElementAsync`, `toLabelNodeAsync`: `printAsync()` 경로에서 비동기 컴포넌트의 완료 값으로 트리 전개. `renderReactElement`는 비동기 컴포넌트에서 에러 발생
+- **컴포넌트 호출**: 호출 중 React 내부 dispatcher를 교체해 훅 호출을 차단. `findDispatcherSlot`이 필드를 찾지 못하면 교체하지 않음. 비동기 컴포넌트는 첫 `await` 이전까지만 교체. React 메이저 버전 지원 범위를 확장할 때는 dispatcher 필드 위치를 확인
+- **전개 깊이**: 컴포넌트와 Fragment를 전개할 때마다 깊이가 증가하며, `MAX_DEPTH`를 초과하면 에러 발생. 최상위 전개와 라벨 내부 순회는 각각 별도로 계산
 
 ## 규칙
 
