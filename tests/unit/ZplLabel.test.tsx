@@ -328,6 +328,23 @@ describe('ZplLabel', () => {
         'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
       );
     });
+
+    it('Fragment 안의 ZPL 요소를 변환', () => {
+      expect(printField(createElement(Fragment, null, createElement(Text, null, 'A')))).toBe(
+        '^FO0,0^AJN,30,30^FDA^FS'
+      );
+    });
+
+    it('라벨 안에 호스트 요소가 있으면 에러 throw', () => {
+      const SpanText = () => createElement('span', null, createElement(Text, null, 'A'));
+
+      expect(() => printField(createElement('div', null, createElement(Text, null, 'A')))).toThrow(
+        'ZplLabel: 라벨 안에 호스트 요소(<div>)를 사용할 수 없습니다.'
+      );
+      expect(() => printField(createElement(SpanText))).toThrow(
+        'ZplLabel: 라벨 안에 호스트 요소(<span>)를 사용할 수 없습니다.'
+      );
+    });
   });
 
   describe('printAsync', () => {
@@ -425,6 +442,16 @@ describe('ZplLabel', () => {
 
       await expect(printFieldsAsync(createElement(InnerLabel))).rejects.toThrow(
         'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
+      );
+    });
+
+    it('라벨 안에 호스트 요소가 있으면 에러 throw', async () => {
+      const DivText = asAsync(async () =>
+        createElement('div', null, createElement(Text, null, 'A'))
+      );
+
+      await expect(printFieldsAsync(createElement(DivText))).rejects.toThrow(
+        'ZplLabel: 라벨 안에 호스트 요소(<div>)를 사용할 수 없습니다.'
       );
     });
 

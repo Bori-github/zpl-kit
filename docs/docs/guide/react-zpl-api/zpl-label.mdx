@@ -49,6 +49,7 @@ ZplLabel.print(element: ReactElement): string
 - `element`는 `<ZplLabel ...>` 요소이거나 `<ZplLabel ...>`을 반환하는 컴포넌트여야 합니다.
 - 컴포넌트가 Fragment나 `<div>` 같은 호스트 요소로 감싼 `<ZplLabel ...>`을 반환하면 에러가 발생합니다.
 - `ZplLabel`은 중첩해서 사용할 수 없습니다.
+- 라벨 트리 내에서는 Fragment를 사용할 수 있지만, `<div>` 같은 호스트 요소를 사용하면 에러가 발생합니다.
 
 ## ZplLabel.printAsync()
 
