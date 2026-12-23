@@ -64,13 +64,16 @@ type DispatcherSlot = [owner: Record<string, unknown>, key: string];
  *
  * - React 18: __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentDispatcher.current
  * - React 19: __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H
+ * - React 19 서버 컴포넌트(react-server 조건): __SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H
  */
 const findDispatcherSlot = (): DispatcherSlot | null => {
   const internals = React as unknown as Record<string, Record<string, unknown> | undefined>;
   const react18 = internals.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED
     ?.ReactCurrentDispatcher as Record<string, unknown> | undefined;
   if (react18 && 'current' in react18) return [react18, 'current'];
-  const react19 = internals.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  const react19 =
+    internals.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE ??
+    internals.__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
   if (react19 && 'H' in react19) return [react19, 'H'];
   return null;
 };
