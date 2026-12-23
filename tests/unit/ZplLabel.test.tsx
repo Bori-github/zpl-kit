@@ -304,10 +304,13 @@ describe('ZplLabel', () => {
       expect(() => ZplLabel.print(createElement(DivLabel))).toThrow(message);
     });
 
-    it('자기 자신을 반환하는 컴포넌트를 최상위로 전달하면 에러 throw', () => {
+    it('자기 자신을 반환하는 컴포넌트가 있으면 에러 throw', () => {
       const Loop = (): ReturnType<typeof createElement> => createElement(Loop);
+      const message =
+        'ZplLabel: 컴포넌트 전개가 최대 깊이(1000단계)를 초과했습니다. 컴포넌트가 자기 자신을 반환하는지 확인하세요.';
 
-      expect(() => ZplLabel.print(createElement(Loop))).toThrow(RangeError);
+      expect(() => ZplLabel.print(createElement(Loop))).toThrow(message);
+      expect(() => printField(createElement(Loop))).toThrow(message);
     });
 
     it('비동기 컴포넌트를 최상위로 전달하면 에러 throw', () => {
@@ -435,6 +438,17 @@ describe('ZplLabel', () => {
 
       await expect(ZplLabel.printAsync(createElement(AsyncText))).rejects.toThrow(message);
       await expect(ZplLabel.printAsync(null as never)).rejects.toThrow(message);
+    });
+
+    it('자기 자신을 반환하는 컴포넌트가 있으면 에러 throw', async () => {
+      const Loop = asAsync(
+        async (): Promise<ReturnType<typeof createElement>> => createElement(Loop)
+      );
+      const message =
+        'ZplLabel: 컴포넌트 전개가 최대 깊이(1000단계)를 초과했습니다. 컴포넌트가 자기 자신을 반환하는지 확인하세요.';
+
+      await expect(ZplLabel.printAsync(createElement(Loop))).rejects.toThrow(message);
+      await expect(printFieldsAsync(createElement(Loop))).rejects.toThrow(message);
     });
 
     it('ZplLabel이 중첩되면 에러 throw', async () => {

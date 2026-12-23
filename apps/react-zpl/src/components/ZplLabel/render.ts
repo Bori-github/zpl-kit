@@ -37,6 +37,21 @@ export const renderReactElement = (element: ReactElement): ReactNode[] => {
   return Children.toArray(rendered);
 };
 
+const MAX_DEPTH = 1000;
+
+/**
+ * 전개 깊이가 상한을 넘으면 에러 발생. 자기 자신을 반환하는 컴포넌트처럼 끝나지 않는 전개를 중단
+ *
+ * depth는 현재 노드에 도달하기까지 컴포넌트를 전개한 횟수. print()에 전달한 요소와 ZplLabel의 자식이 0
+ */
+export const assertDepth = (depth: number) => {
+  if (depth > MAX_DEPTH) {
+    throw new Error(
+      `ZplLabel: 컴포넌트 전개가 최대 깊이(${MAX_DEPTH}단계)를 초과했습니다. 컴포넌트가 자기 자신을 반환하는지 확인하세요.`
+    );
+  }
+};
+
 /** 비동기 컴포넌트가 반환한 Promise의 완료 값을 ReactNode 배열로 변환 */
 export const renderReactElementAsync = async (element: ReactElement): Promise<ReactNode[]> =>
   Children.toArray(await callElement(element));

@@ -3,6 +3,7 @@ import { isValidElement } from 'react';
 import { renderLabel } from '@zpl-kit/zpl-core';
 import { registerToNode } from '../../shared/toNode';
 import {
+  assertDepth,
   isComponentType,
   isPromiseLike,
   renderReactElement,
@@ -39,10 +40,11 @@ const isExpandable = (node: ReactNode): node is ReactElement =>
  * 전개 대상이면 renderReactElement로 전개한 결과로 재귀한다. 전개 대상이 아니거나 전개 결과가
  * 요소 하나가 아니면 assertLabelRoot로 ZplLabel인지 검사한다.
  */
-const resolveLabelRoot = (functionName: string, node: ReactNode): ReactElement => {
+const resolveLabelRoot = (functionName: string, node: ReactNode, depth = 0): ReactElement => {
   if (isExpandable(node)) {
+    assertDepth(depth);
     const rendered = renderReactElement(node);
-    if (rendered.length === 1) return resolveLabelRoot(functionName, rendered[0]);
+    if (rendered.length === 1) return resolveLabelRoot(functionName, rendered[0], depth + 1);
   }
   assertLabelRoot(functionName, node);
   return node;
@@ -51,11 +53,13 @@ const resolveLabelRoot = (functionName: string, node: ReactNode): ReactElement =
 /** resolveLabelRoot와 같은 절차. 비동기 컴포넌트는 renderReactElementAsync로 완료 값을 전개 */
 const resolveLabelRootAsync = async (
   functionName: string,
-  node: ReactNode
+  node: ReactNode,
+  depth = 0
 ): Promise<ReactElement> => {
   if (isExpandable(node)) {
+    assertDepth(depth);
     const rendered = await renderReactElementAsync(node);
-    if (rendered.length === 1) return resolveLabelRootAsync(functionName, rendered[0]);
+    if (rendered.length === 1) return resolveLabelRootAsync(functionName, rendered[0], depth + 1);
   }
   assertLabelRoot(functionName, node);
   return node;
