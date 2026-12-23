@@ -10,6 +10,7 @@ import {
   type FunctionComponent,
   type ReactNode,
 } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { renderLabel, type ChildLabelNode, type LabelCoreProps } from '@zpl-kit/zpl-core';
 import {
@@ -368,26 +369,29 @@ describe('ZplLabel', () => {
       );
     });
 
-    it.each([
-      { label: 'V8', message: "Cannot read properties of null (reading 'useState')" },
-      { label: 'Hermes', message: "Cannot read property 'useState' of null" },
-      { label: 'JavaScriptCore', message: "null is not an object (evaluating 'H.useState')" },
-      { label: 'SpiderMonkey', message: 'can\'t access property "useState", H is null' },
-    ])('$label 형식의 훅 호출 실패 TypeError이면 에러 throw', ({ message }) => {
-      const Failing = () => {
-        throw new TypeError(message);
+    it('훅을 사용한 컴포넌트를 렌더링 중 호출하면 에러 throw', () => {
+      const ShopContext = createContext('라벨');
+      const ShopLabel = () =>
+        createElement(ZplLabel, size, createElement(Text, null, useContext(ShopContext)));
+      let error: unknown;
+      const Screen = () => {
+        const before = useMemo(() => '실행 전', []);
+        try {
+          ZplLabel.print(createElement(ShopLabel));
+        } catch (e) {
+          error = e;
+        }
+        return createElement('span', null, before, useContext(ShopContext));
       };
 
-      expect(() => printField(createElement(Failing))).toThrow(
-        'ZplLabel: 라벨 컴포넌트에서는 훅(useState)을 사용할 수 없습니다.'
+      const html = renderToString(
+        createElement(ShopContext.Provider, { value: '화면' }, createElement(Screen))
       );
-    });
 
-    it('훅 호출 외의 TypeError는 그대로 throw', () => {
-      const config = null as unknown as { useCache: boolean };
-      const CacheText = () => createElement(Text, null, String(config.useCache));
-
-      expect(() => printField(createElement(CacheText))).toThrow("reading 'useCache'");
+      expect(() => {
+        throw error;
+      }).toThrow('ZplLabel: 라벨 컴포넌트에서는 훅(useContext)을 사용할 수 없습니다.');
+      expect(html).toBe('<span>실행 전<!-- -->화면</span>');
     });
   });
 

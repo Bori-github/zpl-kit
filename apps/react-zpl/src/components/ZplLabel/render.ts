@@ -57,40 +57,57 @@ export const assertDepth = (depth: number) => {
 export const renderReactElementAsync = async (element: ReactElement): Promise<ReactNode[]> =>
   Children.toArray(await callElement(element));
 
-/** 설치된 React가 제공하는 훅 이름 */
-const HOOK_NAMES = Object.keys(React).filter((key) => /^use([A-Z]|$)/.test(key));
+type DispatcherSlot = { get: () => unknown; set: (value: unknown) => void };
 
 /**
- * 훅 호출 실패 TypeError 문구에서 훅 이름을 추출. React 밖에서 실행한 컴포넌트는 React 내부 dispatcher가 null
+ * 훅 호출을 처리하는 React 내부 dispatcher의 위치. 찾지 못하면 null
  *
- * - V8: Cannot read properties of null (reading 'useState')
- * - Hermes: Cannot read property 'useState' of null
- * - JavaScriptCore: null is not an object (evaluating 'H.useState')
- * - SpiderMonkey: can't access property "useState", H is null
+ * - React 18: __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentDispatcher.current
+ * - React 19: __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H
  */
-const HOOK_CALL_ERROR = new RegExp(`[.'"](${HOOK_NAMES.join('|')})['"]`);
-
-/** 훅 호출 실패이면 안내 에러로 변환. 원래 에러는 cause에 보존 */
-const toHookError = (error: unknown): unknown => {
-  const hookName = error instanceof TypeError && HOOK_CALL_ERROR.exec(error.message)?.[1];
-  if (!hookName) return error;
-  return new TypeError(`ZplLabel: 라벨 컴포넌트에서는 훅(${hookName})을 사용할 수 없습니다.`, {
-    cause: error,
-  });
+const findDispatcherSlot = (): DispatcherSlot | null => {
+  const internals = React as unknown as Record<string, Record<string, unknown> | undefined>;
+  const react18 = internals.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED
+    ?.ReactCurrentDispatcher as { current: unknown } | undefined;
+  if (react18 && 'current' in react18) {
+    return { get: () => react18.current, set: (value) => (react18.current = value) };
+  }
+  const react19 = internals.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  if (react19 && 'H' in react19) {
+    return { get: () => react19.H, set: (value) => (react19.H = value) };
+  }
+  return null;
 };
 
-/** invokeElement로 컴포넌트를 실행하고, 동기 에러와 Promise 거부 중 훅 호출 실패를 안내 에러로 변환 */
-const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
-  let rendered: ReactNode | Promise<ReactNode>;
-  try {
-    rendered = invokeElement(element);
-  } catch (error) {
-    throw toHookError(error);
+const dispatcherSlot = findDispatcherSlot();
+
+/** 어떤 훅을 호출해도 그 훅 이름으로 에러를 발생시키는 dispatcher */
+const blockedDispatcher = new Proxy(
+  {},
+  {
+    get: (_, hookName) => () => {
+      throw new TypeError(
+        `ZplLabel: 라벨 컴포넌트에서는 훅(${String(hookName)})을 사용할 수 없습니다.`
+      );
+    },
   }
-  if (!isPromiseLike(rendered)) return rendered;
-  return Promise.resolve(rendered).catch((error: unknown) => {
-    throw toHookError(error);
-  });
+);
+
+/**
+ * invokeElement로 컴포넌트를 실행. 실행하는 동안 React 내부 dispatcher를 blockedDispatcher로 교체
+ *
+ * 렌더링 중에 print()를 호출하면 라벨 컴포넌트의 훅이 화면 컴포넌트의 훅으로 처리되므로, 호출 시점과
+ * 관계없이 훅을 막기 위해 교체한다. 비동기 컴포넌트는 첫 await 이전까지만 교체 구간에 포함된다.
+ */
+const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
+  if (!dispatcherSlot) return invokeElement(element);
+  const previous = dispatcherSlot.get();
+  dispatcherSlot.set(blockedDispatcher);
+  try {
+    return invokeElement(element);
+  } finally {
+    dispatcherSlot.set(previous);
+  }
 };
 
 /** 컴포넌트를 직접 호출해 반환값을 얻음. 비동기 컴포넌트는 Promise 반환 */
@@ -100,7 +117,7 @@ const invokeElement = (element: ReactElement): ReactNode | Promise<ReactNode> =>
   const wrapped = type as WrappedType | null;
 
   if (wrapped?.$$typeof === FORWARD_REF) return wrapped.render(props, null);
-  // lazy는 React 내부 필드로만 컴포넌트를 불러올 수 있어 지원하지 않음
+  // lazy는 React 내부 필드(_payload, _init)로 불러오는 동작을 직접 구현해야 해서 지원하지 않음
   if (wrapped?.$$typeof === LAZY) {
     throw new Error('ZplLabel: React.lazy 컴포넌트를 지원하지 않습니다.');
   }
