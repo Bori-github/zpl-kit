@@ -10,8 +10,9 @@
 ## 렌더링 흐름
 
 - 컴포넌트: JSX 위치만 표시. 실제 변환은 `ZplLabel.print()`
+- `ZplLabel.print()`, `printAsync()`: 최상위 요소가 `ZplLabel`이 아닌 컴포넌트이면 `ZplLabel` 요소가 반환될 때까지 전개한 뒤 `toLabelNode`에 전달
 - `renderReactElement`: ReactDOM 없이 함수 컴포넌트를 직접 호출해 트리를 전개. 사용자 정의 컴포넌트는 zpl-kit 컴포넌트를 찾을 때까지 재귀로 전개
-- `toLabelNode`: 컴포넌트에 등록된 `ZPL_TO_NODE` 변환 함수를 호출해 `ChildLabelNode`를 생성하고 `renderLabel`에 전달
+- `toLabelNode`: 컴포넌트에 등록된 `ZPL_TO_NODE` 변환 함수를 호출해 `ChildLabelNode`를 생성하고 `renderLabel`에 전달. 호스트 요소(`div` 등)는 에러 발생
 - `renderReactElementAsync`, `toLabelNodeAsync`: `printAsync()` 경로에서 비동기 컴포넌트의 완료 값으로 트리 전개. `renderReactElement`는 비동기 컴포넌트에서 에러 발생
 
 ## 규칙

@@ -1,6 +1,7 @@
 import {
   createElement,
   forwardRef,
+  Fragment,
   lazy,
   memo,
   type FunctionComponent,
@@ -268,14 +269,83 @@ describe('ZplLabel', () => {
       await delay(10);
     });
 
-    it('최상위 요소가 ZplLabel이 아니면 에러 throw', () => {
-      const UserLabel = () => createElement(ZplLabel, size, createElement(Text, null, 'A'));
-
-      expect(() => ZplLabel.print(createElement(UserLabel))).toThrow(
-        'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.'
+    const UserLabel = () =>
+      createElement(
+        ZplLabel,
+        size,
+        createElement(Text, null, 'A'),
+        createElement(Circle, { diameter: 50 })
       );
-      expect(() => ZplLabel.print(null as never)).toThrow(
-        'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.'
+
+    it('ZplLabel을 반환하는 컴포넌트를 전달하면 renderLabel과 같은 ZPL로 변환', () => {
+      const Wrapper = () => createElement(UserLabel);
+
+      expect(ZplLabel.print(createElement(UserLabel))).toBe(defaultZpl);
+      expect(ZplLabel.print(createElement(memo(UserLabel)))).toBe(defaultZpl);
+      expect(ZplLabel.print(createElement(Wrapper))).toBe(defaultZpl);
+    });
+
+    it('최상위 요소가 ZplLabel이 아니면 에러 throw', () => {
+      const TwoLabels = (() => [
+        createElement(UserLabel, { key: 1 }),
+        createElement(UserLabel, { key: 2 }),
+      ]) as unknown as FunctionComponent;
+      const FragmentLabel = () => createElement(Fragment, null, createElement(UserLabel));
+      const DivLabel = () => createElement('div', null, createElement(UserLabel));
+      const fragmentRoot = createElement(Fragment, null, createElement(UserLabel));
+      const message = 'ZplLabel.print: 최상위 요소는 ZplLabel이어야 합니다.';
+
+      expect(() => ZplLabel.print(createElement('div'))).toThrow(message);
+      expect(() => ZplLabel.print(fragmentRoot)).toThrow(message);
+      expect(() => ZplLabel.print(null as never)).toThrow(message);
+      expect(() => ZplLabel.print(createElement(UserText))).toThrow(message);
+      expect(() => ZplLabel.print(createElement(TwoLabels))).toThrow(message);
+      expect(() => ZplLabel.print(createElement(FragmentLabel))).toThrow(message);
+      expect(() => ZplLabel.print(createElement(DivLabel))).toThrow(message);
+    });
+
+    it('자기 자신을 반환하는 컴포넌트가 있으면 에러 throw', () => {
+      const Loop = (): ReturnType<typeof createElement> => createElement(Loop);
+      const message =
+        'ZplLabel: 컴포넌트 전개가 최대 깊이(1000단계)를 초과했습니다. 컴포넌트가 자기 자신을 반환하는지 확인하세요.';
+
+      expect(() => ZplLabel.print(createElement(Loop))).toThrow(message);
+      expect(() => printField(createElement(Loop))).toThrow(message);
+    });
+
+    it('비동기 컴포넌트를 최상위로 전달하면 에러 throw', () => {
+      const AsyncLabel = asAsync(async () => createElement(UserLabel));
+
+      expect(() => ZplLabel.print(createElement(AsyncLabel))).toThrow(
+        'ZplLabel.print: 비동기 컴포넌트를 지원하지 않습니다. ZplLabel.printAsync()를 사용하세요.'
+      );
+    });
+
+    it('ZplLabel이 중첩되면 에러 throw', () => {
+      const InnerLabel = () => createElement(ZplLabel, { width: 800, height: 600 });
+
+      expect(() => printField(createElement(InnerLabel))).toThrow(
+        'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
+      );
+      expect(() => printField(createElement(memo(ZplLabel), size))).toThrow(
+        'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
+      );
+    });
+
+    it('Fragment 안의 ZPL 요소를 변환', () => {
+      expect(printField(createElement(Fragment, null, createElement(Text, null, 'A')))).toBe(
+        '^FO0,0^AJN,30,30^FDA^FS'
+      );
+    });
+
+    it('라벨 안에 호스트 요소가 있으면 에러 throw', () => {
+      const SpanText = () => createElement('span', null, createElement(Text, null, 'A'));
+
+      expect(() => printField(createElement('div', null, createElement(Text, null, 'A')))).toThrow(
+        'ZplLabel: 라벨 안에 호스트 요소(<div>)를 사용할 수 없습니다.'
+      );
+      expect(() => printField(createElement(SpanText))).toThrow(
+        'ZplLabel: 라벨 안에 호스트 요소(<span>)를 사용할 수 없습니다.'
       );
     });
   });
@@ -348,14 +418,54 @@ describe('ZplLabel', () => {
       await expect(printFieldsAsync(createElement(Failing))).rejects.toThrow('조회 실패');
     });
 
-    it('최상위 요소가 ZplLabel이 아니면 에러 throw', async () => {
-      const UserLabel = () => createElement(ZplLabel, size, createElement(Text, null, 'A'));
+    it('ZplLabel을 반환하는 비동기 컴포넌트를 전달하면 renderLabel과 같은 ZPL로 변환', async () => {
+      const AsyncLabel = asAsync(async () => {
+        await delay(1);
+        return createElement(
+          ZplLabel,
+          size,
+          createElement(Text, null, 'A'),
+          createElement(Circle, { diameter: 50 })
+        );
+      });
 
-      await expect(ZplLabel.printAsync(createElement(UserLabel))).rejects.toThrow(
-        'ZplLabel.printAsync: 최상위 요소는 ZplLabel이어야 합니다.'
+      await expect(ZplLabel.printAsync(createElement(AsyncLabel))).resolves.toBe(defaultZpl);
+    });
+
+    it('최상위 요소가 ZplLabel이 아니면 에러 throw', async () => {
+      const AsyncText = asAsync(async () => createElement(Text, null, 'A'));
+      const message = 'ZplLabel.printAsync: 최상위 요소는 ZplLabel이어야 합니다.';
+
+      await expect(ZplLabel.printAsync(createElement(AsyncText))).rejects.toThrow(message);
+      await expect(ZplLabel.printAsync(null as never)).rejects.toThrow(message);
+    });
+
+    it('자기 자신을 반환하는 컴포넌트가 있으면 에러 throw', async () => {
+      const Loop = asAsync(
+        async (): Promise<ReturnType<typeof createElement>> => createElement(Loop)
       );
-      await expect(ZplLabel.printAsync(null as never)).rejects.toThrow(
-        'ZplLabel.printAsync: 최상위 요소는 ZplLabel이어야 합니다.'
+      const message =
+        'ZplLabel: 컴포넌트 전개가 최대 깊이(1000단계)를 초과했습니다. 컴포넌트가 자기 자신을 반환하는지 확인하세요.';
+
+      await expect(ZplLabel.printAsync(createElement(Loop))).rejects.toThrow(message);
+      await expect(printFieldsAsync(createElement(Loop))).rejects.toThrow(message);
+    });
+
+    it('ZplLabel이 중첩되면 에러 throw', async () => {
+      const InnerLabel = asAsync(async () => createElement(ZplLabel, { width: 800, height: 600 }));
+
+      await expect(printFieldsAsync(createElement(InnerLabel))).rejects.toThrow(
+        'ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.'
+      );
+    });
+
+    it('라벨 안에 호스트 요소가 있으면 에러 throw', async () => {
+      const DivText = asAsync(async () =>
+        createElement('div', null, createElement(Text, null, 'A'))
+      );
+
+      await expect(printFieldsAsync(createElement(DivText))).rejects.toThrow(
+        'ZplLabel: 라벨 안에 호스트 요소(<div>)를 사용할 수 없습니다.'
       );
     });
 

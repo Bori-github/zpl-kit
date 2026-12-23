@@ -42,7 +42,7 @@ const zpl = ZplLabel.print(
 
 라벨을 ZPL 문자열로 바꾸는 진입점입니다. React DOM이 필요 없고 렌더링도 일어나지 않으므로, 서버·CLI·브라우저 어디서든 호출할 수 있습니다.
 
-`print()`에는 **`ZplLabel` 엘리먼트**를 넘겨야 합니다. 라벨을 컴포넌트로 나눠 쓸 때는 JSX 태그가 아니라 **함수를 호출**해서 넘기세요.
+`print()`에는 `ZplLabel` 요소 또는 `ZplLabel`을 반환하는 컴포넌트를 전달합니다. 전달할 수 있는 요소의 규칙은 [`ZplLabel.print()` 문서](https://bori-github.github.io/zpl-kit/guide/react-zpl-api/zpl-label#zpllabelprint)를 참조하세요.
 
 ```tsx
 const OrderLabel = ({ orderNo }: { orderNo: string }) => (
@@ -53,11 +53,8 @@ const OrderLabel = ({ orderNo }: { orderNo: string }) => (
   </ZplLabel>
 );
 
-ZplLabel.print(OrderLabel({ orderNo: 'A-1024' })); // ✅
-ZplLabel.print(<OrderLabel orderNo="A-1024" />); // ❌ error
+ZplLabel.print(<OrderLabel orderNo="A-1024" />);
 ```
-
-> ⚠️ 컴포넌트를 JSX로 전달하면 타입 검사에서는 감지되지 않고, 실행 시 에러가 발생합니다.
 
 비동기 컴포넌트를 포함한 라벨은 [`ZplLabel.printAsync()`](https://bori-github.github.io/zpl-kit/guide/react-zpl-api/zpl-label#zpllabelprintasync)로 변환합니다.
 

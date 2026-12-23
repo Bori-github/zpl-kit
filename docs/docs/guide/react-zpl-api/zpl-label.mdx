@@ -43,18 +43,23 @@ const zpl = ZplLabel.print(
 JSX 트리를 ZPL 문자열로 변환하는 정적 메서드입니다.
 
 ```ts
-ZplLabel.print(element: ReactElement<ZplLabelProps>): string
+ZplLabel.print(element: ReactElement): string
 ```
 
-`element`는 반드시 `<ZplLabel ...>` 루트여야 합니다.
+- `element`는 `<ZplLabel ...>` 요소이거나 `<ZplLabel ...>`을 반환하는 컴포넌트여야 합니다.
+- 컴포넌트가 Fragment나 `<div>` 같은 호스트 요소로 감싼 `<ZplLabel ...>`을 반환하면 에러가 발생합니다.
+- `ZplLabel`은 중첩해서 사용할 수 없습니다.
+- 라벨 트리 내에서는 Fragment를 사용할 수 있지만, `<div>` 같은 호스트 요소를 사용하면 에러가 발생합니다.
 
 ## ZplLabel.printAsync()
 
 비동기 컴포넌트를 포함한 JSX 트리를 ZPL 문자열로 변환하는 정적 메서드입니다.
 
 ```ts
-ZplLabel.printAsync(element: ReactElement<ZplLabelProps>): Promise<string>
+ZplLabel.printAsync(element: ReactElement): Promise<string>
 ```
+
+`element` 규칙은 `print()`와 같습니다. `<ZplLabel ...>`을 반환하는 컴포넌트는 비동기 컴포넌트여도 됩니다.
 
 ```tsx
 import { ZplLabel, Text } from '@zpl-kit/react-zpl';
