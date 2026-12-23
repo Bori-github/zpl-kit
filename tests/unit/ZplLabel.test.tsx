@@ -1,9 +1,12 @@
 import {
+  createContext,
   createElement,
   forwardRef,
   Fragment,
   lazy,
   memo,
+  useContext,
+  useMemo,
   type FunctionComponent,
   type ReactNode,
 } from 'react';
@@ -348,6 +351,27 @@ describe('ZplLabel', () => {
         'ZplLabel: 라벨 안에 호스트 요소(<span>)를 사용할 수 없습니다.'
       );
     });
+    it('컴포넌트에서 훅을 사용하면 에러 throw', () => {
+      const MemoLabel = () => {
+        const text = useMemo(() => 'A', []);
+        return createElement(ZplLabel, size, createElement(Text, null, text));
+      };
+      const TextContext = createContext('A');
+      const ContextText = () => createElement(Text, null, useContext(TextContext));
+
+      expect(() => ZplLabel.print(createElement(MemoLabel))).toThrow(
+        'ZplLabel: 라벨 컴포넌트에서는 훅(useMemo)을 사용할 수 없습니다.'
+      );
+      expect(() => printField(createElement(ContextText))).toThrow(
+        'ZplLabel: 라벨 컴포넌트에서는 훅(useContext)을 사용할 수 없습니다.'
+      );
+    });
+
+    it('훅 호출 외의 TypeError는 그대로 throw', () => {
+      const Broken = () => createElement(Text, null, (null as unknown as { name: string }).name);
+
+      expect(() => printField(createElement(Broken))).toThrow(TypeError);
+    });
   });
 
   describe('printAsync', () => {
@@ -466,6 +490,17 @@ describe('ZplLabel', () => {
 
       await expect(printFieldsAsync(createElement(DivText))).rejects.toThrow(
         'ZplLabel: 라벨 안에 호스트 요소(<div>)를 사용할 수 없습니다.'
+      );
+    });
+
+    it('컴포넌트에서 훅을 사용하면 에러 throw', async () => {
+      const MemoText = asAsync(async () => {
+        const text = useMemo(() => 'A', []);
+        return createElement(Text, null, text);
+      });
+
+      await expect(printFieldsAsync(createElement(MemoText))).rejects.toThrow(
+        'ZplLabel: 라벨 컴포넌트에서는 훅(useMemo)을 사용할 수 없습니다.'
       );
     });
 
