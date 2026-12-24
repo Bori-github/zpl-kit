@@ -80,10 +80,15 @@ jobs:
 
           # --generate-notes 대신 apps/<패키지> 경로 변경 커밋만 사용하여 타 패키지, CI 변경이 섞이지 않도록 함
           RANGE="${PREV:+${PREV}..}${TAG}"
+          PATHS=("apps/${PREFIX}")
+          # playground는 zpl-core를 소스에서 빌드하므로 zpl-core 변경도 포함
+          if [ "$PREFIX" = "playground" ]; then
+            PATHS+=("apps/zpl-core")
+          fi
           {
             echo "## What's Changed"
             # release-drafter.yml change-title-escapes와 같은 문자를 이스케이프하여 커밋 제목이 Markdown으로 해석되지 않도록 함
-            git log "$RANGE" --reverse --format='%s' -- "apps/${PREFIX}" \
+            git log "$RANGE" --reverse --format='%s' -- "${PATHS[@]}" \
               | sed -e '/^chore(release):/d' -e 's/[\\<*_&]/\\&/g' -e 's/^/* /'
             if [ -n "$PREV" ]; then
               echo
