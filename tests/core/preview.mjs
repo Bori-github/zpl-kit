@@ -1,5 +1,5 @@
 // Labelary API로 라벨 목록 파일의 라벨을 렌더링해 PNG와 경고 확인. 경고나 HTTP 오류가 있으면 exit 1
-// 사용: pnpm --filter @zpl-kit/tests preview <라벨 목록 파일.mjs> <출력 폴더>
+// 사용: pnpm --filter @zpl-kit/tests-core preview <라벨 목록 파일.mjs> <출력 폴더>
 //   라벨 목록 파일 default export: { [이름]: { children: ChildLabelNode[] } | { zpl: string, index?: number } }
 //   children: 599x399 도트 라벨로 renderLabel. zpl: 직접 조립한 ZPL, index: 확인할 라벨 순번(0부터)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { renderLabel } from '@zpl-kit/zpl-core';
 
 const [casesPath, outDir] = process.argv.slice(2);
 if (!casesPath || !outDir) {
-  console.error('사용: pnpm --filter @zpl-kit/tests preview <라벨 목록 파일.mjs> <출력 폴더>');
+  console.error('사용: pnpm --filter @zpl-kit/tests-core preview <라벨 목록 파일.mjs> <출력 폴더>');
   process.exit(1);
 }
 
