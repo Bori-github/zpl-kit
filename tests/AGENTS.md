@@ -45,10 +45,6 @@ tests/
     └── vitest.config.ts         # dir: '../react', resolve.dedupe
 ```
 
-- `coverage/`
-  - 각 실행 패키지의 `pnpm test:coverage` 실행 결과 저장 위치
-  - Git 제외 대상
-  - 집계 범위: 실행 패키지 폴더 안의 파일. zpl-core, react-zpl 코드는 포함하지 않음
 - 확장자: JSX 사용 여부와 관계없이 `.test.tsx` 사용
 - `describe`, `it`, `expect`: `vitest`에서 import
 
