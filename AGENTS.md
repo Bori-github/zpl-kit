@@ -15,7 +15,7 @@ graph TD
 ```
 
 - 발행 패키지: `apps/react-zpl`(`@zpl-kit/react-zpl`), `apps/zpl-core`(`@zpl-kit/zpl-core`)
-- `tests`: 두 패키지의 테스트를 포함하는 별도 패키지
+- `tests/*`: 두 패키지의 테스트 패키지. 구성은 `tests/AGENTS.md`
 
 ## 스크립트
 

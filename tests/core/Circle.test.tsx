@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { renderCircle } from '@zpl-kit/zpl-core';
-import { Circle } from '@zpl-kit/react-zpl';
 
 describe('Circle', () => {
   describe('renderCircle', () => {
@@ -64,12 +63,6 @@ describe('Circle', () => {
       expect(() => renderCircle({ diameter: 50, fieldReverse: 1 as unknown as boolean })).toThrow(
         'renderCircle: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)'
       );
-    });
-  });
-
-  describe('displayName', () => {
-    it('Circle로 설정됨', () => {
-      expect(Circle.displayName).toBe('Circle');
     });
   });
 });

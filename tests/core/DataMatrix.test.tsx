@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { renderDataMatrix } from '@zpl-kit/zpl-core';
-import { DataMatrix } from '@zpl-kit/react-zpl';
 import { defaultLabelContext } from './fixtures/context';
 
 describe('DataMatrix', () => {
@@ -87,12 +86,6 @@ describe('DataMatrix', () => {
           defaultLabelContext
         )
       ).toThrow('renderDataMatrix: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('displayName', () => {
-    it('DataMatrix로 설정됨', () => {
-      expect(DataMatrix.displayName).toBe('DataMatrix');
     });
   });
 });

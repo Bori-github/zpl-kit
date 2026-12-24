@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { renderLine } from '@zpl-kit/zpl-core';
-import { Line } from '@zpl-kit/react-zpl';
 
 describe('Line', () => {
   describe('renderLine - 수평선', () => {
@@ -108,12 +107,6 @@ describe('Line', () => {
       expect(() =>
         renderLine({ length: 50, direction: 'horizontal', fieldReverse: 1 as unknown as boolean })
       ).toThrow('renderLine: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('displayName', () => {
-    it('Line으로 설정됨', () => {
-      expect(Line.displayName).toBe('Line');
     });
   });
 });

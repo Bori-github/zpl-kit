@@ -57,14 +57,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # 두 패키지의 exports가 dist를 가리키므로 type-check·test 모두 빌드가 선행되어야 한다.
-      # react-zpl의 type-check는 zpl-core의 dist 타입을, tests는 react-zpl의 dist 타입을 참조한다.
+      # react-zpl의 type-check는 zpl-core의 dist 타입을, tests/core는 zpl-core의 dist 타입을,
+      # tests/react는 react-zpl과 zpl-core의 dist 타입을 참조한다.
       - name: Build libs
         run: pnpm build:libs
 
       - name: Type check
         run: pnpm type-check
 
-      # 루트 `pnpm test`는 @zpl-kit/tests로 위임한다. 로컬 에이전트가 돌리는
+      # 루트 `pnpm test`는 tests/core, tests/react-18로 위임한다. 로컬 에이전트가 돌리는
       # `pnpm verify`와 같은 경로를 밟게 해서 CI에서만 재현되는 실패를 막는다.
       - name: Run tests
         run: pnpm test

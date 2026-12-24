@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { renderEllipse } from '@zpl-kit/zpl-core';
-import { Ellipse } from '@zpl-kit/react-zpl';
 
 describe('Ellipse', () => {
   describe('renderEllipse', () => {
@@ -76,12 +75,6 @@ describe('Ellipse', () => {
       expect(() =>
         renderEllipse({ width: 80, height: 40, fieldReverse: 1 as unknown as boolean })
       ).toThrow('renderEllipse: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('displayName', () => {
-    it('Ellipse로 설정됨', () => {
-      expect(Ellipse.displayName).toBe('Ellipse');
     });
   });
 });
