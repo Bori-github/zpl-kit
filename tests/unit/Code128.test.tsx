@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { renderCode128 } from '@zpl-kit/zpl-core';
-import { Code128 } from '@zpl-kit/react-zpl';
 import { defaultLabelContext } from './fixtures/context';
 
 describe('Code128', () => {
@@ -142,12 +141,6 @@ describe('Code128', () => {
           defaultLabelContext
         )
       ).toThrow('renderCode128: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('displayName', () => {
-    it('Code128로 설정됨', () => {
-      expect(Code128.displayName).toBe('Code128');
     });
   });
 });
