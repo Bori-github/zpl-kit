@@ -12,6 +12,11 @@ describe('CommonJS', () => {
     expect(requireCommonJs.resolve('@zpl-kit/react-zpl')).toMatch(/index\.cjs$/);
   });
 
+  it('require로 package.json을 불러오면 name 반환', () => {
+    expect(requireCommonJs('@zpl-kit/zpl-core/package.json').name).toBe('@zpl-kit/zpl-core');
+    expect(requireCommonJs('@zpl-kit/react-zpl/package.json').name).toBe('@zpl-kit/react-zpl');
+  });
+
   it('renderLine: require로 불러와 ZPL 생성', () => {
     const { renderLine } = requireCommonJs('@zpl-kit/zpl-core') as typeof ZplCore;
 
