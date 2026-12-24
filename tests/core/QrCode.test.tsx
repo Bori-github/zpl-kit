@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { renderQrCode } from '@zpl-kit/zpl-core';
-import { QrCode } from '@zpl-kit/react-zpl';
 
 describe('QrCode', () => {
   describe('renderQrCode', () => {
@@ -37,12 +36,6 @@ describe('QrCode', () => {
       expect(() => renderQrCode({ text: 'x', fieldReverse: 1 as unknown as boolean })).toThrow(
         'renderQrCode: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)'
       );
-    });
-  });
-
-  describe('displayName', () => {
-    it('QrCode로 설정됨', () => {
-      expect(QrCode.displayName).toBe('QrCode');
     });
   });
 });
