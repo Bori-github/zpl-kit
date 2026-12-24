@@ -9,10 +9,12 @@
 | `core/` (`@zpl-kit/tests-core`)         | zpl-core 테스트 파일 및 실행 설정                                | 렌더러(`renderCircle`, `renderText`), 명령 함수(`barcodeQR`)    | 반환된 ZPL 문자열 비교                               |
 | `react/` (`@zpl-kit/tests-react`)       | react-zpl 테스트 파일. 별도 실행 설정 없음                       | 컴포넌트 `displayName`, `ZplLabel.print`, `ZplLabel.printAsync` | `createElement`로 생성한 React 트리의 변환 결과 비교 |
 | `react-18/` (`@zpl-kit/tests-react-18`) | `react/`의 테스트를 React 18로 실행하는 패키지. 테스트 파일 없음 | -                                                               | -                                                    |
+| `react-19/` (`@zpl-kit/tests-react-19`) | `react/`의 테스트를 React 19로 실행하는 패키지. 테스트 파일 없음 | -                                                               | -                                                    |
 
-- React 버전은 실행 패키지(`react-18/`)에서 결정
+- React 버전은 실행 패키지(`react-18/`, `react-19/`)에서 결정
 - `resolve.dedupe`를 통해 `react/`의 테스트 파일과 react-zpl dist가 실행 패키지의 React를 사용하므로 `react/`에는 React를 별도로 설치하지 않음
 - 단, `commonjs.test.tsx`는 `require`로 모듈을 불러오므로 `resolve.dedupe`가 적용되지 않음
+  - react-zpl이 `apps/react-zpl`의 React 18을 사용하므로 `react-19/`에서는 실행하지 않음
 
 ## 실행 방법
 
@@ -41,8 +43,10 @@ tests/
 ├── react/
 │   ├── {ComponentName}.test.tsx # 컴포넌트 테스트 (displayName, print)
 │   └── commonjs.test.tsx        # require 기반 테스트
-└── react-18/
-    └── vitest.config.ts         # dir: '../react', resolve.dedupe
+├── react-18/
+│   └── vitest.config.ts         # dir: '../react', resolve.dedupe
+└── react-19/
+    └── vitest.config.ts         # react-18과 같은 구성. commonjs.test.tsx 제외
 ```
 
 - 확장자: JSX 사용 여부와 관계없이 `.test.tsx` 사용
