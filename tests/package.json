@@ -4,11 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "type-check": "tsc --noEmit",
     "preview": "node preview.mjs"
   },
   "dependencies": {
