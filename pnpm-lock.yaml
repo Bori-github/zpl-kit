@@ -199,6 +199,28 @@ importers:
         specifier: ^2.1.0
         version: 2.1.9(@types/node@22.19.1)(@vitest/ui@2.1.9)(lightningcss@1.31.1)(sass-embedded@1.93.3)(sass@1.93.3)(terser@5.44.1)
 
+  tests/core:
+    dependencies:
+      '@zpl-kit/zpl-core':
+        specifier: workspace:*
+        version: link:../../apps/zpl-core
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.1
+      '@vitest/coverage-v8':
+        specifier: ^2.1.0
+        version: 2.1.9(vitest@2.1.9)
+      '@vitest/ui':
+        specifier: ^2.1.0
+        version: 2.1.9(vitest@2.1.9)
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@22.19.1)(@vitest/ui@2.1.9)(lightningcss@1.31.1)(sass-embedded@1.93.3)(sass@1.93.3)(terser@5.44.1)
+
 packages:
 
   '@ampproject/remapping@2.3.0':
