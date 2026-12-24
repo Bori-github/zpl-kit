@@ -65,7 +65,7 @@ jobs:
       - name: Type check
         run: pnpm type-check
 
-      # 루트 `pnpm test`는 tests/core, tests/react-18로 위임한다. 로컬 에이전트가 돌리는
+      # 루트 `pnpm test`는 tests/core, tests/react-18, tests/react-19로 위임한다. 로컬 에이전트가 돌리는
       # `pnpm verify`와 같은 경로를 밟게 해서 CI에서만 재현되는 실패를 막는다.
       - name: Run tests
         run: pnpm test
