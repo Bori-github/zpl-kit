@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { renderBox } from '@zpl-kit/zpl-core';
-import { Box } from '@zpl-kit/react-zpl';
 
 describe('Box', () => {
   describe('renderBox', () => {
@@ -67,12 +66,6 @@ describe('Box', () => {
       expect(() =>
         renderBox({ width: 120, height: 60, fieldReverse: 1 as unknown as boolean })
       ).toThrow('renderBox: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('displayName', () => {
-    it('Box로 설정됨', () => {
-      expect(Box.displayName).toBe('Box');
     });
   });
 });

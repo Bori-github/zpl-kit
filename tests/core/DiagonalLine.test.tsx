@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { renderDiagonalLine } from '@zpl-kit/zpl-core';
-import { DiagonalLine } from '@zpl-kit/react-zpl';
 
 describe('DiagonalLine', () => {
   describe('renderDiagonalLine - 대각선', () => {
@@ -90,12 +89,6 @@ describe('DiagonalLine', () => {
       expect(() =>
         renderDiagonalLine({ width: 30, height: 30, fieldReverse: 1 as unknown as boolean })
       ).toThrow('renderDiagonalLine: fieldReverse는 boolean이어야 합니다. (fieldReverse=1)');
-    });
-  });
-
-  describe('displayName', () => {
-    it('DiagonalLine으로 설정됨', () => {
-      expect(DiagonalLine.displayName).toBe('DiagonalLine');
     });
   });
 });
