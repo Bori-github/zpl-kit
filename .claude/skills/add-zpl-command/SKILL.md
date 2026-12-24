@@ -59,7 +59,7 @@ argument-hint: '[ZPL 명령, 예: ^BC]'
 
 - 1단계 허용 값의 경계값과 허용 밖 값을 각각 검증
 - 렌더러에 연결: 「기존 렌더러에 prop 추가」대로 정상 블록과 검증 블록에 케이스 추가
-- 라벨 전체 명령: `tests/unit/ZplLabel.test.tsx`의 `renderLabel` 블록에 케이스 추가
+- 라벨 전체 명령: `tests/core/ZplLabel.test.tsx`의 `renderLabel` 블록에 케이스 추가
 
 ## 5. 문서
 
@@ -69,12 +69,12 @@ argument-hint: '[ZPL 명령, 예: ^BC]'
 
 ## 6. 미리보기 확인
 
-`tests/preview.mjs`로 실제 출력을 확인한다. 첫 번째 인자인 라벨 목록 파일의 작성 형식은 스크립트 내부를 참고한다.
+`tests/core/preview.mjs`로 실제 출력을 확인한다. 첫 번째 인자인 라벨 목록 파일의 작성 형식은 스크립트 내부를 참고한다.
 
 ```sh
 pnpm build:libs
 # {S}는 스크래치패드 경로
-pnpm --filter @zpl-kit/tests preview {S}/cases.mjs {S}/preview
+pnpm --filter @zpl-kit/tests-core preview {S}/cases.mjs {S}/preview
 ```
 
 - 라벨 목록에 추가할 라벨: 매개변수를 생략해 기본값을 사용한 라벨, 허용 범위의 최솟값과 최댓값을 사용한 라벨, 1단계에서 공식 문서와 다른 라이브러리의 동작 차이를 기록한 조건을 사용한 라벨
