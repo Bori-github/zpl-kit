@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toReactZplCode, toZplCoreCode } from './generate-code';
-import { parseZpl, type ParseZplResult, type ZplProblem } from './parse-zpl';
+import { parseZpl, parseZplProblems, type ParseZplResult, type ZplProblem } from './parse-zpl';
 
 export interface ConversionSource {
   zpl: string;
@@ -13,6 +13,7 @@ export interface Conversion {
   source: ConversionSource;
   result: ParseZplResult;
   code: { core: string; react: string } | null;
+  problems: ZplProblem[];
 }
 
 export type ConversionStatus = 'idle' | 'blocked' | 'done' | 'stale';
@@ -20,9 +21,10 @@ export type ConversionStatus = 'idle' | 'blocked' | 'done' | 'stale';
 export const NO_PROBLEMS: ZplProblem[] = [];
 
 export function convertZpl(source: ConversionSource): Conversion {
-  const result = parseZpl(source.zpl, { width: source.width, height: source.height }, source.index);
+  const size = { width: source.width, height: source.height };
+  const result = parseZpl(source.zpl, size, source.index);
   const code = result.ok ? { core: toZplCoreCode(result), react: toReactZplCode(result) } : null;
-  return { source, result, code };
+  return { source, result, code, problems: parseZplProblems(source.zpl, size) };
 }
 
 const sameSource = (a: ConversionSource, b: ConversionSource) =>
@@ -43,7 +45,7 @@ export function useZplConversion(current: ConversionSource) {
   return {
     conversion,
     status: conversionStatus(conversion, current),
-    problems: conversion && !conversion.result.ok ? conversion.result.problems : NO_PROBLEMS,
+    problems: conversion?.problems ?? NO_PROBLEMS,
     convert: () => setConversion(convertZpl(current)),
     convertLabel: (index: number) => {
       if (conversion) setConversion(convertZpl({ ...current, index }));

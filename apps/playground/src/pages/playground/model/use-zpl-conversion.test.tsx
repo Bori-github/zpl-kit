@@ -24,6 +24,14 @@ describe('convertZpl', () => {
       problems: [{ line: 1, command: '^B3', message: '아직 지원하지 않는 명령입니다.' }],
     });
   });
+
+  it('다른 라벨에 문제가 있으면 선택한 라벨 코드는 생성하고 모든 라벨의 문제 반환', () => {
+    const conversion = convertZpl({ ...SOURCE, zpl: `${SOURCE.zpl}\n^XA^B3^XZ` });
+    expect(conversion.code).not.toBeNull();
+    expect(conversion.problems).toEqual([
+      { line: 2, command: '^B3', message: '아직 지원하지 않는 명령입니다.' },
+    ]);
+  });
 });
 
 describe('conversionStatus', () => {

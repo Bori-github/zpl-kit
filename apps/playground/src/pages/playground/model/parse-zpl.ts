@@ -89,7 +89,7 @@ export function parseZpl(
 
   for (const cmd of tokenize(zpl)) {
     const { code, args, raw } = cmd;
-    // Labelary 기준: 라벨 밖의 ^XA만 새 라벨 시작. 라벨 밖 연속 명령은 첫 명령만 문제로 반환
+    // Labelary 기준: 라벨 밖의 ^XA만 새 라벨 시작. 라벨 밖 연속 명령어는 첫 명령어만 문제로 반환
     if (!inLabel && code !== '^XA') {
       if (!outsideReported)
         problem(
@@ -228,4 +228,31 @@ export function parseZpl(
   }
   if (problems.length > 0) return { ok: false, problems };
   return { ok: true, label: { type: 'label', props: defined(label), children }, comments };
+}
+
+// parseZpl과 같은 기준: 라벨 밖의 ^XA만 새 라벨 시작
+function countLabels(zpl: string): number {
+  let count = 0;
+  let inLabel = false;
+  for (const { code } of tokenize(zpl)) {
+    if (code === '^XA' && !inLabel) [count, inLabel] = [count + 1, true];
+    else if (code === '^XZ') inLabel = false;
+  }
+  return count;
+}
+
+// 라벨 밖 명령어 문제는 라벨마다 반복 반환되어 중복 제거
+export function parseZplProblems(
+  zpl: string,
+  size: { width: number; height: number }
+): ZplProblem[] {
+  const problems = new Map<string, ZplProblem>();
+  for (let index = 0; index < Math.max(countLabels(zpl), 1); index++) {
+    const result = parseZpl(zpl, size, index);
+    if (result.ok) continue;
+    for (const p of result.problems) problems.set(`${p.line}:${p.command}:${p.message}`, p);
+  }
+  const sorted = [...problems.values()];
+  sorted.sort((a, b) => a.line - b.line);
+  return sorted;
 }

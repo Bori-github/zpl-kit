@@ -1,7 +1,7 @@
 import { renderLabel } from '@zpl-kit/zpl-core';
 import { describe, expect, it } from 'vitest';
 import examples from '../config/examples.json';
-import { parseZpl, type ParseZplResult } from './parse-zpl';
+import { parseZpl, parseZplProblems, type ParseZplResult } from './parse-zpl';
 
 const SIZE = { width: 399, height: 199 };
 
@@ -436,6 +436,21 @@ describe('parseZpl - 검증', () => {
   it('index가 라벨 수 이상이면 라벨 없음 문제 반환', () => {
     expect(problemsOf(parseZpl('^XA^XZ\n^XA^XZ', SIZE, 2))).toEqual([
       { line: 1, command: '^XA', message: '3번째 라벨이 없습니다.' },
+    ]);
+  });
+});
+
+describe('parseZplProblems', () => {
+  it('라벨이 여러 개이면 모든 라벨의 문제를 줄 순서로 반환', () => {
+    expect(parseZplProblems('^XA^B3^XZ\n^XA\n^B3\n^XZ', SIZE)).toEqual([
+      { line: 1, command: '^B3', message: '아직 지원하지 않는 명령입니다.' },
+      { line: 3, command: '^B3', message: '아직 지원하지 않는 명령입니다.' },
+    ]);
+  });
+
+  it('라벨 밖 명령의 문제는 한 번만 반환', () => {
+    expect(parseZplProblems('^PW100\n^XA^XZ\n^XA^XZ', SIZE)).toEqual([
+      { line: 1, command: '^PW', message: '^XA 앞에는 명령을 둘 수 없습니다.' },
     ]);
   });
 });
