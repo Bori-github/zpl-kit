@@ -8,6 +8,10 @@ describe('labelaryPath', () => {
     expect(labelaryPath(PARAMS, 'image/png')).toBe('/8dpmm/labels/2x1/0/');
   });
 
+  it('PNG 요청에 라벨 번호를 지정하면 해당 번호를 경로에 포함', () => {
+    expect(labelaryPath({ ...PARAMS, index: 2 }, 'image/png')).toBe('/8dpmm/labels/2x1/2/');
+  });
+
   it('PDF 요청이면 라벨 번호를 생략해 전체 라벨 요청', () => {
     expect(labelaryPath(PARAMS, 'application/pdf')).toBe('/8dpmm/labels/2x1/');
   });
