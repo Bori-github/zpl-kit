@@ -1,7 +1,7 @@
 import { renderLabel } from '@zpl-kit/zpl-core';
 import { describe, expect, it } from 'vitest';
 import examples from '../config/examples.json';
-import { parseZpl, parseZplProblems, type ParseZplResult } from './parse-zpl';
+import { parseZpl, parseZplLabels, type ParseZplResult } from './parse-zpl';
 
 const SIZE = { width: 399, height: 199 };
 
@@ -440,17 +440,23 @@ describe('parseZpl - 검증', () => {
   });
 });
 
-describe('parseZplProblems', () => {
+describe('parseZplLabels', () => {
   it('라벨이 여러 개이면 모든 라벨의 문제를 줄 순서로 반환', () => {
-    expect(parseZplProblems('^XA^B3^XZ\n^XA\n^B3\n^XZ', SIZE)).toEqual([
+    expect(parseZplLabels('^XA^B3^XZ\n^XA\n^B3\n^XZ', SIZE).problems).toEqual([
       { line: 1, command: '^B3', message: '아직 지원하지 않는 명령입니다.' },
       { line: 3, command: '^B3', message: '아직 지원하지 않는 명령입니다.' },
     ]);
   });
 
-  it('라벨 밖 명령의 문제는 한 번만 반환', () => {
-    expect(parseZplProblems('^PW100\n^XA^XZ\n^XA^XZ', SIZE)).toEqual([
+  it('한 줄의 여러 라벨에 같은 문제가 있으면 라벨별로 반환', () => {
+    expect(parseZplLabels('^XA^B3^XZ^XA^B3^XZ', SIZE).problems).toHaveLength(2);
+  });
+
+  it('라벨 밖에 명령어가 있으면 문제를 한 번만 반환하고 전체 라벨 실패 처리', () => {
+    const { labels, problems } = parseZplLabels('^PW100\n^XA^XZ\n^XA^XZ', SIZE);
+    expect(problems).toEqual([
       { line: 1, command: '^PW', message: '^XA 앞에는 명령을 둘 수 없습니다.' },
     ]);
+    expect(labels.every((label) => !label.ok)).toBe(true);
   });
 });
