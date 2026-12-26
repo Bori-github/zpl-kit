@@ -225,7 +225,7 @@ export function PlaygroundPage() {
   const handleLabelIndexChange = (index: number) => {
     setLabelIndex(index);
     schedule(toPreviewParams(label, index));
-    conversion.convertLabel(index);
+    if (generated) conversion.convert(index);
   };
 
   const handleQualityChange = (value: LabelaryQuality) => {
