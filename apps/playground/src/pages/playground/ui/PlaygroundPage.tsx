@@ -214,9 +214,11 @@ export function PlaygroundPage() {
     return !copyError;
   };
 
-  const handlePreview = () => {
+  const handleRun = () => {
+    if (!zpl.trim()) return;
     setLabelIndex(0);
     trigger(toPreviewParams(label));
+    conversion.convert(0);
   };
 
   const handleLabelIndexChange = (index: number) => {
@@ -234,23 +236,19 @@ export function PlaygroundPage() {
 
   const outputId = useId();
   const [outputTab, setOutputTab] = useState<OutputTab>('preview');
-  const handleShortcut = () => {
-    if (outputTab === 'preview') handlePreview();
-    else if (zpl.trim()) conversion.convert();
-  };
 
-  // Cmd/Ctrl+Enter: 보고 있는 탭의 동작
-  const handleShortcutRef = useLatestRef(handleShortcut);
+  // Cmd/Ctrl+Enter: 실행
+  const handleRunRef = useLatestRef(handleRun);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleShortcutRef.current();
+        handleRunRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleShortcutRef]);
+  }, [handleRunRef]);
 
   const codeMeta = (file: string, text: string | undefined) => {
     if (conversion.status === 'idle') return '';
@@ -296,7 +294,6 @@ export function PlaygroundPage() {
     className: 'flex min-h-0 flex-1 flex-col',
   });
 
-  const isPreviewDisabled = isPending || retryCountdown > 0 || !zpl.trim();
   const canDownload = !!zpl.trim() && !isPending && !isDownloading;
 
   const handleDownloadZpl = (filename: string) => {
@@ -344,6 +341,7 @@ export function PlaygroundPage() {
             error={editorError}
             onFormat={handleFormat}
             onCopy={handleCopy}
+            onRun={handleRun}
           />
           <ZplInput
             zpl={zpl}
@@ -376,9 +374,6 @@ export function PlaygroundPage() {
               canDownload={canDownload}
               onDownload={handleDownload}
               downloadError={downloadError}
-              onPreview={handlePreview}
-              isPreviewDisabled={isPreviewDisabled}
-              retryCountdown={retryCountdown}
             />
 
             <ZplPreview
@@ -411,8 +406,6 @@ export function PlaygroundPage() {
                 code={code?.[id]}
                 status={conversion.status}
                 summary={summary}
-                canConvert={!!zpl.trim()}
-                onConvert={conversion.convert}
                 onCopy={() => handleCodeCopy(code?.[id] ?? '')}
                 copyError={codeCopyError}
                 onSave={() => downloadBlob(new Blob([code?.[id] ?? '']), CODE_FILES[id])}

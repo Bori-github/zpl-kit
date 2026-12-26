@@ -46,7 +46,7 @@ export function useZplConversion(current: ConversionSource) {
     conversion,
     status: conversionStatus(conversion, current),
     problems: conversion?.problems ?? NO_PROBLEMS,
-    convert: () => setConversion(convertZpl(current)),
+    convert: (index = current.index) => setConversion(convertZpl({ ...current, index })),
     convertLabel: (index: number) => {
       if (conversion) setConversion(convertZpl({ ...current, index }));
     },

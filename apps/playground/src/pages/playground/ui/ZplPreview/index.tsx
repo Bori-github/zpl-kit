@@ -59,9 +59,7 @@ function PreviewContent({ imageUrl, isPending, error, retryCountdown, rotation }
   }
 
   return (
-    <p className="px-4 text-center text-sm text-gray-600">
-      미리보기 버튼을 눌러 라벨을 생성하세요.
-    </p>
+    <p className="px-4 text-center text-sm text-gray-600">실행 버튼을 눌러 라벨을 생성하세요.</p>
   );
 }
 
