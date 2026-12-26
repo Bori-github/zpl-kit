@@ -38,6 +38,16 @@ export function parseRetryAfterSeconds(header: string | null): number {
   return Math.min(300, Math.max(2, isNaN(raw) || raw < 0 ? 2 : raw));
 }
 
+// PNG: 라벨 번호 필수. 번호 생략 시 404
+// PDF: 라벨 번호 생략 시 전체 라벨을 페이지별로 반환
+export function labelaryPath(
+  { widthMm, heightMm, dpmm, format, index = 0 }: FetchLabelaryPngParams,
+  accept: LabelaryAccept
+): string {
+  const indexPath = format || accept === 'application/pdf' ? '' : `${index}/`;
+  return `/${dpmm}dpmm/labels/${fromMm(widthMm, 'in')}x${fromMm(heightMm, 'in')}/${indexPath}`;
+}
+
 export async function fetchLabelaryPng(
   params: FetchLabelaryPngParams,
   signal?: AbortSignal,
@@ -69,9 +79,7 @@ export async function fetchLabelaryPng(
     throw err;
   }
 
-  const widthInch = fromMm(widthMm, 'in');
-  const heightInch = fromMm(heightMm, 'in');
-  const path = `/${dpmm}dpmm/labels/${widthInch}x${heightInch}/${format ? '' : '0/'}`;
+  const path = labelaryPath(params, accept);
 
   try {
     const res = await labelaryClient.post<Blob>(path, zpl, {
@@ -85,7 +93,11 @@ export async function fetchLabelaryPng(
       signal,
     });
 
-    return { blob: res.data, warnings: parseZplWarnings(res.headers['x-warnings'], bytes) };
+    return {
+      blob: res.data,
+      warnings: parseZplWarnings(res.headers['x-warnings'], bytes),
+      total: Number(res.headers['x-total-count']) || 1,
+    };
   } catch (e) {
     if (isCancel(e) || (e instanceof Error && e.name === 'AbortError')) throw e;
 

@@ -2,7 +2,6 @@ import CopyIcon from '../EditorToolbar/copy.svg?react';
 import DownloadIcon from '../PreviewToolbar/download.svg?react';
 import { Banner } from '../Banner';
 import { CodeView } from '../CodeView';
-import { ShortcutButton } from '../ShortcutButton';
 import { Button, CopyButton } from '@/shared/ui';
 import { cn } from '@/shared/lib';
 import type { ConversionStatus } from '../../model/use-zpl-conversion';
@@ -12,15 +11,13 @@ interface CodePanelProps {
   code: string | undefined;
   status: ConversionStatus;
   summary: string;
-  canConvert: boolean;
-  onConvert: () => void;
   onCopy: () => Promise<boolean>;
   copyError: string | null;
   onSave: () => void;
 }
 
 export function CodePanel(props: CodePanelProps) {
-  const { fileName, code, status, summary, canConvert, onConvert } = props;
+  const { fileName, code, status, summary } = props;
   const message =
     status === 'blocked'
       ? {
@@ -48,9 +45,6 @@ export function CodePanel(props: CodePanelProps) {
             <DownloadIcon aria-hidden />
             파일로 저장
           </Button>
-          <ShortcutButton disabled={!canConvert} onClick={onConvert}>
-            코드 생성
-          </ShortcutButton>
         </div>
       </div>
       {props.copyError && <Banner tone="error">{props.copyError}</Banner>}

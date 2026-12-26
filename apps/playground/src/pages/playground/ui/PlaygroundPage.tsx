@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
 import { CodePanel } from './CodePanel';
 import { PanelTabs, panelId, tabId, type PanelTab } from './PanelTabs';
+import { LabelNav } from './LabelNav';
 import { ProblemPanel } from './ProblemPanel';
 import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
@@ -46,12 +47,13 @@ const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
 // 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
-const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings) => ({
+const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings, index = 0) => ({
   zpl,
   widthMm,
   heightMm,
   dpmm,
   quality,
+  index,
 });
 
 export function PlaygroundPage() {
@@ -107,12 +109,24 @@ export function PlaygroundPage() {
   const [editorError, setEditorError] = useState<string | null>(null);
   const [codeCopyError, setCodeCopyError] = useState<string | null>(null);
 
-  const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
-    useZplPreview();
+  const [labelIndex, setLabelIndex] = useState(0);
+  const {
+    trigger,
+    schedule,
+    clearPreview,
+    imageUrl,
+    isPending,
+    error,
+    retryCountdown,
+    retryAfterSeconds,
+    warnings,
+    total,
+  } = useZplPreview();
   const conversion = useZplConversion({
     zpl,
     width: toDots(widthMm, dpmm),
     height: toDots(heightMm, dpmm),
+    index: labelIndex,
   });
   const generated = conversion.conversion;
   // 생성 이후 편집 시 problems의 line과 현재 문서 불일치. 편집기 표시 대상에서 제외
@@ -127,7 +141,10 @@ export function PlaygroundPage() {
       setShareError(null);
       setCodeCopyError(null);
     }
-    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
+    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) {
+      setLabelIndex(0);
+      clearPreview();
+    }
   };
 
   const handleSharedLabel = (shared: Partial<LabelSettings>) => {
@@ -198,40 +215,56 @@ export function PlaygroundPage() {
     return !copyError;
   };
 
-  const handlePreview = () => trigger(toPreviewParams(label));
+  const handleRun = () => {
+    if (!zpl.trim() || isPending || retryCountdown > 0) return;
+    setLabelIndex(0);
+    trigger(toPreviewParams(label));
+    conversion.convert(0);
+  };
+
+  const handleLabelIndexChange = (index: number) => {
+    setLabelIndex(index);
+    schedule(toPreviewParams(label, index));
+    if (generated) conversion.convert(index);
+  };
 
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;
     applyLabel({ quality: value });
-    if (imageUrl !== null || isPending) schedule(toPreviewParams({ ...label, quality: value }));
+    if (imageUrl !== null || isPending)
+      schedule(toPreviewParams({ ...label, quality: value }, labelIndex));
   };
 
   const outputId = useId();
   const [outputTab, setOutputTab] = useState<OutputTab>('preview');
-  const handleShortcut = () => {
-    if (outputTab === 'preview') handlePreview();
-    else if (zpl.trim()) conversion.convert();
-  };
 
-  // Cmd/Ctrl+Enter: 보고 있는 탭의 동작
-  const handleShortcutRef = useLatestRef(handleShortcut);
+  // Cmd/Ctrl+Enter: 실행
+  const handleRunRef = useLatestRef(handleRun);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleShortcutRef.current();
+        handleRunRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleShortcutRef]);
+  }, [handleRunRef]);
 
   const codeMeta = (file: string, text: string | undefined) => {
     if (conversion.status === 'idle') return '';
     if (conversion.status === 'blocked') return `생성 불가, 문제 ${conversion.problems.length}개`;
     if (conversion.status === 'stale') return '변경됨';
-    return `${file}, ${text?.trimEnd().split('\n').length}줄`;
+    const lines = `${file}, ${text?.trimEnd().split('\n').length}줄`;
+    return conversion.problems.length > 0
+      ? `${lines}, 문제 ${conversion.problems.length}개`
+      : lines;
   };
+  // labelIndex 라벨은 코드 생성, 다른 라벨에만 문제가 있으면 탭 점을 노란색(warn)으로 표시
+  const codeTone =
+    conversion.status === 'done' && conversion.problems.length > 0
+      ? 'warn'
+      : CODE_TONE[conversion.status];
   const code = generated?.code;
   const outputTabs: PanelTab<OutputTab>[] = [
     {
@@ -244,17 +277,17 @@ export function PlaygroundPage() {
       id: 'core',
       label: 'zpl-core',
       meta: codeMeta(CODE_FILES.core, code?.core),
-      tone: CODE_TONE[conversion.status],
+      tone: codeTone,
     },
     {
       id: 'react',
       label: 'react-zpl',
       meta: codeMeta(CODE_FILES.react, code?.react),
-      tone: CODE_TONE[conversion.status],
+      tone: codeTone,
     },
   ];
   const summary = generated?.result.ok
-    ? `ZPL ${generated.source.zpl.split('\n').length}줄 → 요소 ${generated.result.label.children.length}개`
+    ? `ZPL ${generated.source.zpl.split('\n').length}줄 → ${total > 1 ? `라벨 ${generated.source.index + 1} / ${total}, ` : ''}요소 ${generated.result.label.children.length}개`
     : '';
   const handleCodeCopy = async (text: string) => {
     const copyError = await copyText(text);
@@ -270,7 +303,6 @@ export function PlaygroundPage() {
     className: 'flex min-h-0 flex-1 flex-col',
   });
 
-  const isPreviewDisabled = isPending || retryCountdown > 0 || !zpl.trim();
   const canDownload = !!zpl.trim() && !isPending && !isDownloading;
 
   const handleDownloadZpl = (filename: string) => {
@@ -282,7 +314,7 @@ export function PlaygroundPage() {
     setIsDownloading(true);
     setDownloadError(null);
     try {
-      const params: FetchLabelaryPngParams = { ...toPreviewParams(label), rotation };
+      const params: FetchLabelaryPngParams = { ...toPreviewParams(label, labelIndex), rotation };
       const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
@@ -315,9 +347,13 @@ export function PlaygroundPage() {
           <EditorToolbar
             canEdit={!!zpl.trim()}
             canFormat={!!zpl.trim() && !isFormatting && retryCountdown === 0}
+            canRun={!!zpl.trim() && !isPending}
+            retryCountdown={retryCountdown}
+            retryAfterSeconds={retryAfterSeconds}
             error={editorError}
             onFormat={handleFormat}
             onCopy={handleCopy}
+            onRun={handleRun}
           />
           <ZplInput
             zpl={zpl}
@@ -329,13 +365,23 @@ export function PlaygroundPage() {
         </section>
 
         <section aria-label="출력" className="flex min-w-0 flex-col">
-          <PanelTabs
-            label="출력"
-            idPrefix={outputId}
-            tabs={outputTabs}
-            value={outputTab}
-            onChange={setOutputTab}
-          />
+          <div className="flex">
+            <div className="min-w-0 flex-1">
+              <PanelTabs
+                label="출력"
+                idPrefix={outputId}
+                tabs={outputTabs}
+                value={outputTab}
+                onChange={setOutputTab}
+              />
+            </div>
+            <LabelNav
+              index={labelIndex}
+              total={total}
+              disabled={retryCountdown > 0}
+              onChange={handleLabelIndexChange}
+            />
+          </div>
           <div {...panelProps('preview')}>
             <PreviewToolbar
               rotation={rotation}
@@ -345,9 +391,6 @@ export function PlaygroundPage() {
               canDownload={canDownload}
               onDownload={handleDownload}
               downloadError={downloadError}
-              onPreview={handlePreview}
-              isPreviewDisabled={isPreviewDisabled}
-              retryCountdown={retryCountdown}
             />
 
             <ZplPreview
@@ -380,8 +423,6 @@ export function PlaygroundPage() {
                 code={code?.[id]}
                 status={conversion.status}
                 summary={summary}
-                canConvert={!!zpl.trim()}
-                onConvert={conversion.convert}
                 onCopy={() => handleCodeCopy(code?.[id] ?? '')}
                 copyError={codeCopyError}
                 onSave={() => downloadBlob(new Blob([code?.[id] ?? '']), CODE_FILES[id])}

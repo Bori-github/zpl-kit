@@ -65,7 +65,44 @@ function tokenize(zpl: string): Command[] {
   });
 }
 
-export function parseZpl(zpl: string, size: { width: number; height: number }): ParseZplResult {
+interface LabelBlock {
+  commands: Command[];
+}
+
+// Labelary 기준: 라벨 밖의 ^XA만 새 라벨 시작. 라벨 밖 연속 명령어는 첫 명령어만 문제로 반환
+function splitLabels(commands: Command[]): { blocks: LabelBlock[]; outside: ZplProblem[] } {
+  const blocks: LabelBlock[] = [];
+  const outside: ZplProblem[] = [];
+  let block: LabelBlock | undefined;
+  let outsideReported = false;
+  for (const cmd of commands) {
+    if (!block && cmd.code !== '^XA') {
+      if (!outsideReported) {
+        const message =
+          blocks.length === 0
+            ? '^XA 앞에는 명령을 둘 수 없습니다.'
+            : '^XZ 뒤에는 명령을 둘 수 없습니다.';
+        outside.push({ line: cmd.line, command: cmd.code, message });
+      }
+      outsideReported = true;
+      continue;
+    }
+    if (!block) {
+      block = { commands: [] };
+      blocks.push(block);
+      outsideReported = false;
+    }
+    block.commands.push(cmd);
+    if (cmd.code === '^XZ') block = undefined;
+  }
+  return { blocks, outside };
+}
+
+function parseLabel(
+  { commands }: LabelBlock,
+  size: { width: number; height: number },
+  lastLine: number
+): ParseZplResult {
   const problems: ZplProblem[] = [];
   const children: ChildLabelNode[] = [];
   const childCommands: Omit<ZplProblem, 'message'>[] = [];
@@ -80,13 +117,9 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
   const problem = (cmd: Command, message: string) =>
     problems.push({ line: cmd.line, command: cmd.code, message });
 
-  for (const cmd of tokenize(zpl)) {
+  for (const cmd of commands) {
     const { code, args, raw } = cmd;
-    if (!started && code !== '^XA') problem(cmd, '^XA 앞에는 명령을 둘 수 없습니다.');
-    else if (ended && code !== '^XA') {
-      problem(cmd, '^XZ 뒤에는 명령을 둘 수 없습니다.');
-      break;
-    } else if (LABEL_COMMANDS.includes(code)) {
+    if (LABEL_COMMANDS.includes(code)) {
       if (children.length > 0 || field)
         problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다.');
       else if (code === '^PW') label.width = Number(args[0]);
@@ -128,11 +161,7 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       else if (field.kind) problem(cmd, '한 필드에 그래픽이나 바코드를 둘 이상 둘 수 없습니다.');
       else field.kind = cmd;
     } else if (code === '^XA') {
-      // 두 번째 라벨부터는 해석하지 않음
-      if (started) {
-        problem(cmd, '라벨 여러 개는 지원하지 않습니다.');
-        break;
-      }
+      if (started) problem(cmd, '^XZ로 라벨을 닫기 전에 ^XA를 둘 수 없습니다.');
       started = true;
     } else if (code === '^XZ') {
       if (field) problem(cmd, UNCLOSED_FIELD);
@@ -169,14 +198,9 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
       field = undefined;
     } else problem(cmd, '아직 지원하지 않는 명령입니다.');
   }
-  if (!started) problems.push({ line: 1, command: '^XA', message: '^XA로 시작해야 합니다.' });
-  else if (!ended) {
+  if (!ended) {
     if (field) problems.push({ line: field.line, command: '^FO', message: UNCLOSED_FIELD });
-    problems.push({
-      line: zpl.split('\n').length,
-      command: '^XZ',
-      message: '^XZ로 끝나야 합니다.',
-    });
+    problems.push({ line: lastLine, command: '^XZ', message: '^XZ로 끝나야 합니다.' });
   }
   if (problems.length > 0) return { ok: false, problems };
 
@@ -208,4 +232,47 @@ export function parseZpl(zpl: string, size: { width: number; height: number }): 
   }
   if (problems.length > 0) return { ok: false, problems };
   return { ok: true, label: { type: 'label', props: defined(label), children }, comments };
+}
+
+export interface ParsedLabels {
+  labels: ParseZplResult[];
+  /** 라벨 밖 명령어와 전체 라벨의 문제 */
+  problems: ZplProblem[];
+}
+
+// ^XA~^XZ 밖에 명령어가 있으면 모든 라벨을 해석 실패로 반환
+export function parseZplLabels(zpl: string, size: { width: number; height: number }): ParsedLabels {
+  const { blocks, outside } = splitLabels(tokenize(zpl));
+  if (blocks.length === 0)
+    return {
+      labels: [],
+      problems: [...outside, { line: 1, command: '^XA', message: '^XA로 시작해야 합니다.' }],
+    };
+  const lastLine = zpl.split('\n').length;
+  const parsed = blocks.map((block) => parseLabel(block, size, lastLine));
+  const labels: ParseZplResult[] =
+    outside.length === 0
+      ? parsed
+      : parsed.map((r) => ({ ok: false, problems: [...outside, ...(r.ok ? [] : r.problems)] }));
+  const problems = [...outside, ...parsed.flatMap((r) => (r.ok ? [] : r.problems))];
+  problems.sort((a, b) => a.line - b.line);
+  return { labels, problems };
+}
+
+export function selectLabel({ labels, problems }: ParsedLabels, index: number): ParseZplResult {
+  if (labels.length === 0) return { ok: false, problems };
+  return (
+    labels[index] ?? {
+      ok: false,
+      problems: [{ line: 1, command: '^XA', message: `${index + 1}번째 라벨이 없습니다.` }],
+    }
+  );
+}
+
+export function parseZpl(
+  zpl: string,
+  size: { width: number; height: number },
+  index = 0
+): ParseZplResult {
+  return selectLabel(parseZplLabels(zpl, size), index);
 }

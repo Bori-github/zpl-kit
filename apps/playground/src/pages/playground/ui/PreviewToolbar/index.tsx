@@ -1,6 +1,5 @@
 import DownloadIcon from './download.svg?react';
 import { Button, SegmentedControl } from '@/shared/ui';
-import { ShortcutButton } from '../ShortcutButton';
 import type { LabelaryAccept, LabelaryQuality, LabelaryRotation } from '../../model/types';
 
 export interface DownloadOption {
@@ -35,9 +34,6 @@ interface PreviewToolbarProps {
   canDownload: boolean;
   onDownload: (option: DownloadOption) => void;
   downloadError: string | null;
-  onPreview: () => void;
-  isPreviewDisabled: boolean;
-  retryCountdown: number;
 }
 
 export function PreviewToolbar({
@@ -48,9 +44,6 @@ export function PreviewToolbar({
   canDownload,
   onDownload,
   downloadError,
-  onPreview,
-  isPreviewDisabled,
-  retryCountdown,
 }: PreviewToolbarProps) {
   return (
     <div className="flex min-h-[42px] flex-wrap items-center gap-2.5 border-b border-gray-700 bg-gray-850 px-4 py-1.5">
@@ -82,14 +75,6 @@ export function PreviewToolbar({
           </Button>
         ))}
       </div>
-      <ShortcutButton
-        data-testid="preview-button"
-        aria-label="미리보기 생성"
-        disabled={isPreviewDisabled}
-        onClick={onPreview}
-      >
-        {retryCountdown > 0 ? `${retryCountdown}초 후 재시도` : '미리보기'}
-      </ShortcutButton>
       {downloadError && (
         <p role="alert" className="w-full text-right text-xs text-amber-300">
           다운로드 실패: {downloadError}

@@ -15,6 +15,7 @@ export interface FetchLabelaryPngParams {
   rotation?: LabelaryRotation;
   lint?: boolean;
   format?: boolean;
+  index?: number;
 }
 
 export interface ZplWarning {
@@ -27,6 +28,7 @@ export interface ZplWarning {
 export interface LabelaryResult {
   blob: Blob;
   warnings: ZplWarning[];
+  total: number;
 }
 
 export type ZplPreviewError =
