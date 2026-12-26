@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { PreviewToolbar, type DownloadOption } from './PreviewToolbar';
 import { CodePanel } from './CodePanel';
 import { PanelTabs, panelId, tabId, type PanelTab } from './PanelTabs';
+import { LabelNav } from './LabelNav';
 import { ProblemPanel } from './ProblemPanel';
 import { ZplInput } from './ZplInput';
 import { MediaSettings } from './MediaSettings';
@@ -46,12 +47,13 @@ const STORE_DELAY_MS = 300;
 const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
 
 // 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
-const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings) => ({
+const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings, index = 0) => ({
   zpl,
   widthMm,
   heightMm,
   dpmm,
   quality,
+  index,
 });
 
 export function PlaygroundPage() {
@@ -107,8 +109,18 @@ export function PlaygroundPage() {
   const [editorError, setEditorError] = useState<string | null>(null);
   const [codeCopyError, setCodeCopyError] = useState<string | null>(null);
 
-  const { trigger, schedule, clearPreview, imageUrl, isPending, error, retryCountdown, warnings } =
-    useZplPreview();
+  const [labelIndex, setLabelIndex] = useState(0);
+  const {
+    trigger,
+    schedule,
+    clearPreview,
+    imageUrl,
+    isPending,
+    error,
+    retryCountdown,
+    warnings,
+    total,
+  } = useZplPreview(setLabelIndex);
   const conversion = useZplConversion({
     zpl,
     width: toDots(widthMm, dpmm),
@@ -127,7 +139,10 @@ export function PlaygroundPage() {
       setShareError(null);
       setCodeCopyError(null);
     }
-    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) clearPreview();
+    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) {
+      setLabelIndex(0);
+      clearPreview();
+    }
   };
 
   const handleSharedLabel = (shared: Partial<LabelSettings>) => {
@@ -198,12 +213,21 @@ export function PlaygroundPage() {
     return !copyError;
   };
 
-  const handlePreview = () => trigger(toPreviewParams(label));
+  const handlePreview = () => {
+    setLabelIndex(0);
+    trigger(toPreviewParams(label));
+  };
+
+  const handleLabelIndexChange = (index: number) => {
+    setLabelIndex(index);
+    schedule(toPreviewParams(label, index));
+  };
 
   const handleQualityChange = (value: LabelaryQuality) => {
     if (value === quality) return;
     applyLabel({ quality: value });
-    if (imageUrl !== null || isPending) schedule(toPreviewParams({ ...label, quality: value }));
+    if (imageUrl !== null || isPending)
+      schedule(toPreviewParams({ ...label, quality: value }, labelIndex));
   };
 
   const outputId = useId();
@@ -282,7 +306,7 @@ export function PlaygroundPage() {
     setIsDownloading(true);
     setDownloadError(null);
     try {
-      const params: FetchLabelaryPngParams = { ...toPreviewParams(label), rotation };
+      const params: FetchLabelaryPngParams = { ...toPreviewParams(label, labelIndex), rotation };
       const { blob } = await fetchLabelaryPng(params, undefined, accept);
       downloadBlob(blob, filename);
     } catch (e) {
@@ -329,13 +353,18 @@ export function PlaygroundPage() {
         </section>
 
         <section aria-label="출력" className="flex min-w-0 flex-col">
-          <PanelTabs
-            label="출력"
-            idPrefix={outputId}
-            tabs={outputTabs}
-            value={outputTab}
-            onChange={setOutputTab}
-          />
+          <div className="flex">
+            <div className="min-w-0 flex-1">
+              <PanelTabs
+                label="출력"
+                idPrefix={outputId}
+                tabs={outputTabs}
+                value={outputTab}
+                onChange={setOutputTab}
+              />
+            </div>
+            <LabelNav index={labelIndex} total={total} onChange={handleLabelIndexChange} />
+          </div>
           <div {...panelProps('preview')}>
             <PreviewToolbar
               rotation={rotation}
