@@ -255,8 +255,16 @@ export function PlaygroundPage() {
     if (conversion.status === 'idle') return '';
     if (conversion.status === 'blocked') return `생성 불가, 문제 ${conversion.problems.length}개`;
     if (conversion.status === 'stale') return '변경됨';
-    return `${file}, ${text?.trimEnd().split('\n').length}줄`;
+    const lines = `${file}, ${text?.trimEnd().split('\n').length}줄`;
+    return conversion.problems.length > 0
+      ? `${lines}, 문제 ${conversion.problems.length}개`
+      : lines;
   };
+  // labelIndex 라벨은 코드 생성, 다른 라벨에만 문제가 있으면 탭 점을 노란색(warn)으로 표시
+  const codeTone =
+    conversion.status === 'done' && conversion.problems.length > 0
+      ? 'warn'
+      : CODE_TONE[conversion.status];
   const code = generated?.code;
   const outputTabs: PanelTab<OutputTab>[] = [
     {
@@ -269,13 +277,13 @@ export function PlaygroundPage() {
       id: 'core',
       label: 'zpl-core',
       meta: codeMeta(CODE_FILES.core, code?.core),
-      tone: CODE_TONE[conversion.status],
+      tone: codeTone,
     },
     {
       id: 'react',
       label: 'react-zpl',
       meta: codeMeta(CODE_FILES.react, code?.react),
-      tone: CODE_TONE[conversion.status],
+      tone: codeTone,
     },
   ];
   const summary = generated?.result.ok
