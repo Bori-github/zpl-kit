@@ -38,6 +38,16 @@ export function parseRetryAfterSeconds(header: string | null): number {
   return Math.min(300, Math.max(2, isNaN(raw) || raw < 0 ? 2 : raw));
 }
 
+// PNG: 라벨 번호 필수. 번호 생략 시 404
+// PDF: 라벨 번호 생략 시 전체 라벨을 페이지별로 반환
+export function labelaryPath(
+  { widthMm, heightMm, dpmm, format }: FetchLabelaryPngParams,
+  accept: LabelaryAccept
+): string {
+  const index = format || accept === 'application/pdf' ? '' : '0/';
+  return `/${dpmm}dpmm/labels/${fromMm(widthMm, 'in')}x${fromMm(heightMm, 'in')}/${index}`;
+}
+
 export async function fetchLabelaryPng(
   params: FetchLabelaryPngParams,
   signal?: AbortSignal,
@@ -69,9 +79,7 @@ export async function fetchLabelaryPng(
     throw err;
   }
 
-  const widthInch = fromMm(widthMm, 'in');
-  const heightInch = fromMm(heightMm, 'in');
-  const path = `/${dpmm}dpmm/labels/${widthInch}x${heightInch}/${format ? '' : '0/'}`;
+  const path = labelaryPath(params, accept);
 
   try {
     const res = await labelaryClient.post<Blob>(path, zpl, {
