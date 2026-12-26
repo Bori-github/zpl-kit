@@ -10,6 +10,7 @@ import { ShortcutButton } from '../ShortcutButton';
 interface EditorToolbarProps {
   canEdit: boolean;
   canFormat: boolean;
+  canRun: boolean;
   retryCountdown: number;
   retryAfterSeconds: number;
   error: string | null;
@@ -21,6 +22,7 @@ interface EditorToolbarProps {
 export function EditorToolbar({
   canEdit,
   canFormat,
+  canRun,
   retryCountdown,
   retryAfterSeconds,
   error,
@@ -49,7 +51,7 @@ export function EditorToolbar({
         <ShortcutButton
           size="sm"
           aria-label={isCoolingDown ? '실행, 미리보기는 잠시 후 다시 요청할 수 있음' : '실행'}
-          disabled={!canEdit || isCoolingDown}
+          disabled={!canRun || isCoolingDown}
           onClick={onRun}
           className={cn(
             isCoolingDown &&

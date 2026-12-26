@@ -216,7 +216,7 @@ export function PlaygroundPage() {
   };
 
   const handleRun = () => {
-    if (!zpl.trim() || retryCountdown > 0) return;
+    if (!zpl.trim() || isPending || retryCountdown > 0) return;
     setLabelIndex(0);
     trigger(toPreviewParams(label));
     conversion.convert(0);
@@ -339,6 +339,7 @@ export function PlaygroundPage() {
           <EditorToolbar
             canEdit={!!zpl.trim()}
             canFormat={!!zpl.trim() && !isFormatting && retryCountdown === 0}
+            canRun={!!zpl.trim() && !isPending}
             retryCountdown={retryCountdown}
             retryAfterSeconds={retryAfterSeconds}
             error={editorError}
