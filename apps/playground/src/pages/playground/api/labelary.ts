@@ -120,6 +120,17 @@ export async function fetchLabelaryPng(
         throw err;
       }
 
+      // 404 + X-Total-Count 0: 라벨 미생성. 1 이상: 라벨 번호 범위 초과
+      const total = Number(e.response.headers['x-total-count']);
+      if (status === 404 && total > 0) {
+        const err: ZplPreviewError = {
+          code: 'INDEX_OUT_OF_RANGE',
+          message: `라벨 번호가 범위를 벗어났습니다. (전체 ${total}개)`,
+          total,
+        };
+        throw err;
+      }
+
       let message = `오류가 발생했습니다. (HTTP ${status})`;
       const data: unknown = e.response?.data;
       if (data instanceof Blob) {

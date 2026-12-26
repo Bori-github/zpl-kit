@@ -7,7 +7,7 @@ import type { FetchLabelaryPngParams, LabelaryResult, ZplPreviewError, ZplWarnin
 const NO_WARNINGS: ZplWarning[] = [];
 const REQUEST_INTERVAL_MS = 400;
 
-export function useZplPreview() {
+export function useZplPreview(onIndexOutOfRange?: (index: number) => void) {
   const isMountedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
   const imageUrlRef = useRef<string | null>(null);
@@ -18,6 +18,7 @@ export function useZplPreview() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [retryCountdown, setRetryCountdown] = useState(0);
   const [warnings, setWarnings] = useState<ZplWarning[]>(NO_WARNINGS);
+  const [total, setTotal] = useState(1);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -72,16 +73,25 @@ export function useZplPreview() {
       if (isMountedRef.current) {
         setImageUrl(url);
         setWarnings(result.warnings);
+        setTotal(result.total);
       } else {
         URL.revokeObjectURL(url);
         imageUrlRef.current = null;
       }
     },
-    onError: (err) => {
+    onError: (err, params) => {
       if (isCancel(err)) return;
       if ('name' in (err as unknown as Error)) {
         const name = (err as unknown as Error).name;
         if (name === 'AbortError' || name === 'TimeoutError') return;
+      }
+      // 라벨 번호 범위 초과 시 마지막 번호로 재요청
+      if (err.code === 'INDEX_OUT_OF_RANGE') {
+        const index = err.total - 1;
+        setTotal(err.total);
+        onIndexOutOfRange?.(index);
+        mutate({ ...params, index });
+        return;
       }
       setWarnings(NO_WARNINGS);
       if (err.code === 'RATE_LIMIT') {
@@ -125,6 +135,7 @@ export function useZplPreview() {
     }
     setImageUrl(null);
     setWarnings(NO_WARNINGS);
+    setTotal(1);
   };
 
   return {
@@ -137,5 +148,6 @@ export function useZplPreview() {
     error: isError ? (error as ZplPreviewError) : null,
     retryCountdown,
     warnings,
+    total,
   };
 }
