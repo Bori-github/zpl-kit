@@ -17,6 +17,7 @@ export function useZplPreview() {
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [retryCountdown, setRetryCountdown] = useState(0);
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
   const [warnings, setWarnings] = useState<ZplWarning[]>(NO_WARNINGS);
   const [total, setTotal] = useState(1);
 
@@ -34,6 +35,7 @@ export function useZplPreview() {
   const startCountdown = (seconds: number) => {
     if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
     setRetryCountdown(seconds);
+    setRetryAfterSeconds(seconds);
 
     countdownIntervalRef.current = setInterval(() => {
       setRetryCountdown((prev) => {
@@ -139,6 +141,7 @@ export function useZplPreview() {
     isError,
     error: isError ? (error as ZplPreviewError) : null,
     retryCountdown,
+    retryAfterSeconds,
     warnings,
     total,
   };

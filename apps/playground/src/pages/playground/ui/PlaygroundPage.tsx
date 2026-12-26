@@ -118,6 +118,7 @@ export function PlaygroundPage() {
     isPending,
     error,
     retryCountdown,
+    retryAfterSeconds,
     warnings,
     total,
   } = useZplPreview();
@@ -339,9 +340,7 @@ export function PlaygroundPage() {
             canEdit={!!zpl.trim()}
             canFormat={!!zpl.trim() && !isFormatting && retryCountdown === 0}
             retryCountdown={retryCountdown}
-            retryAfterSeconds={
-              error?.code === 'RATE_LIMIT' ? error.retryAfterSeconds : retryCountdown
-            }
+            retryAfterSeconds={retryAfterSeconds}
             error={editorError}
             onFormat={handleFormat}
             onCopy={handleCopy}
@@ -367,7 +366,12 @@ export function PlaygroundPage() {
                 onChange={setOutputTab}
               />
             </div>
-            <LabelNav index={labelIndex} total={total} onChange={handleLabelIndexChange} />
+            <LabelNav
+              index={labelIndex}
+              total={total}
+              disabled={retryCountdown > 0}
+              onChange={handleLabelIndexChange}
+            />
           </div>
           <div {...panelProps('preview')}>
             <PreviewToolbar

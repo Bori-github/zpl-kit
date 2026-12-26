@@ -60,14 +60,14 @@ export function EditorToolbar({
           {isCoolingDown && (
             <span
               aria-hidden
-              className="absolute inset-x-0 -top-2 bottom-0 -z-10 text-lime-400 transition-transform duration-1000 ease-linear motion-reduce:hidden"
+              className="absolute inset-x-0 -top-2 bottom-0 -z-10 text-lime-400 transition-transform duration-1000 ease-linear motion-reduce:transition-none"
               style={{ transform: `translateY(${(1 - filled) * 100}%)` }}
             >
-              <span className="absolute inset-0 animate-wave-bob opacity-50 [animation-delay:-0.6s] [animation-duration:2.3s]">
-                <WaveBackIcon className="absolute top-0 left-0 h-full w-[200%] animate-wave-drift-reverse" />
+              <span className="absolute inset-0 animate-wave-bob opacity-50 motion-reduce:animate-none [animation-delay:-0.6s] [animation-duration:2.3s]">
+                <WaveBackIcon className="absolute top-0 left-0 h-full w-[200%] animate-wave-drift-reverse motion-reduce:animate-none" />
               </span>
-              <span className="absolute inset-0 animate-wave-bob">
-                <WaveIcon className="absolute top-0 left-0 h-full w-[200%] animate-wave-drift" />
+              <span className="absolute inset-0 animate-wave-bob motion-reduce:animate-none">
+                <WaveIcon className="absolute top-0 left-0 h-full w-[200%] animate-wave-drift motion-reduce:animate-none" />
               </span>
             </span>
           )}

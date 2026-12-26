@@ -4,10 +4,11 @@ import { Button } from '@/shared/ui';
 interface LabelNavProps {
   index: number;
   total: number;
+  disabled: boolean;
   onChange: (index: number) => void;
 }
 
-export function LabelNav({ index, total, onChange }: LabelNavProps) {
+export function LabelNav({ index, total, disabled, onChange }: LabelNavProps) {
   if (total <= 1) return null;
 
   return (
@@ -19,7 +20,7 @@ export function LabelNav({ index, total, onChange }: LabelNavProps) {
       <Button
         size="sm"
         aria-label="이전 라벨"
-        disabled={index === 0}
+        disabled={disabled || index === 0}
         onClick={() => onChange(index - 1)}
         className="px-1.5"
       >
@@ -31,7 +32,7 @@ export function LabelNav({ index, total, onChange }: LabelNavProps) {
       <Button
         size="sm"
         aria-label="다음 라벨"
-        disabled={index >= total - 1}
+        disabled={disabled || index >= total - 1}
         onClick={() => onChange(index + 1)}
         className="px-1.5"
       >
