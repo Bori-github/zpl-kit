@@ -125,6 +125,7 @@ export function PlaygroundPage() {
     zpl,
     width: toDots(widthMm, dpmm),
     height: toDots(heightMm, dpmm),
+    index: labelIndex,
   });
   const generated = conversion.conversion;
   // 생성 이후 편집 시 problems의 line과 현재 문서 불일치. 편집기 표시 대상에서 제외
@@ -221,6 +222,7 @@ export function PlaygroundPage() {
   const handleLabelIndexChange = (index: number) => {
     setLabelIndex(index);
     schedule(toPreviewParams(label, index));
+    conversion.convertLabel(index);
   };
 
   const handleQualityChange = (value: LabelaryQuality) => {
@@ -278,7 +280,7 @@ export function PlaygroundPage() {
     },
   ];
   const summary = generated?.result.ok
-    ? `ZPL ${generated.source.zpl.split('\n').length}줄 → 요소 ${generated.result.label.children.length}개`
+    ? `ZPL ${generated.source.zpl.split('\n').length}줄 → ${total > 1 ? `라벨 ${generated.source.index + 1} / ${total}, ` : ''}요소 ${generated.result.label.children.length}개`
     : '';
   const handleCodeCopy = async (text: string) => {
     const copyError = await copyText(text);

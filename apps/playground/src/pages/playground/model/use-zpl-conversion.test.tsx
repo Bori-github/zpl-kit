@@ -3,7 +3,7 @@ import { toReactZplCode, toZplCoreCode } from './generate-code';
 import { parseZpl } from './parse-zpl';
 import { conversionStatus, convertZpl } from './use-zpl-conversion';
 
-const SOURCE = { zpl: '^XA^FO0,0^GB10,10^FS^XZ', width: 400, height: 200 };
+const SOURCE = { zpl: '^XA^FO0,0^GB10,10^FS^XZ', width: 400, height: 200, index: 0 };
 const BROKEN = { ...SOURCE, zpl: '^XA^B3^XZ' };
 
 describe('convertZpl', () => {
@@ -31,7 +31,7 @@ describe('conversionStatus', () => {
     expect(conversionStatus(null, SOURCE)).toBe('idle');
   });
 
-  it('변환한 ZPL, 크기와 현재 값이 같으면 done', () => {
+  it('변환한 ZPL, 크기, 라벨 번호와 현재 값이 같으면 done', () => {
     expect(conversionStatus(convertZpl(SOURCE), { ...SOURCE })).toBe('done');
   });
 
@@ -41,6 +41,10 @@ describe('conversionStatus', () => {
     { label: '높이 값', current: { ...SOURCE, height: 400 } },
   ])('변환한 뒤 $label이 바뀌면 stale', ({ current }) => {
     expect(conversionStatus(convertZpl(SOURCE), current)).toBe('stale');
+  });
+
+  it('변환한 뒤 라벨 번호가 바뀌면 stale', () => {
+    expect(conversionStatus(convertZpl(SOURCE), { ...SOURCE, index: 1 })).toBe('stale');
   });
 
   it('문제가 있는 변환이면 ZPL이 바뀌어도 blocked', () => {

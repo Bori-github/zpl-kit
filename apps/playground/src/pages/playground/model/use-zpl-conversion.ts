@@ -6,6 +6,7 @@ export interface ConversionSource {
   zpl: string;
   width: number;
   height: number;
+  index: number;
 }
 
 export interface Conversion {
@@ -19,13 +20,13 @@ export type ConversionStatus = 'idle' | 'blocked' | 'done' | 'stale';
 export const NO_PROBLEMS: ZplProblem[] = [];
 
 export function convertZpl(source: ConversionSource): Conversion {
-  const result = parseZpl(source.zpl, { width: source.width, height: source.height });
+  const result = parseZpl(source.zpl, { width: source.width, height: source.height }, source.index);
   const code = result.ok ? { core: toZplCoreCode(result), react: toReactZplCode(result) } : null;
   return { source, result, code };
 }
 
 const sameSource = (a: ConversionSource, b: ConversionSource) =>
-  a.zpl === b.zpl && a.width === b.width && a.height === b.height;
+  a.zpl === b.zpl && a.width === b.width && a.height === b.height && a.index === b.index;
 
 // 해석 실패 시 source 변경과 무관하게 다음 convert 전까지 blocked
 export function conversionStatus(
@@ -44,6 +45,9 @@ export function useZplConversion(current: ConversionSource) {
     status: conversionStatus(conversion, current),
     problems: conversion && !conversion.result.ok ? conversion.result.problems : NO_PROBLEMS,
     convert: () => setConversion(convertZpl(current)),
+    convertLabel: (index: number) => {
+      if (conversion) setConversion(convertZpl({ ...current, index }));
+    },
     reset: () => setConversion(null),
   };
 }
