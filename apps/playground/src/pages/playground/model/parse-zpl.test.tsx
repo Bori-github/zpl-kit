@@ -212,6 +212,13 @@ describe('parseZpl', () => {
   it('^BC 높이가 없으면 ^BY 높이 사용', () => {
     expect(firstChild('^BY2,3,120^FO0,0^BCN^FDABC^FS')).toMatchObject({ props: { height: 120 } });
   });
+
+  it('index를 지정하면 해당 라벨만 해석', () => {
+    expect(parseZpl('^XA^FO0,0^FDA^FS^XZ\n^XA^FO0,0^FDB^FS^XZ', SIZE, 1)).toMatchObject({
+      ok: true,
+      label: { children: [{ type: 'text', props: { text: 'B' } }] },
+    });
+  });
 });
 
 describe('parseZpl - 검증', () => {
@@ -225,11 +232,6 @@ describe('parseZpl - 검증', () => {
       label: '^XA 앞의 명령',
       zpl: '^PW100\n^XA^XZ',
       problems: [{ line: 1, command: '^PW', message: '^XA 앞에는 명령을 둘 수 없습니다.' }],
-    },
-    {
-      label: '여러 라벨',
-      zpl: '^XA^XZ\n^XA^XZ',
-      problems: [{ line: 2, command: '^XA', message: '라벨 여러 개는 지원하지 않습니다.' }],
     },
     {
       label: '첫 필드 뒤의 라벨 설정',
@@ -407,5 +409,33 @@ describe('parseZpl - 검증', () => {
     },
   ])('$label이면 줄 번호, 명령과 함께 문제 반환', ({ zpl, problems }) => {
     expect(problemsOf(parseZpl(zpl, SIZE))).toEqual(problems);
+  });
+
+  it('index를 지정하면 다른 라벨의 문제는 제외하고 원본 줄 번호로 문제 반환', () => {
+    expect(problemsOf(parseZpl('^XA^B3^XZ\n^XA\n^B3\n^XZ', SIZE, 1))).toEqual([
+      { line: 3, command: '^B3', message: '아직 지원하지 않는 명령입니다.' },
+    ]);
+  });
+
+  it('^XZ 없이 ^XA가 나오면 새 라벨로 세지 않고 문제 반환', () => {
+    const zpl = '^XA^FO0,0^FDA^FS\n^XA^FO0,0^FDB^FS^XZ';
+    expect(problemsOf(parseZpl(zpl, SIZE))).toEqual([
+      { line: 2, command: '^XA', message: '^XZ로 라벨을 닫기 전에 ^XA를 둘 수 없습니다.' },
+    ]);
+    expect(problemsOf(parseZpl(zpl, SIZE, 1))).toEqual([
+      { line: 1, command: '^XA', message: '2번째 라벨이 없습니다.' },
+    ]);
+  });
+
+  it('라벨 사이에 명령이 있으면 index와 관계없이 문제 반환', () => {
+    expect(problemsOf(parseZpl('^XA^XZ\n^FO0,0^GB10,10^FS\n^XA^XZ', SIZE, 1))).toEqual([
+      { line: 2, command: '^FO', message: '^XZ 뒤에는 명령을 둘 수 없습니다.' },
+    ]);
+  });
+
+  it('index가 라벨 수 이상이면 라벨 없음 문제 반환', () => {
+    expect(problemsOf(parseZpl('^XA^XZ\n^XA^XZ', SIZE, 2))).toEqual([
+      { line: 1, command: '^XA', message: '3번째 라벨이 없습니다.' },
+    ]);
   });
 });
