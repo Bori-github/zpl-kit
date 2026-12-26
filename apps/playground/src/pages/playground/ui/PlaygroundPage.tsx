@@ -215,7 +215,7 @@ export function PlaygroundPage() {
   };
 
   const handleRun = () => {
-    if (!zpl.trim()) return;
+    if (!zpl.trim() || retryCountdown > 0) return;
     setLabelIndex(0);
     trigger(toPreviewParams(label));
     conversion.convert(0);
@@ -338,6 +338,10 @@ export function PlaygroundPage() {
           <EditorToolbar
             canEdit={!!zpl.trim()}
             canFormat={!!zpl.trim() && !isFormatting && retryCountdown === 0}
+            retryCountdown={retryCountdown}
+            retryAfterSeconds={
+              error?.code === 'RATE_LIMIT' ? error.retryAfterSeconds : retryCountdown
+            }
             error={editorError}
             onFormat={handleFormat}
             onCopy={handleCopy}

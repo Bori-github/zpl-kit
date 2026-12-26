@@ -1,12 +1,17 @@
 import CopyIcon from './copy.svg?react';
 import FormatIcon from './format.svg?react';
+import WaveBackIcon from './wave-back.svg?react';
+import WaveIcon from './wave.svg?react';
 import { Button, CopyButton } from '@/shared/ui';
+import { cn } from '@/shared/lib';
 import { Banner } from '../Banner';
 import { ShortcutButton } from '../ShortcutButton';
 
 interface EditorToolbarProps {
   canEdit: boolean;
   canFormat: boolean;
+  retryCountdown: number;
+  retryAfterSeconds: number;
   error: string | null;
   onFormat: () => void;
   onCopy: () => Promise<boolean>;
@@ -16,11 +21,16 @@ interface EditorToolbarProps {
 export function EditorToolbar({
   canEdit,
   canFormat,
+  retryCountdown,
+  retryAfterSeconds,
   error,
   onFormat,
   onCopy,
   onRun,
 }: EditorToolbarProps) {
+  const isCoolingDown = retryCountdown > 0;
+  const filled = isCoolingDown ? 1 - retryCountdown / retryAfterSeconds : 1;
+
   return (
     <>
       <div className="flex h-[42px] items-center gap-1 border-b border-gray-700 bg-gray-850 px-3">
@@ -36,7 +46,31 @@ export function EditorToolbar({
           disabled={!canEdit}
           onCopy={onCopy}
         />
-        <ShortcutButton size="sm" aria-label="실행" disabled={!canEdit} onClick={onRun}>
+        <ShortcutButton
+          size="sm"
+          aria-label={isCoolingDown ? '실행, 미리보기는 잠시 후 다시 요청할 수 있음' : '실행'}
+          disabled={!canEdit || isCoolingDown}
+          onClick={onRun}
+          className={cn(
+            isCoolingDown &&
+              'relative isolate overflow-hidden disabled:bg-gray-600 disabled:text-gray-850'
+          )}
+        >
+          {/* 요청 제한 대기 시간만큼 아래에서부터 물결로 채움 */}
+          {isCoolingDown && (
+            <span
+              aria-hidden
+              className="absolute inset-x-0 -top-2 bottom-0 -z-10 text-lime-400 transition-transform duration-1000 ease-linear motion-reduce:hidden"
+              style={{ transform: `translateY(${(1 - filled) * 100}%)` }}
+            >
+              <span className="absolute inset-0 animate-wave-bob opacity-50 [animation-delay:-0.6s] [animation-duration:2.3s]">
+                <WaveBackIcon className="absolute top-0 left-0 h-full w-[200%] animate-wave-drift-reverse" />
+              </span>
+              <span className="absolute inset-0 animate-wave-bob">
+                <WaveIcon className="absolute top-0 left-0 h-full w-[200%] animate-wave-drift" />
+              </span>
+            </span>
+          )}
           실행
         </ShortcutButton>
       </div>
