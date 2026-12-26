@@ -33,7 +33,6 @@ export interface LabelaryResult {
 
 export type ZplPreviewError =
   | { code: 'RATE_LIMIT'; message: string; retryAfterSeconds: number }
-  | { code: 'INDEX_OUT_OF_RANGE'; message: string; total: number }
   | { code: 'BAD_REQUEST' | 'NETWORK' | 'TIMEOUT' | 'EMPTY_ZPL'; message: string };
 
 export interface Example {

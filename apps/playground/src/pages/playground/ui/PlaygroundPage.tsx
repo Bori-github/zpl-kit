@@ -120,7 +120,7 @@ export function PlaygroundPage() {
     retryCountdown,
     warnings,
     total,
-  } = useZplPreview(setLabelIndex);
+  } = useZplPreview();
   const conversion = useZplConversion({
     zpl,
     width: toDots(widthMm, dpmm),

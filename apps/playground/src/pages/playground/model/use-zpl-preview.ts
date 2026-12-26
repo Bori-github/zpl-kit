@@ -7,7 +7,7 @@ import type { FetchLabelaryPngParams, LabelaryResult, ZplPreviewError, ZplWarnin
 const NO_WARNINGS: ZplWarning[] = [];
 const REQUEST_INTERVAL_MS = 400;
 
-export function useZplPreview(onIndexOutOfRange?: (index: number) => void) {
+export function useZplPreview() {
   const isMountedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
   const imageUrlRef = useRef<string | null>(null);
@@ -79,19 +79,11 @@ export function useZplPreview(onIndexOutOfRange?: (index: number) => void) {
         imageUrlRef.current = null;
       }
     },
-    onError: (err, params) => {
+    onError: (err) => {
       if (isCancel(err)) return;
       if ('name' in (err as unknown as Error)) {
         const name = (err as unknown as Error).name;
         if (name === 'AbortError' || name === 'TimeoutError') return;
-      }
-      // 라벨 번호 범위 초과 시 마지막 번호로 재요청
-      if (err.code === 'INDEX_OUT_OF_RANGE') {
-        const index = err.total - 1;
-        setTotal(err.total);
-        onIndexOutOfRange?.(index);
-        mutate({ ...params, index });
-        return;
       }
       setWarnings(NO_WARNINGS);
       if (err.code === 'RATE_LIMIT') {
