@@ -226,7 +226,7 @@ export function PlaygroundPage() {
 
   const handlePreviewOptionChange = (patch: Partial<LabelSettings>) => {
     applyLabel(patch);
-    if (imageUrl !== null || isPending)
+    if (imageUrl !== null || isPending || error !== null)
       schedule(toPreviewParams({ ...label, ...patch }, labelIndex));
   };
 

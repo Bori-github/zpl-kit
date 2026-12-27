@@ -53,7 +53,7 @@ function SizeField({ label, testId, mm, unit, disabled, onChange }: SizeFieldPro
         min={toUnit(LABEL_MIN_MM, unit)}
         max={toUnit(LABEL_MAX_MM, unit)}
         step={UNITS[unit].step}
-        disabled={disabled}
+        readOnly={disabled}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
           // flushSync: window keydown(Cmd/Ctrl+Enter) 처리 전에 반영 값 렌더링
