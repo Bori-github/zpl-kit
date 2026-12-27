@@ -44,8 +44,6 @@ type OutputTab = 'preview' | 'core' | 'react';
 const CODE_TONE = { idle: 'idle', blocked: 'error', stale: 'warn', done: 'ok' } as const;
 const CODE_FILES = { core: 'label.ts', react: 'label.tsx' } as const;
 const STORE_DELAY_MS = 300;
-const PREVIEW_RESET_FIELDS: (keyof LabelSettings)[] = ['zpl', 'widthMm', 'heightMm', 'dpmm'];
-
 // 미리보기는 CSS로 회전하므로 rotation은 요청에서 제외
 const toPreviewParams = ({ zpl, widthMm, heightMm, dpmm, quality }: LabelSettings, index = 0) => ({
   zpl,
@@ -140,8 +138,6 @@ export function PlaygroundPage() {
       setEditorError(null);
       setShareError(null);
       setCodeCopyError(null);
-    }
-    if (PREVIEW_RESET_FIELDS.some((key) => key in patch)) {
       setLabelIndex(0);
       clearPreview();
     }
@@ -228,11 +224,14 @@ export function PlaygroundPage() {
     if (generated) conversion.convert(index);
   };
 
+  const handlePreviewOptionChange = (patch: Partial<LabelSettings>) => {
+    applyLabel(patch);
+    if (imageUrl !== null || isPending || error !== null)
+      schedule(toPreviewParams({ ...label, ...patch }, labelIndex));
+  };
+
   const handleQualityChange = (value: LabelaryQuality) => {
-    if (value === quality) return;
-    applyLabel({ quality: value });
-    if (imageUrl !== null || isPending)
-      schedule(toPreviewParams({ ...label, quality: value }, labelIndex));
+    if (value !== quality) handlePreviewOptionChange({ quality: value });
   };
 
   const outputId = useId();
@@ -388,6 +387,7 @@ export function PlaygroundPage() {
               onRotationChange={(v) => applyLabel({ rotation: v })}
               quality={quality}
               onQualityChange={handleQualityChange}
+              canChangeQuality={retryCountdown === 0}
               canDownload={canDownload}
               onDownload={handleDownload}
               downloadError={downloadError}
@@ -410,9 +410,10 @@ export function PlaygroundPage() {
               heightMm={heightMm}
               dpmm={dpmm}
               unit={unit}
-              onWidthChange={(v) => applyLabel({ widthMm: v })}
-              onHeightChange={(v) => applyLabel({ heightMm: v })}
-              onDpmmChange={(v) => applyLabel({ dpmm: v })}
+              canChangeSize={retryCountdown === 0}
+              onWidthChange={(v) => handlePreviewOptionChange({ widthMm: v })}
+              onHeightChange={(v) => handlePreviewOptionChange({ heightMm: v })}
+              onDpmmChange={(v) => handlePreviewOptionChange({ dpmm: v })}
               onUnitChange={(v) => applyLabel({ unit: v })}
             />
           </div>

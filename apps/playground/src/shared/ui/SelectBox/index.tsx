@@ -11,7 +11,7 @@ export function SelectBox({
     <div className={cn('relative', className)}>
       <select
         {...props}
-        className="h-9 rounded-md border border-gray-700 bg-gray-850 px-2.5 text-sm text-gray-200 focus:border-gray-400 focus:outline-none w-full appearance-none pr-8"
+        className="h-9 rounded-md border border-gray-700 bg-gray-850 px-2.5 text-sm text-gray-200 focus:border-gray-400 focus:outline-none w-full appearance-none pr-8 disabled:cursor-not-allowed disabled:text-gray-600"
       >
         {children}
       </select>

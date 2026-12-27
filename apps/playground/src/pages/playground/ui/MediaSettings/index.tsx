@@ -14,6 +14,7 @@ interface MediaSettingsProps {
   heightMm: number;
   dpmm: LabelaryDpmm;
   unit: LengthUnit;
+  canChangeSize: boolean;
   onWidthChange: (v: number) => void;
   onHeightChange: (v: number) => void;
   onDpmmChange: (v: LabelaryDpmm) => void;
@@ -27,10 +28,11 @@ interface SizeFieldProps {
   testId: string;
   mm: number;
   unit: LengthUnit;
+  disabled: boolean;
   onChange: (mm: number) => void;
 }
 
-function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
+function SizeField({ label, testId, mm, unit, disabled, onChange }: SizeFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
   const commit = (input: HTMLInputElement) => {
@@ -51,6 +53,7 @@ function SizeField({ label, testId, mm, unit, onChange }: SizeFieldProps) {
         min={toUnit(LABEL_MIN_MM, unit)}
         max={toUnit(LABEL_MAX_MM, unit)}
         step={UNITS[unit].step}
+        readOnly={disabled}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
           // flushSync: window keydown(Cmd/Ctrl+Enter) 처리 전에 반영 값 렌더링
@@ -71,6 +74,7 @@ export function MediaSettings({
   heightMm,
   dpmm,
   unit,
+  canChangeSize,
   onWidthChange,
   onHeightChange,
   onDpmmChange,
@@ -85,6 +89,7 @@ export function MediaSettings({
         testId="width-input"
         mm={widthMm}
         unit={unit}
+        disabled={!canChangeSize}
         onChange={onWidthChange}
       />
 
@@ -93,6 +98,7 @@ export function MediaSettings({
         testId="height-input"
         mm={heightMm}
         unit={unit}
+        disabled={!canChangeSize}
         onChange={onHeightChange}
       />
 
@@ -116,6 +122,7 @@ export function MediaSettings({
         <SelectBox
           data-testid="dpmm-select"
           value={dpmm}
+          disabled={!canChangeSize}
           onChange={(e) => onDpmmChange(Number(e.target.value) as LabelaryDpmm)}
           className="w-[180px]"
         >
