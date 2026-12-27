@@ -69,6 +69,7 @@ describe('useZplPreview', () => {
 
     await act(async () => late.resolve(labelaryResult()));
     expect(result.current.imageUrl).toBe(current);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
   });
 
   it('요청 중인 값으로 다시 실행하면 오류 없이 요청 1회', async () => {

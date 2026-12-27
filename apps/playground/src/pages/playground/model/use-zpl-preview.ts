@@ -9,7 +9,24 @@ const PREVIEW_GC_TIME_MS = 60_000;
 
 const previewKey = (params: FetchLabelaryPngParams | null) => ['labelary', params] as const;
 
-type PreviewData = LabelaryResult & { imageUrl: string };
+// Blob별 이미지 URL을 캐싱하고, 캐시 삭제 및 훅 unmount 시 URL 해제
+const imageUrls = new Map<Blob, string>();
+
+function imageUrlOf(blob: Blob) {
+  let url = imageUrls.get(blob);
+  if (!url) {
+    url = URL.createObjectURL(blob);
+    imageUrls.set(blob, url);
+  }
+  return url;
+}
+
+function revokeImageUrl(blob: Blob) {
+  const url = imageUrls.get(blob);
+  if (!url) return;
+  URL.revokeObjectURL(url);
+  imageUrls.delete(blob);
+}
 
 export function useZplPreview() {
   const queryClient = useQueryClient();
@@ -39,13 +56,12 @@ export function useZplPreview() {
     }, 1000);
   }, []);
 
-  const { data, error, isFetching } = useQuery<PreviewData, ZplPreviewError>({
+  const { data, error, isFetching } = useQuery<LabelaryResult, ZplPreviewError>({
     queryKey: previewKey(request),
     queryFn: request
       ? async ({ signal }) => {
           try {
-            const result = await fetchLabelaryPng({ ...request, lint: true }, signal);
-            return { ...result, imageUrl: URL.createObjectURL(result.blob) };
+            return await fetchLabelaryPng({ ...request, lint: true }, signal);
           } catch (e) {
             const err = e as ZplPreviewError;
             if (err.code === 'RATE_LIMIT') startCountdown(err.retryAfterSeconds);
@@ -71,16 +87,18 @@ export function useZplPreview() {
     []
   );
 
-  // 캐시 항목 삭제 시 이미지 URL 해제
-  useEffect(
-    () =>
-      queryClient.getQueryCache().subscribe((event) => {
-        if (event.type !== 'removed' || event.query.queryKey[0] !== 'labelary') return;
-        const removed = event.query.state.data as PreviewData | undefined;
-        if (removed) URL.revokeObjectURL(removed.imageUrl);
-      }),
-    [queryClient]
-  );
+  useEffect(() => {
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type !== 'removed' || event.query.queryKey[0] !== 'labelary') return;
+      const removed = event.query.state.data as LabelaryResult | undefined;
+      if (removed) revokeImageUrl(removed.blob);
+    });
+    return () => {
+      unsubscribe();
+      for (const url of imageUrls.values()) URL.revokeObjectURL(url);
+      imageUrls.clear();
+    };
+  }, [queryClient]);
 
   const trigger = useCallback(
     (params: FetchLabelaryPngParams) => {
@@ -91,6 +109,7 @@ export function useZplPreview() {
       clearTimeout(scheduleTimerRef.current);
       void queryClient.invalidateQueries({
         queryKey: previewKey(params),
+        exact: true,
         predicate: (query) => query.state.status === 'error',
       });
       setRequest(params);
@@ -124,9 +143,8 @@ export function useZplPreview() {
     trigger,
     schedule,
     clearPreview,
-    imageUrl: data?.imageUrl ?? null,
+    imageUrl: data ? imageUrlOf(data.blob) : null,
     isPending: isFetching,
-    isError: error !== null,
     error,
     retryCountdown,
     retryAfterSeconds,
