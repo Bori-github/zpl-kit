@@ -31,6 +31,7 @@ interface PreviewToolbarProps {
   onRotationChange: (rotation: LabelaryRotation) => void;
   quality: LabelaryQuality;
   onQualityChange: (quality: LabelaryQuality) => void;
+  canChangeQuality: boolean;
   canDownload: boolean;
   onDownload: (option: DownloadOption) => void;
   downloadError: string | null;
@@ -41,6 +42,7 @@ export function PreviewToolbar({
   onRotationChange,
   quality,
   onQualityChange,
+  canChangeQuality,
   canDownload,
   onDownload,
   downloadError,
@@ -58,6 +60,7 @@ export function PreviewToolbar({
         label="인쇄 품질"
         options={QUALITY_OPTIONS}
         value={quality}
+        disabled={!canChangeQuality}
         onChange={onQualityChange}
       />
       <div role="group" aria-label="다운로드" className="ml-auto flex items-center gap-1">
