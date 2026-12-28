@@ -22,6 +22,7 @@ graph TD
 ```sh
 pnpm build:libs   # zpl-core, react-zpl 빌드. type-check, test보다 먼저 실행
 pnpm verify       # 전체 검사 (scripts.verify)
+pnpm check:consistency  # 노드 종류별 react-zpl 컴포넌트, export별 API 문서 페이지, docs 등록 누락 검사
 pnpm lint         # oxlint 실행
 ```
 
