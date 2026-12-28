@@ -14,20 +14,6 @@ function literal(value: unknown): string {
   return `'${body}'`;
 }
 
-// index가 children.length인 ^FX는 마지막 자식 뒤에 배치
-function withComments(
-  { label, comments }: ParsedLabel,
-  child: (node: ChildLabelNode) => string[],
-  comment: (text: string) => string
-): string[] {
-  const lines: string[] = [];
-  for (let i = 0; i <= label.children.length; i++) {
-    for (const c of comments) if (c.index === i) lines.push(comment(c.text));
-    if (i < label.children.length) lines.push(...child(label.children[i]));
-  }
-  return lines;
-}
-
 const properties = (props: object) =>
   Object.entries(props).map(([key, value]) => `${key}: ${literal(value)}`);
 
@@ -50,7 +36,7 @@ function coreChild(node: ChildLabelNode): string[] {
 }
 
 export function toZplCoreCode(parsed: ParsedLabel): string {
-  const children = withComments(parsed, coreChild, (text) => `    // ${text}`);
+  const children = parsed.label.children.flatMap(coreChild);
   return [
     "import { renderLabel } from '@zpl-kit/zpl-core';",
     '',
@@ -101,11 +87,7 @@ export function toReactZplCode(parsed: ParsedLabel): string {
   ];
   names.sort();
   const attrs = attributes(parsed.label.props);
-  const children = withComments(
-    parsed,
-    reactChild,
-    (text) => `    {/* ${text.replace(/\*\//g, '* /')} */}`
-  );
+  const children = parsed.label.children.flatMap(reactChild);
   return [
     `import { ${names.join(', ')} } from '@zpl-kit/react-zpl';`,
     '',

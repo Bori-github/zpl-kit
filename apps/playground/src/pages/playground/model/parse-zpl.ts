@@ -25,14 +25,8 @@ export interface ZplProblem {
   message: string;
 }
 
-/** `^FX` 주석. `index`: 주석 다음 자식 노드의 위치 */
-export interface ZplComment {
-  index: number;
-  text: string;
-}
-
 export type ParseZplResult =
-  | { ok: true; label: LabelRootNode; comments: ZplComment[] }
+  | { ok: true; label: LabelRootNode }
   | { ok: false; problems: ZplProblem[] };
 
 const LABEL_COMMANDS = ['^PW', '^LL', '^LH', '^FW', '^CI', '^CF'];
@@ -106,7 +100,6 @@ function parseLabel(
   const problems: ZplProblem[] = [];
   const children: ChildLabelNode[] = [];
   const childCommands: Omit<ZplProblem, 'message'>[] = [];
-  const comments: ZplComment[] = [];
   const label: LabelCoreProps = { ...size };
   let started = false;
   let ended = false;
@@ -123,7 +116,7 @@ function parseLabel(
     const afterComment = previousCode === '^FX';
     previousCode = code;
     if (LABEL_COMMANDS.includes(code)) {
-      if (children.length > 0 || field)
+      if (children.some((c) => c.type !== 'comment') || field)
         problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다.');
       else if (code === '^PW') label.width = Number(args[0]);
       else if (code === '^LL') label.height = Number(args[0]);
@@ -170,8 +163,13 @@ function parseLabel(
       if (field) problem(cmd, UNCLOSED_FIELD);
       field = undefined;
       ended = true;
-    } else if (code === '^FX') comments.push({ index: children.length, text: raw.trim() });
-    else if (code === '^BY') {
+    } else if (code === '^FX') {
+      // 빈 문자열 주석은 renderComment가 거부하므로 노드를 만들지 않음
+      if (raw.trim()) {
+        children.push({ type: 'comment', props: { text: raw.trim() } });
+        childCommands.push({ line: cmd.line, command: code });
+      }
+    } else if (code === '^BY') {
       barcode = {
         moduleWidth: toInt(args[0]) ?? barcode.moduleWidth,
         height: toInt(args[2]) ?? barcode.height,
@@ -216,8 +214,9 @@ function parseLabel(
   );
   if (!hasCf && usesDefaultFont) Object.assign(label, PRINTER_DEFAULT_FONT);
   // ^CI 생략 시 프린터 기본값 ^CI0. ASCII 범위 밖 문자가 있을 때만 출력 차이 발생. ^FH 복원 후 데이터로 판단
-  const hasNonAscii = children.some((c) =>
-    /[\u0080-\u{10ffff}]/u.test((c.props as { text?: string }).text ?? '')
+  const hasNonAscii = children.some(
+    (c) =>
+      c.type !== 'comment' && /[\u0080-\u{10ffff}]/u.test((c.props as { text?: string }).text ?? '')
   );
   if (!hasCi && hasNonAscii) label.encoding = ['0'];
 
@@ -235,7 +234,7 @@ function parseLabel(
     problems.push({ line: 1, command: '^XA', message: (e as Error).message });
   }
   if (problems.length > 0) return { ok: false, problems };
-  return { ok: true, label: { type: 'label', props: defined(label), children }, comments };
+  return { ok: true, label: { type: 'label', props: defined(label), children } };
 }
 
 export interface ParsedLabels {

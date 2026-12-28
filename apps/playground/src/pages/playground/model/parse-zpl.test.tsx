@@ -81,16 +81,30 @@ describe('parseZpl', () => {
     expect(parsed('^XA^CI28^FO0,0^A0N,20,20^FD가^FS^XZ').label.props.encoding).toBeUndefined();
   });
 
-  it('^FX를 다음 자식 노드 위치와 함께 주석으로 반환', () => {
-    expect(parsed('^XA^FX 상단^FO0,0^GB10,10^FS^XZ').comments).toEqual([
-      { index: 0, text: '상단' },
-    ]);
+  it('^FX를 앞뒤 공백을 제거한 comment 노드로 변환', () => {
+    expect(firstChild('^FX 상단 ^FO0,0^GB10,10^FS')).toEqual({
+      type: 'comment',
+      props: { text: '상단' },
+    });
   });
 
-  it('^FX 바로 뒤에 ^FS가 오면 ^FO가 없어도 문제로 처리하지 않고 주석으로 반환', () => {
-    expect(parsed('^XA^FX 상단^FS^FO0,0^GB10,10^FS^XZ').comments).toEqual([
-      { index: 0, text: '상단' },
-    ]);
+  it('^FX 바로 뒤에 ^FS가 오면 ^FO가 없어도 문제로 처리하지 않고 comment 노드로 변환', () => {
+    expect(firstChild('^FX 상단^FS^FO0,0^GB10,10^FS')).toEqual({
+      type: 'comment',
+      props: { text: '상단' },
+    });
+  });
+
+  it('^FX 내용이 비어 있으면 comment 노드를 만들지 않음', () => {
+    expect(firstChild('^FX ^FO0,0^GB10,10^FS')?.type).toBe('box');
+  });
+
+  it('^FX 뒤에 ^PW가 있으면 문제로 처리하지 않고 라벨 속성으로 변환', () => {
+    expect(parsed('^XA^FX 설정^PW300^XZ').label.props.width).toBe(300);
+  });
+
+  it('^CI가 없고 ASCII 범위 밖 문자가 ^FX에만 있으면 encoding 생략', () => {
+    expect(parsed('^XA^FX 한글^XZ').label.props.encoding).toBeUndefined();
   });
 
   it('^A가 없으면 기본 글꼴 텍스트로 변환', () => {
