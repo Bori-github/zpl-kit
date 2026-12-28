@@ -87,6 +87,12 @@ describe('parseZpl', () => {
     ]);
   });
 
+  it('^FX 바로 뒤에 ^FS가 오면 ^FO가 없어도 문제로 처리하지 않고 주석으로 반환', () => {
+    expect(parsed('^XA^FX 상단^FS^FO0,0^GB10,10^FS^XZ').comments).toEqual([
+      { index: 0, text: '상단' },
+    ]);
+  });
+
   it('^A가 없으면 기본 글꼴 텍스트로 변환', () => {
     expect(firstChild('^FO10,20^FDABC^FS')).toEqual({
       type: 'text',

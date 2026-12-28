@@ -114,11 +114,14 @@ function parseLabel(
   let hasCi = false;
   let field: Field | undefined;
   let barcode = { moduleWidth: 2, height: 10 };
+  let previousCode: string | undefined;
   const problem = (cmd: Command, message: string) =>
     problems.push({ line: cmd.line, command: cmd.code, message });
 
   for (const cmd of commands) {
     const { code, args, raw } = cmd;
+    const afterComment = previousCode === '^FX';
+    previousCode = code;
     if (LABEL_COMMANDS.includes(code)) {
       if (children.length > 0 || field)
         problem(cmd, '첫 필드 뒤에서 바꾸는 라벨 설정은 지원하지 않습니다.');
@@ -179,7 +182,8 @@ function parseLabel(
       field = { line: cmd.line, x: Number(args[0] || 0), y: Number(args[1] || 0) };
     } else if (code === '^FS') {
       if (!field) {
-        problem(cmd, '^FO 없이 필드를 닫았습니다.');
+        // ^FX 바로 뒤의 ^FS는 ^FO가 없어도 허용
+        if (!afterComment) problem(cmd, '^FO 없이 필드를 닫았습니다.');
         continue;
       }
       const textOnly = field.kind && (field.font ?? field.block);
