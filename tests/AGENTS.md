@@ -256,5 +256,5 @@ it('fieldReverse가 boolean이 아니면 에러 throw', () => {
 
 ### 주의사항
 
-1. **`src` 수정 후에는 빌드 먼저 실행** — 루트 `AGENTS.md`의 「스크립트」 참조
-2. **`ZplLabel.print` 결과에는 라벨 헤더 포함** — 결과에 `^XA…`가 포함되므로 필드 검증 시 `toContain()` 또는 `react/ZplLabel.test.tsx`의 `printField` 사용
+1. **테스트 파일을 개별 실행할 때는 먼저 빌드** — 루트 `AGENTS.md`의 「스크립트」 참조
+2. **`ZplLabel.print` 결과에는 라벨 헤더가 포함됨** — 결과에 `^XA…`가 포함되므로 필드 검증에는 `toContain()` 또는 `react/ZplLabel.test.tsx`의 `printField` 사용

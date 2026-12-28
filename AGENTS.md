@@ -20,12 +20,14 @@ graph TD
 ## 스크립트
 
 ```sh
-pnpm build:libs   # zpl-core, react-zpl 빌드. type-check, test보다 먼저 실행
-pnpm verify       # 전체 검사 (scripts.verify)
-pnpm lint         # oxlint 실행
+pnpm build:libs          # zpl-core, react-zpl 빌드 (test, type-check 선행 실행)
+pnpm verify              # 전체 검사 (scripts.verify)
+pnpm check:consistency   # 노드 종류별 컴포넌트, export별 API 문서 페이지 및 docs 등록 누락 검사
+pnpm lint                # oxlint 실행
 ```
 
-- zpl-core, react-zpl의 `src` 수정 후 `build:libs` 없이 type-check, test를 실행하면 수정 전 코드가 검사 대상
+- 테스트는 두 패키지의 `dist`를 대상으로 실행
+  - `pnpm test`, `pnpm type-check`를 거치지 않고 직접 실행(`exec vitest`, `test:watch`)하는 경우, `src` 변경 사항을 반영하려면 먼저 `build:libs`를 실행
 
 ## 단일 출처
 

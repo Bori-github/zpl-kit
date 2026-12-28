@@ -2,8 +2,10 @@
 //   - zpl-core 노드 종류의 react-zpl 컴포넌트 (dependency-direction.md)
 //   - zpl-core render 함수, react-zpl 컴포넌트의 API 문서 페이지
 //   - docs 섹션의 _nav.json, _meta.json 등록, .mdx 확장자 (docs/AGENTS.md)
+//   - 에이전트 지침 문서의 저장소 경로, pnpm 스크립트 존재
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 process.chdir(join(import.meta.dirname, '..'));
 
@@ -120,6 +122,54 @@ const registered = readdirSync(componentsDir, { recursive: true })
 for (const type of nodeTypes) {
   if (!registered.includes(type))
     errors.push(`${componentsDir}: 노드 종류 ${type}의 컴포넌트 없음`);
+}
+
+const gitFiles = (...patterns) =>
+  execFileSync('git', ['ls-files', ...patterns], { encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean);
+const scriptsOf = (packageJsonPath) =>
+  existsSync(packageJsonPath) ? (JSON.parse(read(packageJsonPath)).scripts ?? {}) : {};
+const scriptsByName = Object.fromEntries(
+  gitFiles('*package.json').map((path) => [JSON.parse(read(path)).name, scriptsOf(path)])
+);
+// pnpm 내장 명령은 package.json scripts 검사 대상에서 제외
+const pnpmBuiltins = ['add', 'dlx', 'exec', 'install', 'run'];
+// 저장소 최상위 폴더로 시작하는 경로만 검사해 브랜치, 태그 이름과 패키지 내부 상대 경로의 오탐 방지
+const repoPath = /^(?:apps|docs|scripts|tests|\.claude|\.lefthook)\/[^\s*<>{}$:#]*$/;
+const versionTag = /\/v[\dX]+\./;
+// 빌드 결과물이나 로컬 설치 폴더 등은 clone 직후 존재하지 않으므로 Git에서 무시되는 경로는 제외
+const isIgnored = (path) => {
+  try {
+    execFileSync('git', ['check-ignore', '-q', path]);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+for (const doc of gitFiles('*AGENTS.md', '.claude/skills/*/SKILL.md', '.claude/rules/*.md')) {
+  const docDir = dirname(doc);
+  // 루트 또는 문서가 속한 패키지의 scripts를 검사
+  const localScripts = { ...scriptsOf('package.json'), ...scriptsOf(join(docDir, 'package.json')) };
+  const inlineCodes = read(doc)
+    .replace(/^```[\s\S]*?^```/gm, '')
+    .matchAll(/`([^`\n]+)`/g);
+
+  for (const [, code] of inlineCodes) {
+    if (repoPath.test(code) && !versionTag.test(code)) {
+      const candidates = [code, join(docDir, code)];
+      // 존재하지 않는 경로는 폴더 패턴에 맞춰 끝에 `/`를 붙여 추가 확인
+      if (!candidates.some((path) => existsSync(path) || isIgnored(path) || isIgnored(`${path}/`)))
+        errors.push(`${doc}: 경로 ${code} 없음`);
+    }
+    for (const command of code.split(/\s*&&\s*/)) {
+      const [, filter, script] = command.match(/^pnpm (?:--filter (\S+) )?(\S+)/) ?? [];
+      if (!script || pnpmBuiltins.includes(script) || filter?.includes('*')) continue;
+      const scripts = filter ? scriptsByName[filter] : localScripts;
+      if (!scripts || !(script in scripts)) errors.push(`${doc}: 스크립트 ${command} 없음`);
+    }
+  }
 }
 
 if (errors.length) {
