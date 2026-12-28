@@ -48,12 +48,12 @@ describe('toZplCoreCode', () => {
     );
   });
 
-  it('^FX를 다음 자식 노드 앞 // 주석으로 변환하고 마지막 ^FX는 children 끝에 배치', () => {
+  it('^FX를 입력 순서대로 comment 노드로 변환', () => {
     expect(toZplCoreCode(parsed('^XA^FX상단^FO0,0^GB10,10^FS^FX끝^XZ'))).toContain(
       [
-        '    // 상단',
+        "    { type: 'comment', props: { text: '상단' } },",
         "    { type: 'box', props: { fieldOriginX: 0, fieldOriginY: 0, width: 10, height: 10 } },",
-        '    // 끝',
+        "    { type: 'comment', props: { text: '끝' } },",
       ].join('\n')
     );
   });
@@ -108,16 +108,16 @@ describe('toZplCoreCode', () => {
 });
 
 describe('toReactZplCode', () => {
-  it('노드 type을 컴포넌트로, text를 자식으로, ^FX를 JSX 주석으로 변환', () => {
+  it('노드 type을 컴포넌트로, text를 자식으로 변환', () => {
     expect(
       toReactZplCode(parsed('^XA^CFJ,30,30^FX제목^FO10,20^FDABC^FS^FO0,0^GB10,10^FS^XZ'))
     ).toBe(
       [
-        "import { Box, Text, ZplLabel } from '@zpl-kit/react-zpl';",
+        "import { Box, Comment, Text, ZplLabel } from '@zpl-kit/react-zpl';",
         '',
         'const label = (',
         '  <ZplLabel width={399} height={199}>',
-        '    {/* 제목 */}',
+        '    <Comment>제목</Comment>',
         '    <Text fieldOriginX={10} fieldOriginY={20}>ABC</Text>',
         '    <Box fieldOriginX={0} fieldOriginY={0} width={10} height={10} />',
         '  </ZplLabel>',
@@ -219,9 +219,5 @@ describe('toReactZplCode', () => {
     expect(toReactZplCode(parsed(`^XA^CFJ,30,30^FO0,0^FB399,1^FD${text}^FS^XZ`))).toContain(
       `\n      {'${text}'}\n`
     );
-  });
-
-  it('^FX에 */가 있으면 JSX 주석이 끝나지 않도록 * /로 변환', () => {
-    expect(toReactZplCode(parsed('^XA^FXa*/b^XZ'))).toContain('    {/* a* /b */}\n');
   });
 });

@@ -16,6 +16,7 @@ import {
   Box,
   Circle,
   Code128,
+  Comment,
   DataMatrix,
   DiagonalLine,
   Ean13,
@@ -50,8 +51,9 @@ describe('ZplLabel', () => {
       expect(ZplLabel.print(element)).toBe(defaultZpl);
     });
 
+    // ZPL 출력에서 앞쪽 라벨 설정(^XA~^CF)과 끝의 ^XZ를 뺀 나머지 반환
     const printField = (child: ReturnType<typeof createElement>) =>
-      ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^FO.*\^FS/)?.[0];
+      ZplLabel.print(createElement(ZplLabel, size, child)).match(/\^CF[^^]*(.*)\^XZ$/)?.[1];
 
     it.each([
       {
@@ -88,6 +90,11 @@ describe('ZplLabel', () => {
         label: 'DataMatrix',
         element: createElement(DataMatrix, null, 'DATAMATRIX'),
         zpl: '^FO0,0^BXN,10,200,,,,_^FDDATAMATRIX^FS',
+      },
+      {
+        label: 'Comment',
+        element: createElement(Comment, null, 'Row1 box'),
+        zpl: '^FXRow1 box^FS',
       },
     ])('$label: 해당 노드 타입으로 변환', ({ element, zpl }) => {
       expect(printField(element)).toBe(zpl);

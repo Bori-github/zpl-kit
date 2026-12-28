@@ -22,6 +22,10 @@ export type { BarcodeCode128Params } from './renderers/code128/commands';
 export { renderCode128 } from './renderers/code128/render';
 export type { Code128CoreProps, Code128Mode } from './renderers/code128/types';
 
+export { comment } from './renderers/comment/commands';
+export { renderComment } from './renderers/comment/render';
+export type { CommentCoreProps } from './renderers/comment/types';
+
 export { barcodeDataMatrix } from './renderers/dataMatrix/commands';
 export type { BarcodeDataMatrixParams } from './renderers/dataMatrix/commands';
 export { renderDataMatrix } from './renderers/dataMatrix/render';
