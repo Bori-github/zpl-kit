@@ -1,0 +1,23 @@
+# renderComment
+
+인쇄되지 않는 주석을 추가합니다. 내부적으로 `^FX` (comment) 명령어를 사용합니다.
+
+```ts
+function renderComment(props: CommentCoreProps): string;
+```
+
+## 사용 예시
+
+```ts
+import { renderComment } from '@zpl-kit/zpl-core';
+
+const zpl = renderComment({ text: 'Row1 box' }); // '^FXRow1 box^FS'
+```
+
+## Props
+
+| 속성   | 타입     | 기본값 | 설명      |
+| ------ | -------- | ------ | --------- |
+| `text` | `string` | 필수   | 주석 내용 |
+
+- 프린터가 `^FX` 다음의 `^` 또는 `~`에서 주석을 끝내므로 `text`에 `^`, `~`가 있으면 에러가 발생합니다.

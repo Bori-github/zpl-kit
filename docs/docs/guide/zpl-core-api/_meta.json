@@ -11,5 +11,6 @@
   "render-code128",
   "render-ean13",
   "render-data-matrix",
+  "render-comment",
   "render-children"
 ]
