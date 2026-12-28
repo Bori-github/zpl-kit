@@ -18,6 +18,12 @@ describe('Comment', () => {
       );
     });
 
+    it('text가 빈 문자열이면 에러 throw', () => {
+      expect(() => renderComment({ text: '' })).toThrow(
+        'renderComment: text는 빈 문자열일 수 없습니다.'
+      );
+    });
+
     it('text가 문자열이 아니면 에러 throw', () => {
       expect(() => renderComment({ text: 1 as unknown as string })).toThrow(
         'renderComment: text는 ^, ~를 포함하지 않는 문자열이어야 합니다. (text=1)'
