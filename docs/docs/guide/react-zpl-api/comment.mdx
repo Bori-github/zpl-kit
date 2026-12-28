@@ -1,0 +1,28 @@
+# Comment
+
+인쇄 결과에 표시되지 않는 주석을 추가합니다. 주석 내용은 `children`에 문자열로 전달하며, 내부적으로 `^FX` 명령어를 사용합니다.
+
+## 사용 예시
+
+```tsx
+import { ZplLabel, Comment, Box } from '@zpl-kit/react-zpl';
+
+ZplLabel.print(
+  <ZplLabel width={400} height={200}>
+    <Comment>Row1 box</Comment>
+    <Box width={380} height={60} />
+  </ZplLabel>
+);
+```
+
+## Props
+
+| 속성       | 타입     | 기본값 | 설명      |
+| ---------- | -------- | ------ | --------- |
+| `children` | `string` | 필수   | 주석 내용 |
+
+- 프린터가 `^FX` 다음의 `^` 또는 `~`에서 주석을 끝내므로 `children`에 `^`, `~`가 있으면 에러가 발생합니다.
+
+## 관련 문서
+
+- `@zpl-kit/zpl-core`: [renderComment](/guide/zpl-core-api/render-comment)

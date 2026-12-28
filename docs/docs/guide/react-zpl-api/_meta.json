@@ -10,5 +10,6 @@
   "qr-code",
   "code128",
   "ean13",
-  "data-matrix"
+  "data-matrix",
+  "comment"
 ]

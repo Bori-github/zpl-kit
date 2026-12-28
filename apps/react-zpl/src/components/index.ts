@@ -22,3 +22,5 @@ export { Ean13 } from './Ean13/Ean13';
 export type { Ean13Props } from './Ean13/types';
 export { DataMatrix } from './DataMatrix/DataMatrix';
 export type { DataMatrixProps } from './DataMatrix/types';
+export { Comment } from './Comment/Comment';
+export type { CommentProps } from './Comment/types';
