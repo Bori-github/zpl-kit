@@ -19,7 +19,6 @@ export const ZplLabel: ZplElement<ZplLabelProps> = ({ children }) => {
 
 ZplLabel.displayName = 'ZplLabel';
 
-// 중첩된 ZplLabel은 ChildLabelNode로 변환하지 않고 에러 발생
 registerToNode(ZplLabel, () => {
   throw new Error('ZplLabel: ZplLabel은 중첩해서 사용할 수 없습니다.');
 });
@@ -30,16 +29,9 @@ function assertLabelRoot(functionName: string, node: ReactNode): asserts node is
   }
 }
 
-/** 전개 대상인지 판정. ZplLabel이 아닌 컴포넌트 요소만 전개 */
 const isExpandable = (node: ReactNode): node is ReactElement =>
   isValidElement(node) && unwrapMemo(node.type) !== ZplLabel && isComponentType(node.type);
 
-/**
- * 최상위 요소를 ZplLabel 요소로 확정
- *
- * 전개 대상이면 renderReactElement로 전개한 결과로 재귀한다. 전개 대상이 아니거나 전개 결과가
- * 요소 하나가 아니면 assertLabelRoot로 ZplLabel인지 검사한다.
- */
 const resolveLabelRoot = (functionName: string, node: ReactNode, depth = 0): ReactElement => {
   if (isExpandable(node)) {
     assertDepth(depth);
@@ -50,7 +42,6 @@ const resolveLabelRoot = (functionName: string, node: ReactNode, depth = 0): Rea
   return node;
 };
 
-/** resolveLabelRoot와 같은 절차. 비동기 컴포넌트는 renderReactElementAsync로 완료 값을 전개 */
 const resolveLabelRootAsync = async (
   functionName: string,
   node: ReactNode,
@@ -67,8 +58,8 @@ const resolveLabelRootAsync = async (
 
 ZplLabel.print = (element) => {
   const root = resolveLabelRoot('ZplLabel.print', element);
-  const node = toLabelNode(root); // ReactElement → LabelRootNode
-  return renderLabel(node); // LabelRootNode → ZPL
+  const node = toLabelNode(root);
+  return renderLabel(node);
 };
 
 ZplLabel.printAsync = async (element) => {

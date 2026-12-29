@@ -36,7 +36,6 @@ export const assertDepth = (depth: number) => {
   }
 };
 
-/** 비동기 컴포넌트가 반환한 Promise의 완료 값을 ReactNode 배열로 변환 */
 export const renderReactElementAsync = async (element: ReactElement): Promise<ReactNode[]> =>
   React.Children.toArray(await callElement(element));
 
@@ -64,7 +63,6 @@ const findDispatcherSlot = (): DispatcherSlot | null => {
 
 const dispatcherSlot = findDispatcherSlot();
 
-/** 어떤 훅을 호출해도 그 훅 이름으로 에러를 발생시키는 dispatcher */
 const blockedDispatcher = new Proxy(
   {},
   {
@@ -94,7 +92,6 @@ const withBlockedHooks = <T>(call: () => T): T => {
   }
 };
 
-/** 컴포넌트를 직접 호출해 반환값을 얻음. 비동기 컴포넌트는 Promise 반환 */
 const callElement = (element: ReactElement): ReactNode | Promise<ReactNode> => {
   const props = element.props as { children?: ReactNode };
   const type = unwrapMemo(element.type);
@@ -140,7 +137,6 @@ export const isComponentType = (type: unknown): boolean => {
   );
 };
 
-/** memo로 감싼 컴포넌트의 원래 타입. memo가 중첩되면 모두 제거 */
 export const unwrapMemo = (type: unknown): unknown =>
   (type as WrappedType | null)?.$$typeof === MEMO ? unwrapMemo((type as WrappedType).type) : type;
 
