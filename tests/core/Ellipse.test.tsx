@@ -34,19 +34,19 @@ describe('Ellipse', () => {
   describe('renderEllipse - 검증', () => {
     it('width가 3 미만이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 2, height: 40 })).toThrow(
-        'width와 height는 3~4095 사이여야 합니다'
+        'width는 3~4095 사이여야 합니다'
       );
     });
 
     it('height가 3 미만이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 80, height: 2 })).toThrow(
-        'width와 height는 3~4095 사이여야 합니다'
+        'height는 3~4095 사이여야 합니다'
       );
     });
 
     it('width가 4095 초과이면 에러 throw', () => {
       expect(() => renderEllipse({ width: 4096, height: 40 })).toThrow(
-        'width와 height는 3~4095 사이여야 합니다'
+        'width는 3~4095 사이여야 합니다'
       );
     });
 
@@ -64,7 +64,7 @@ describe('Ellipse', () => {
 
     it('width, thickness가 NaN이면 에러 throw', () => {
       expect(() => renderEllipse({ width: NaN, height: 40 })).toThrow(
-        'width와 height는 3~4095 사이여야 합니다'
+        'renderEllipse: width는 3~4095 사이여야 합니다. (width=NaN)'
       );
       expect(() => renderEllipse({ width: 80, height: 40, thickness: NaN })).toThrow(
         'renderEllipse: thickness는 1~4095 사이여야 합니다. (thickness=NaN)'
