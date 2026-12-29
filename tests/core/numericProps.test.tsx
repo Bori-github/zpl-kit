@@ -17,8 +17,13 @@ import type {
 } from '@zpl-kit/zpl-core';
 import { defaultLabelContext } from './fixtures/context';
 
+//  `never` 타입의 속성은 `NonNullable<never> extends number` 조건에서 제외되지 않으므로 먼저 필터링
 type NumericKeys<P> = {
-  [K in keyof P]-?: NonNullable<P[K]> extends number ? K : never;
+  [K in keyof P]-?: [NonNullable<P[K]>] extends [never]
+    ? never
+    : NonNullable<P[K]> extends number
+      ? K
+      : never;
 }[keyof P];
 
 interface Case<P> {
@@ -30,13 +35,30 @@ interface Case<P> {
 
 const defineCase = <P,>(c: Case<P>) => c as unknown as Case<Record<string, unknown>>;
 
+const isCase = (value: object): value is Case<Record<string, unknown>> =>
+  typeof (value as { render?: unknown }).render === 'function';
+
 type OwnFont<P> = Extract<P, { fontInherit: false }>;
+type InheritFont<P> = Exclude<P, { fontInherit: false }>;
 
 const ownFont = { fontInherit: false, fontName: '0', fontWidth: 20, fontHeight: 20 } as const;
 const OVER_MAX_DOTS = 32001;
 const fieldStart = { fieldOriginX: OVER_MAX_DOTS, fieldOriginY: OVER_MAX_DOTS };
 
-const CASES: Record<string, Case<Record<string, unknown>>> = {
+const fieldBlockProps = { text: 'A', blockWidth: 200, maxLine: 2 };
+const fieldBlockNumericProps = {
+  ...fieldStart,
+  // ^FB 너비 상한은 라벨 너비이고 라벨 너비에 고정 상한이 없음
+  blockWidth: null,
+  maxLine: 10000,
+  lineSpacing: 10000,
+  indent: 10000,
+};
+
+const CASES: Record<
+  string,
+  Case<Record<string, unknown>> | Record<string, Case<Record<string, unknown>>>
+> = {
   renderBox: defineCase<BoxCoreProps>({
     render: core.renderBox,
     props: { width: 100, height: 50 },
@@ -88,20 +110,22 @@ const CASES: Record<string, Case<Record<string, unknown>>> = {
     props: { width: 80, height: 40 },
     numericProps: { ...fieldStart, width: 4096, height: 4096, thickness: 4096 },
   }),
-  renderFieldBlock: defineCase<OwnFont<FieldBlockCoreProps>>({
-    render: (props) => core.renderFieldBlock(props, defaultLabelContext),
-    props: { ...ownFont, text: 'A', blockWidth: 200, maxLine: 2 },
-    numericProps: {
-      ...fieldStart,
-      fontWidth: OVER_MAX_DOTS,
-      fontHeight: OVER_MAX_DOTS,
-      // ^FB 너비 상한은 라벨 너비이고 라벨 너비에 고정 상한이 없음
-      blockWidth: null,
-      maxLine: 10000,
-      lineSpacing: 10000,
-      indent: 10000,
-    },
-  }),
+  renderFieldBlock: {
+    '글꼴 지정': defineCase<OwnFont<FieldBlockCoreProps>>({
+      render: (props) => core.renderFieldBlock(props, defaultLabelContext),
+      props: { ...ownFont, ...fieldBlockProps },
+      numericProps: {
+        ...fieldBlockNumericProps,
+        fontWidth: OVER_MAX_DOTS,
+        fontHeight: OVER_MAX_DOTS,
+      },
+    }),
+    '라벨 기본 글꼴': defineCase<InheritFont<FieldBlockCoreProps>>({
+      render: (props) => core.renderFieldBlock(props, defaultLabelContext),
+      props: fieldBlockProps,
+      numericProps: fieldBlockNumericProps,
+    }),
+  },
   renderLabel: defineCase<LabelCoreProps>({
     render: (props) => core.renderLabel({ type: 'label', props, children: [] }),
     props: { width: 400, height: 300 },
@@ -125,11 +149,18 @@ const CASES: Record<string, Case<Record<string, unknown>>> = {
     props: { text: 'ABC' },
     numericProps: { ...fieldStart, model: 3, magnification: 101, maskValue: 8 },
   }),
-  renderText: defineCase<OwnFont<TextCoreProps>>({
-    render: (props) => core.renderText(props, defaultLabelContext),
-    props: { ...ownFont, text: 'A' },
-    numericProps: { ...fieldStart, fontWidth: OVER_MAX_DOTS, fontHeight: OVER_MAX_DOTS },
-  }),
+  renderText: {
+    '글꼴 지정': defineCase<OwnFont<TextCoreProps>>({
+      render: (props) => core.renderText(props, defaultLabelContext),
+      props: { ...ownFont, text: 'A' },
+      numericProps: { ...fieldStart, fontWidth: OVER_MAX_DOTS, fontHeight: OVER_MAX_DOTS },
+    }),
+    '라벨 기본 글꼴': defineCase<InheritFont<TextCoreProps>>({
+      render: (props) => core.renderText(props, defaultLabelContext),
+      props: { text: 'A' },
+      numericProps: fieldStart,
+    }),
+  },
 };
 
 // 노드 종류별 분기 함수는 숫자 prop을 받지 않으므로 제외
@@ -143,7 +174,13 @@ describe('숫자 prop 입력 검사', () => {
     expect(new Set(Object.keys(CASES))).toEqual(new Set(renderers));
   });
 
-  describe.each(Object.entries(CASES))('%s', (_, { render, props, numericProps }) => {
+  const cases = Object.entries(CASES).flatMap(([name, value]) =>
+    isCase(value)
+      ? [{ label: name, ...value }]
+      : Object.entries(value).map(([variant, c]) => ({ label: `${name} (${variant})`, ...c }))
+  );
+
+  describe.each(cases)('$label', ({ render, props, numericProps }) => {
     it('유효한 props로 ZPL 생성', () => {
       expect(() => render(props)).not.toThrow();
     });
