@@ -9,7 +9,6 @@ import { dirname, join } from 'node:path';
 
 process.chdir(join(import.meta.dirname, '..'));
 
-// CRLF → LF 정규화
 const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const errors = [];
 
@@ -133,7 +132,6 @@ const scriptsOf = (packageJsonPath) =>
 const scriptsByName = Object.fromEntries(
   gitFiles('*package.json').map((path) => [JSON.parse(read(path)).name, scriptsOf(path)])
 );
-// pnpm 내장 명령은 package.json scripts 검사 대상에서 제외
 const pnpmBuiltins = ['add', 'dlx', 'exec', 'install', 'run'];
 // 저장소 최상위 폴더로 시작하는 경로만 검사해 브랜치, 태그 이름과 패키지 내부 상대 경로의 오탐 방지
 const repoPath = /^(?:apps|docs|scripts|tests|\.claude|\.lefthook)\/[^\s*<>{}$:#]*$/;
@@ -150,7 +148,6 @@ const isIgnored = (path) => {
 
 for (const doc of gitFiles('*AGENTS.md', '.claude/skills/*/SKILL.md', '.claude/rules/*.md')) {
   const docDir = dirname(doc);
-  // 루트 또는 문서가 속한 패키지의 scripts를 검사
   const localScripts = { ...scriptsOf('package.json'), ...scriptsOf(join(docDir, 'package.json')) };
   const inlineCodes = read(doc)
     .replace(/^```[\s\S]*?^```/gm, '')
