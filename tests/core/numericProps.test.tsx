@@ -21,11 +21,11 @@ type NumericKeys<P> = {
   [K in keyof P]-?: NonNullable<P[K]> extends number ? K : never;
 }[keyof P];
 
-// numericKeys가 P의 숫자 속성을 모두 나열하지 않으면 타입 오류가 발생해 숫자 prop 추가 시 이 파일도 수정 필요
 interface Case<P> {
   render: (props: P) => string;
   props: P;
-  numericKeys: { [K in NumericKeys<P>]: true };
+  // 상한보다 1 큰 값 사용. 상한이 없는 경우 null을 사용하고 이유를 주석으로 명시
+  numericProps: { [K in NumericKeys<P>]: number | null };
 }
 
 const defineCase = <P,>(c: Case<P>) => c as unknown as Case<Record<string, unknown>>;
@@ -33,88 +33,102 @@ const defineCase = <P,>(c: Case<P>) => c as unknown as Case<Record<string, unkno
 type OwnFont<P> = Extract<P, { fontInherit: false }>;
 
 const ownFont = { fontInherit: false, fontName: '0', fontWidth: 20, fontHeight: 20 } as const;
-const fieldStart = { fieldOriginX: true, fieldOriginY: true } as const;
+const OVER_MAX_DOTS = 32001;
+const fieldStart = { fieldOriginX: OVER_MAX_DOTS, fieldOriginY: OVER_MAX_DOTS };
 
 const CASES: Record<string, Case<Record<string, unknown>>> = {
   renderBox: defineCase<BoxCoreProps>({
     render: core.renderBox,
     props: { width: 100, height: 50 },
-    numericKeys: { ...fieldStart, width: true, height: true, thickness: true, radius: true },
+    numericProps: {
+      ...fieldStart,
+      width: OVER_MAX_DOTS,
+      height: OVER_MAX_DOTS,
+      thickness: OVER_MAX_DOTS,
+      radius: 9,
+    },
   }),
   renderCircle: defineCase<CircleCoreProps>({
     render: core.renderCircle,
     props: { diameter: 50 },
-    numericKeys: { ...fieldStart, diameter: true, thickness: true },
+    numericProps: { ...fieldStart, diameter: 4096, thickness: 4096 },
   }),
   renderCode128: defineCase<Code128CoreProps>({
     render: (props) => core.renderCode128(props, defaultLabelContext),
     props: { text: 'ABC', height: 50 },
-    numericKeys: { ...fieldStart, height: true, moduleWidth: true },
+    numericProps: { ...fieldStart, height: OVER_MAX_DOTS, moduleWidth: 11 },
   }),
   renderComment: defineCase<CommentCoreProps>({
     render: core.renderComment,
     props: { text: 'note' },
-    numericKeys: {},
+    numericProps: {},
   }),
   renderDataMatrix: defineCase<DataMatrixCoreProps>({
     render: (props) => core.renderDataMatrix(props, defaultLabelContext),
     props: { text: 'ABC' },
-    numericKeys: { ...fieldStart, moduleSize: true },
+    numericProps: { ...fieldStart, moduleSize: OVER_MAX_DOTS },
   }),
   renderDiagonalLine: defineCase<DiagonalLineCoreProps>({
     render: core.renderDiagonalLine,
     props: { width: 50, height: 50 },
-    numericKeys: { ...fieldStart, width: true, height: true, thickness: true },
+    numericProps: {
+      ...fieldStart,
+      width: OVER_MAX_DOTS,
+      height: OVER_MAX_DOTS,
+      thickness: OVER_MAX_DOTS,
+    },
   }),
   renderEan13: defineCase<Ean13CoreProps>({
     render: (props) => core.renderEan13(props, defaultLabelContext),
     props: { text: '123456789012', height: 50 },
-    numericKeys: { ...fieldStart, height: true, moduleWidth: true },
+    numericProps: { ...fieldStart, height: OVER_MAX_DOTS, moduleWidth: 11 },
   }),
   renderEllipse: defineCase<EllipseCoreProps>({
     render: core.renderEllipse,
     props: { width: 80, height: 40 },
-    numericKeys: { ...fieldStart, width: true, height: true, thickness: true },
+    numericProps: { ...fieldStart, width: 4096, height: 4096, thickness: 4096 },
   }),
   renderFieldBlock: defineCase<OwnFont<FieldBlockCoreProps>>({
     render: (props) => core.renderFieldBlock(props, defaultLabelContext),
     props: { ...ownFont, text: 'A', blockWidth: 200, maxLine: 2 },
-    numericKeys: {
+    numericProps: {
       ...fieldStart,
-      fontWidth: true,
-      fontHeight: true,
-      blockWidth: true,
-      maxLine: true,
-      lineSpacing: true,
-      indent: true,
+      fontWidth: OVER_MAX_DOTS,
+      fontHeight: OVER_MAX_DOTS,
+      // ^FB 너비 상한은 라벨 너비이고 라벨 너비에 고정 상한이 없음
+      blockWidth: null,
+      maxLine: 10000,
+      lineSpacing: 10000,
+      indent: 10000,
     },
   }),
   renderLabel: defineCase<LabelCoreProps>({
     render: (props) => core.renderLabel({ type: 'label', props, children: [] }),
     props: { width: 400, height: 300 },
-    numericKeys: {
-      width: true,
-      height: true,
-      offsetX: true,
-      offsetY: true,
-      defaultFontWidth: true,
-      defaultFontHeight: true,
+    numericProps: {
+      // ^PW 상한은 프린터마다 달라 검사하지 않음
+      width: null,
+      height: OVER_MAX_DOTS,
+      offsetX: OVER_MAX_DOTS,
+      offsetY: OVER_MAX_DOTS,
+      defaultFontWidth: OVER_MAX_DOTS,
+      defaultFontHeight: OVER_MAX_DOTS,
     },
   }),
   renderLine: defineCase<LineCoreProps>({
     render: core.renderLine,
     props: { length: 100, direction: 'horizontal' },
-    numericKeys: { ...fieldStart, length: true, thickness: true },
+    numericProps: { ...fieldStart, length: OVER_MAX_DOTS, thickness: OVER_MAX_DOTS },
   }),
   renderQrCode: defineCase<QrCodeCoreProps>({
     render: core.renderQrCode,
     props: { text: 'ABC' },
-    numericKeys: { ...fieldStart, model: true, magnification: true, maskValue: true },
+    numericProps: { ...fieldStart, model: 3, magnification: 101, maskValue: 8 },
   }),
   renderText: defineCase<OwnFont<TextCoreProps>>({
     render: (props) => core.renderText(props, defaultLabelContext),
     props: { ...ownFont, text: 'A' },
-    numericKeys: { ...fieldStart, fontWidth: true, fontHeight: true },
+    numericProps: { ...fieldStart, fontWidth: OVER_MAX_DOTS, fontHeight: OVER_MAX_DOTS },
   }),
 };
 
@@ -129,12 +143,12 @@ describe('숫자 prop 입력 검사', () => {
     expect(new Set(Object.keys(CASES))).toEqual(new Set(renderers));
   });
 
-  describe.each(Object.entries(CASES))('%s', (_, { render, props, numericKeys }) => {
+  describe.each(Object.entries(CASES))('%s', (_, { render, props, numericProps }) => {
     it('유효한 props로 ZPL 생성', () => {
       expect(() => render(props)).not.toThrow();
     });
 
-    const keys = Object.keys(numericKeys);
+    const keys = Object.keys(numericProps);
     if (keys.length === 0) return;
 
     const rows = keys.flatMap((key) =>
@@ -142,6 +156,14 @@ describe('숫자 prop 입력 검사', () => {
     );
 
     it.each(rows)('$key가 $label이면 에러 throw', ({ key, value }) => {
+      expect(() => render({ ...props, [key]: value })).toThrow(key);
+    });
+
+    const overMaxRows = Object.entries(numericProps).flatMap(([key, value]) =>
+      value === null ? [] : [{ label: `상한 초과(${value})`, key, value }]
+    );
+
+    it.each(overMaxRows)('$key가 $label이면 에러 throw', ({ key, value }) => {
       expect(() => render({ ...props, [key]: value })).toThrow(key);
     });
   });

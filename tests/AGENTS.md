@@ -122,7 +122,7 @@ describe('Circle', () => {
 | `core/ZplLabel.test.tsx`         | 라벨 명령 검증                                                           |
 | `react/ZplLabel.test.tsx`        | 트리 변환 공통 규칙 검증 (자식 결합, 사용자 컴포넌트, `Symbol.for` 표시) |
 | `core/escapedFieldData.test.tsx` | 여러 렌더러에 걸친 공통 동작을 동작 이름 기준으로 통합                   |
-| `core/numericProps.test.tsx`     | 모든 render 함수의 숫자 prop NaN, Infinity, -Infinity 거부 검증          |
+| `core/numericProps.test.tsx`     | 모든 render 함수에서 숫자 prop의 NaN, Infinity, 상한 초과 값 거부 검증   |
 
 ---
 
