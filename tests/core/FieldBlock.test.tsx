@@ -106,5 +106,17 @@ describe('FieldBlock', () => {
         )
       ).toThrow('renderFieldBlock: fontWidth는 0~32000 사이여야 합니다. (fontWidth=Infinity)');
     });
+
+    it.each([
+      { label: 'NaN', key: 'defaultFontWidth', value: NaN },
+      { label: 'Infinity', key: 'defaultFontHeight', value: Infinity },
+    ])('context의 $key가 $label이면 에러 throw', ({ key, value }) => {
+      expect(() =>
+        renderFieldBlock(
+          { text: 'A', blockWidth: 200, maxLine: 2 },
+          { ...defaultLabelContext, [key]: value }
+        )
+      ).toThrow(`renderFieldBlock: ${key}는 0~32000 사이여야 합니다. (${key}=${value})`);
+    });
   });
 });
