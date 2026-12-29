@@ -11,7 +11,7 @@ import {
   printWidth,
   startFormat,
 } from './commands';
-import { DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE } from './constants';
+import { DEFAULT_KOREAN_FONT_NAME, DEFAULT_FONT_SIZE } from './constants';
 import type { LabelRootNode } from './node';
 import { renderChildren } from './node';
 import type { LabelCoreProps } from './types';
@@ -50,7 +50,7 @@ export function renderLabel(node: LabelRootNode): string {
 export function createLabelContext(props: LabelCoreProps): ZplElementContext {
   return {
     labelOrientation: props.labelOrientation ?? ORIENTATION.NO_ROTATION,
-    defaultFontName: props.defaultFontName ?? DEFAULT_FONT_NAME,
+    defaultFontName: props.defaultFontName ?? DEFAULT_KOREAN_FONT_NAME,
     defaultFontWidth: props.defaultFontWidth ?? DEFAULT_FONT_SIZE,
     defaultFontHeight: props.defaultFontHeight ?? DEFAULT_FONT_SIZE,
   };
