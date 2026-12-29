@@ -32,7 +32,6 @@ export const toInt = (value: string | undefined) =>
 export const unless = <T>(value: T | undefined, defaultValue: T) =>
   value === defaultValue ? undefined : value;
 
-// 빈 매개변수는 undefined. 기본값과 같은 값도 undefined
 export const opt = <T extends string>(value: string | undefined, defaultValue: T) =>
   unless((value || undefined) as T | undefined, defaultValue);
 

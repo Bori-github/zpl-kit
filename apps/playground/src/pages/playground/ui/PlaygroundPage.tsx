@@ -237,7 +237,6 @@ export function PlaygroundPage() {
   const outputId = useId();
   const [outputTab, setOutputTab] = useState<OutputTab>('preview');
 
-  // Cmd/Ctrl+Enter: 실행
   const handleRunRef = useLatestRef(handleRun);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
