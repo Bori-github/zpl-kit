@@ -163,7 +163,6 @@ const CASES: Record<
   },
 };
 
-// 노드 종류별 분기 함수는 숫자 prop을 받지 않으므로 제외
 const DISPATCHERS = ['renderChildNode', 'renderChildren'];
 
 describe('숫자 prop 입력 검사', () => {
