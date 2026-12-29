@@ -155,8 +155,10 @@ describe('숫자 prop 입력 검사', () => {
       [NaN, Infinity, -Infinity].map((value) => ({ label: String(value), key, value }))
     );
 
+    const messageOf = (key: string) => new RegExp(`\\b${key}[는은] `);
+
     it.each(rows)('$key가 $label이면 에러 throw', ({ key, value }) => {
-      expect(() => render({ ...props, [key]: value })).toThrow(key);
+      expect(() => render({ ...props, [key]: value })).toThrow(messageOf(key));
     });
 
     const overMaxRows = Object.entries(numericProps).flatMap(([key, value]) =>
@@ -164,7 +166,7 @@ describe('숫자 prop 입력 검사', () => {
     );
 
     it.each(overMaxRows)('$key가 $label이면 에러 throw', ({ key, value }) => {
-      expect(() => render({ ...props, [key]: value })).toThrow(key);
+      expect(() => render({ ...props, [key]: value })).toThrow(messageOf(key));
     });
   });
 });
