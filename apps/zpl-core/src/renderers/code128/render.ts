@@ -36,7 +36,7 @@ export function renderCode128(props: Code128CoreProps, context: ZplElementContex
   if (NON_ASCII.test(text)) {
     throw new Error('renderCode128: text는 ASCII 문자만 사용할 수 있습니다.');
   }
-  if (INVALID_INVOCATION.test(text)) {
+  if (mode !== 'A' && INVALID_INVOCATION.test(text)) {
     throw new Error(
       'renderCode128: text의 > 뒤에는 서브셋 전환 코드(<, 0, =, 1~9, :, ;)가 와야 합니다. 문자 >는 >0으로 입력합니다.'
     );

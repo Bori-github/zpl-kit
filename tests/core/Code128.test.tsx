@@ -40,6 +40,15 @@ describe('Code128', () => {
       );
     });
 
+    it.each([
+      { label: '전환 코드가 아닌 >B', text: 'A>B' },
+      { label: '문자열 끝의 >', text: 'SIZE>' },
+    ])('mode가 A이면 text의 $label를 문자로 출력', ({ text }) => {
+      expect(renderCode128({ text, height: 10, mode: 'A' }, defaultLabelContext)).toContain(
+        `^FD${text}^FS`
+      );
+    });
+
     it('text에 ^가 있으면 ^FH로 이스케이프', () => {
       expect(renderCode128({ text: 'A^B', height: 10 }, defaultLabelContext)).toContain(
         '^FH^FDA_5EB^FS'
