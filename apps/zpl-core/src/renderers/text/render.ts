@@ -1,11 +1,15 @@
+import { ORIENTATION_VALUES } from '../../shared/constants';
 import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
+import { assertOneOf } from '../../shared/utils/assertValue';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { fieldBlock, fieldFont } from './commands';
+import { ALIGN } from './constants';
 import type { FieldBlockCoreProps, TextCoreProps } from './types';
 
 const MAX_FIELD_BLOCK_VALUE = 9999;
+const ALIGN_VALUES: readonly string[] = Object.values(ALIGN);
 
 export function renderText(props: TextCoreProps, context: ZplElementContext): string {
   if (typeof props.text !== 'string') {
@@ -24,7 +28,7 @@ export function renderText(props: TextCoreProps, context: ZplElementContext): st
  * 끝에 `\&`가 없으면 마지막 줄의 가운데, 오른쪽 정렬이 어긋나므로 항상 추가
  */
 export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElementContext): string {
-  const { text, blockWidth, maxLine, lineSpacing = 0, align, indent = 0 } = props;
+  const { text, blockWidth, maxLine, lineSpacing = 0, align = ALIGN.LEFT, indent = 0 } = props;
 
   if (typeof text !== 'string') {
     throw new Error('renderFieldBlock: text는 문자열이어야 합니다.');
@@ -42,6 +46,7 @@ export function renderFieldBlock(props: FieldBlockCoreProps, context: ZplElement
     MAX_FIELD_BLOCK_VALUE
   );
   assertInRange('renderFieldBlock', 'indent', indent, 0, MAX_FIELD_BLOCK_VALUE);
+  assertOneOf('renderFieldBlock', 'align', align, ALIGN_VALUES);
 
   const blockText = text.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\&');
 
@@ -75,6 +80,7 @@ function renderFieldFont(
       : { fontName: defaultFontName, width: defaultFontWidth, height: defaultFontHeight };
 
   const _fieldOrientation = fieldOrientation ?? labelOrientation;
+  assertOneOf(rendererName, 'fieldOrientation', _fieldOrientation, ORIENTATION_VALUES);
 
   return fieldFont({ fontName, fieldOrientation: _fieldOrientation, width, height });
 }

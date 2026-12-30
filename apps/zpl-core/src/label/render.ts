@@ -1,6 +1,7 @@
-import { ORIENTATION } from '../shared/constants';
+import { ORIENTATION, ORIENTATION_VALUES } from '../shared/constants';
 import type { ZplElementContext } from '../shared/types';
 import { assertInRange, MAX_DOTS } from '../shared/utils/assertInRange';
+import { assertOneOf } from '../shared/utils/assertValue';
 import {
   changeDefaultFont,
   changeInternationalEncoding,
@@ -29,6 +30,7 @@ export function renderLabel(node: LabelRootNode): string {
   assertInRange('renderLabel', 'offsetY', offsetY, 0, MAX_DOTS);
   assertInRange('renderLabel', 'defaultFontWidth', context.defaultFontWidth, 0, MAX_DOTS);
   assertInRange('renderLabel', 'defaultFontHeight', context.defaultFontHeight, 0, MAX_DOTS);
+  assertOneOf('renderLabel', 'labelOrientation', context.labelOrientation, ORIENTATION_VALUES);
 
   return (
     startFormat() +
