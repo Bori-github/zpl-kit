@@ -14,6 +14,8 @@ const MODES: readonly string[] = CODE128_MODES;
 const NON_ASCII = /[\u0080-\uffff]/;
 // > 뒤에는 서브셋 전환 코드(><, >0, >=, >1~>8, 시작 코드 >9, >:, >;)만 허용
 const INVALID_INVOCATION = />(?![<0=1-9:;])/;
+// 모드 U에서 프린터가 숫자 19자리 외 입력을 임의로 조정
+const NINETEEN_DIGITS = /^\d{19}$/;
 
 export function renderCode128(props: Code128CoreProps, context: ZplElementContext): string {
   const {
@@ -36,9 +38,14 @@ export function renderCode128(props: Code128CoreProps, context: ZplElementContex
   if (NON_ASCII.test(text)) {
     throw new Error('renderCode128: text는 ASCII 문자만 사용할 수 있습니다.');
   }
-  if (INVALID_INVOCATION.test(text)) {
+  if (mode === 'U' && !NINETEEN_DIGITS.test(text)) {
+    throw new Error(`renderCode128: mode가 U이면 text는 숫자 19자리여야 합니다. (text=${text})`);
+  }
+  if (mode !== 'A' && INVALID_INVOCATION.test(text)) {
+    // 모드 D는 >0을 잘못된 전환 코드로 처리
+    const literalHint = mode === 'N' ? ' 문자 >는 >0으로 입력합니다.' : '';
     throw new Error(
-      'renderCode128: text의 > 뒤에는 서브셋 전환 코드(<, 0, =, 1~9, :, ;)가 와야 합니다. 문자 >는 >0으로 입력합니다.'
+      `renderCode128: text의 > 뒤에는 서브셋 전환 코드(<, 0, =, 1~9, :, ;)가 와야 합니다.${literalHint}`
     );
   }
   assertIntegerInRange('renderCode128', 'height', height, 1, MAX_DOTS);
