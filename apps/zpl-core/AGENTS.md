@@ -34,6 +34,6 @@ src/
 1. `src/renderers/<이름>/`에 `render.ts`, `types.ts` 추가. 전용 명령이 있으면 `commands.ts` 추가
 2. `src/label/node.ts`의 `ChildLabelNode` 합집합과 `renderChildNode` 분기에 추가
 3. `src/index.ts`에서 render 함수와 CoreProps를 export
-   - `tests/core/numericProps.test.tsx`의 `CASES`에 추가. 누락하면 `pnpm test` 실패
+   - `tests/core/numericProps.test.tsx`, `tests/core/stringProps.test.tsx`의 `CASES`에 추가. 누락하면 `pnpm test` 실패
 4. `docs/docs/guide/zpl-core-api/`에 render 함수 문서 페이지를 추가하고, 같은 폴더의 `_meta.json`에 등록
    - 누락하면 `pnpm check:consistency` 실패

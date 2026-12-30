@@ -23,6 +23,13 @@ export function assertOneOf(
   );
 }
 
+const FONT_NAME = /^[A-Z0-9]$/;
+
+export function assertFontName(rendererName: string, name: string, value: string): void {
+  if (typeof value === 'string' && FONT_NAME.test(value)) return;
+  throw new Error(`${rendererName}: ${name}는 A~Z, 0~9 중 한 글자여야 합니다. (${name}=${value})`);
+}
+
 export function assertBoolean(rendererName: string, name: string, value: unknown): void {
   if (typeof value === 'boolean') return;
   throw new Error(`${rendererName}: ${name}는 boolean이어야 합니다. (${name}=${String(value)})`);

@@ -1,6 +1,7 @@
 import { graphicBox } from '../../shared/commands';
-import { COLOR } from '../../shared/constants';
+import { COLOR, COLOR_VALUES } from '../../shared/constants';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
+import { assertOneOf } from '../../shared/utils/assertValue';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import type { BoxCoreProps } from './types';
 
@@ -16,6 +17,7 @@ export function renderBox(props: BoxCoreProps): string {
   assertInRange('renderBox', 'width', width, thickness, MAX_DOTS);
   assertInRange('renderBox', 'height', height, thickness, MAX_DOTS);
   assertInRange('renderBox', 'radius', radius, 0, MAX_RADIUS);
+  assertOneOf('renderBox', 'lineColor', lineColor, COLOR_VALUES);
 
   return (
     renderFieldStart('renderBox', props) +

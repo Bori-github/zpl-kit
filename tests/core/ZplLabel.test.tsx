@@ -65,5 +65,36 @@ describe('ZplLabel', () => {
         'renderLabel: defaultFontWidth는 0~32000 사이여야 합니다. (defaultFontWidth=NaN)'
       );
     });
+
+    it.each([
+      { label: '두 글자(JJ)', value: 'JJ' },
+      { label: '소문자(j)', value: 'j' },
+      { label: 'ZPL 명령 포함(0^XZ)', value: '0^XZ' },
+    ])('defaultFontName이 $label이면 에러 throw', ({ value }) => {
+      expect(() => label({ ...size, defaultFontName: value })).toThrow(
+        `defaultFontName는 A~Z, 0~9 중 한 글자여야 합니다. (defaultFontName=${value})`
+      );
+    });
+
+    it('encoding을 지정하면 ^CI에 쉼표로 연결해 출력', () => {
+      expect(label({ ...size, encoding: ['0', '36'] })).toContain('^LH0,0^CI0,36^CF');
+    });
+
+    it.each([
+      { label: '빈 배열', encoding: [] },
+      { label: '숫자가 아닌 항목 포함', encoding: ['28', 'a'] },
+      { label: 'ZPL 명령 포함', encoding: ['28^XZ'] },
+      { label: '배열이 아닌 값', encoding: '28' as unknown as string[] },
+    ])('encoding이 $label이면 에러 throw', ({ encoding }) => {
+      expect(() => label({ ...size, encoding })).toThrow(
+        `renderLabel: encoding은 숫자 문자열을 하나 이상 담은 배열이어야 합니다. (encoding=${JSON.stringify(encoding)})`
+      );
+    });
+
+    it('encoding의 첫 항목이 36 초과이면 에러 throw', () => {
+      expect(() => label({ ...size, encoding: ['99'] })).toThrow(
+        'renderLabel: encoding[0]는 0~36 정수여야 합니다. (encoding[0]=99)'
+      );
+    });
   });
 });

@@ -118,5 +118,37 @@ describe('FieldBlock', () => {
         )
       ).toThrow(`renderFieldBlock: ${key}는 0~32000 사이여야 합니다. (${key}=${value})`);
     });
+
+    it.each([
+      { label: '두 글자(JJ)', value: 'JJ' },
+      { label: '소문자(j)', value: 'j' },
+      { label: 'ZPL 명령 포함(0^XZ)', value: '0^XZ' },
+    ])('fontName이 $label이면 에러 throw', ({ value }) => {
+      const props = {
+        text: 'A',
+        blockWidth: 200,
+        maxLine: 2,
+        fontInherit: false as const,
+        fontName: value,
+        fontWidth: 20,
+        fontHeight: 20,
+      };
+      expect(() => renderFieldBlock(props, defaultLabelContext)).toThrow(
+        `fontName는 A~Z, 0~9 중 한 글자여야 합니다. (fontName=${value})`
+      );
+    });
+
+    it.each([
+      { label: '두 글자(JJ)', value: 'JJ' },
+      { label: '소문자(j)', value: 'j' },
+      { label: 'ZPL 명령 포함(0^XZ)', value: '0^XZ' },
+    ])('context의 defaultFontName이 $label이면 에러 throw', ({ value }) => {
+      expect(() =>
+        renderFieldBlock(
+          { text: 'A', blockWidth: 200, maxLine: 2 },
+          { ...defaultLabelContext, defaultFontName: value }
+        )
+      ).toThrow(`defaultFontName는 A~Z, 0~9 중 한 글자여야 합니다. (defaultFontName=${value})`);
+    });
   });
 });

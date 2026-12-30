@@ -1,5 +1,6 @@
-import { COLOR } from '../../shared/constants';
+import { COLOR, COLOR_VALUES } from '../../shared/constants';
 import { assertInRange } from '../../shared/utils/assertInRange';
+import { assertOneOf } from '../../shared/utils/assertValue';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { graphicEllipse } from './commands';
 import type { EllipseCoreProps } from './types';
@@ -15,6 +16,7 @@ export function renderEllipse(props: EllipseCoreProps): string {
   assertInRange('renderEllipse', 'width', width, MIN_SIZE, MAX_SIZE);
   assertInRange('renderEllipse', 'height', height, MIN_SIZE, MAX_SIZE);
   assertInRange('renderEllipse', 'thickness', thickness, MIN_THICKNESS, MAX_THICKNESS);
+  assertOneOf('renderEllipse', 'lineColor', lineColor, COLOR_VALUES);
 
   return (
     renderFieldStart('renderEllipse', props) +
