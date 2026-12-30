@@ -122,6 +122,7 @@ describe('Circle', () => {
 | `core/ZplLabel.test.tsx`         | 라벨 명령 검증                                                           |
 | `react/ZplLabel.test.tsx`        | 트리 변환 공통 규칙 검증 (자식 결합, 사용자 컴포넌트, `Symbol.for` 표시) |
 | `core/escapedFieldData.test.tsx` | 여러 렌더러에 걸친 공통 동작을 동작 이름 기준으로 통합                   |
+| `core/numericProps.test.tsx`     | 모든 render 함수에서 숫자 prop의 NaN, Infinity, 상한 초과 값 거부 검증   |
 
 ---
 
@@ -209,9 +210,9 @@ describe('Circle', () => {
   });
 
   describe('renderCircle - 검증', () => {
-    it('diameter가 NaN이면 에러 throw', () => {
-      expect(() => renderCircle({ diameter: NaN })).toThrow(
-        'renderCircle: diameter는 3~4095 사이여야 합니다. (diameter=NaN)'
+    it('diameter가 3 미만이면 에러 throw', () => {
+      expect(() => renderCircle({ diameter: 2 })).toThrow(
+        'renderCircle: diameter는 3~4095 사이여야 합니다. (diameter=2)'
       );
     });
   });

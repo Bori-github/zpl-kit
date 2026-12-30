@@ -64,6 +64,9 @@ function renderFieldFont(
   if (fontInherit === false) {
     assertInRange(rendererName, 'fontWidth', props.fontWidth, 0, MAX_DOTS);
     assertInRange(rendererName, 'fontHeight', props.fontHeight, 0, MAX_DOTS);
+  } else {
+    assertInRange(rendererName, 'defaultFontWidth', defaultFontWidth, 0, MAX_DOTS);
+    assertInRange(rendererName, 'defaultFontHeight', defaultFontHeight, 0, MAX_DOTS);
   }
 
   const { fontName, width, height } =

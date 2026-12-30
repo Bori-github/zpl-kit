@@ -63,5 +63,14 @@ describe('Text', () => {
         renderText({ text: 'A', fieldReverse: 'false' as unknown as boolean }, defaultLabelContext)
       ).toThrow('renderText: fieldReverse는 boolean이어야 합니다. (fieldReverse=false)');
     });
+
+    it.each([
+      { label: 'NaN', key: 'defaultFontWidth', value: NaN },
+      { label: 'Infinity', key: 'defaultFontHeight', value: Infinity },
+    ])('context의 $key가 $label이면 에러 throw', ({ key, value }) => {
+      expect(() => renderText({ text: 'A' }, { ...defaultLabelContext, [key]: value })).toThrow(
+        `renderText: ${key}는 0~32000 사이여야 합니다. (${key}=${value})`
+      );
+    });
   });
 });
