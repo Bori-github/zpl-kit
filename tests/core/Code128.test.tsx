@@ -101,6 +101,22 @@ describe('Code128', () => {
       );
     });
 
+    it('mode가 N이고 text에 전환 코드가 아닌 >가 있으면 >0 안내와 함께 에러 throw', () => {
+      expect(() => renderCode128({ text: 'A>B', height: 10 }, defaultLabelContext)).toThrow(
+        '문자 >는 >0으로 입력합니다.'
+      );
+    });
+
+    it('mode가 D이고 text에 전환 코드가 아닌 >가 있으면 >0 안내 없이 에러 throw', () => {
+      expect(() =>
+        renderCode128({ text: 'A>B', height: 10, mode: 'D' }, defaultLabelContext)
+      ).toThrow(
+        new Error(
+          'renderCode128: text의 > 뒤에는 서브셋 전환 코드(<, 0, =, 1~9, :, ;)가 와야 합니다.'
+        )
+      );
+    });
+
     it.each([
       { label: '18자리', text: '123456789012345678' },
       { label: '20자리', text: '12345678901234567890' },

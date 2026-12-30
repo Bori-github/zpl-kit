@@ -42,8 +42,10 @@ export function renderCode128(props: Code128CoreProps, context: ZplElementContex
     throw new Error(`renderCode128: mode가 U이면 text는 숫자 19자리여야 합니다. (text=${text})`);
   }
   if (mode !== 'A' && INVALID_INVOCATION.test(text)) {
+    // 모드 D는 >0을 잘못된 전환 코드로 처리
+    const literalHint = mode === 'N' ? ' 문자 >는 >0으로 입력합니다.' : '';
     throw new Error(
-      'renderCode128: text의 > 뒤에는 서브셋 전환 코드(<, 0, =, 1~9, :, ;)가 와야 합니다. 문자 >는 >0으로 입력합니다.'
+      `renderCode128: text의 > 뒤에는 서브셋 전환 코드(<, 0, =, 1~9, :, ;)가 와야 합니다.${literalHint}`
     );
   }
   assertIntegerInRange('renderCode128', 'height', height, 1, MAX_DOTS);
