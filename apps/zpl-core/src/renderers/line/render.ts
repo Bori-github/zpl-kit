@@ -3,10 +3,11 @@ import { COLOR, COLOR_VALUES } from '../../shared/constants';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
 import { assertOneOf } from '../../shared/utils/assertValue';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
+import { LINE_DIRECTIONS } from './constants';
 import type { LineCoreProps } from './types';
 
 const MIN_THICKNESS = 1;
-const DIRECTIONS: readonly LineCoreProps['direction'][] = ['horizontal', 'vertical'];
+const DIRECTIONS: readonly string[] = LINE_DIRECTIONS;
 
 export function renderLine(props: LineCoreProps): string {
   const { direction, length, thickness = MIN_THICKNESS, lineColor = COLOR.BLACK } = props;

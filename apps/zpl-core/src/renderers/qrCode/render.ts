@@ -3,9 +3,10 @@ import { assertOneOf } from '../../shared/utils/assertValue';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { barcodeQR } from './commands';
-import type { QrCodeCoreProps, QrErrorCorrection } from './types';
+import { QR_ERROR_CORRECTION_LEVELS } from './constants';
+import type { QrCodeCoreProps } from './types';
 
-const ERROR_CORRECTION_LEVELS: readonly QrErrorCorrection[] = ['H', 'Q', 'M', 'L'];
+const ERROR_CORRECTION_LEVELS: readonly string[] = QR_ERROR_CORRECTION_LEVELS;
 
 export function renderQrCode(props: QrCodeCoreProps): string {
   const { text, model = 2, magnification = 5, errorCorrectionLevel = 'Q', maskValue = 7 } = props;
