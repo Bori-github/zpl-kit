@@ -183,6 +183,7 @@ npm view @zpl-kit/<패키지>@latest dist.fileCount dist.unpackedSize
 
 - `{S}`는 스크래치패드 경로
 - playground, docs는 「배포 전 점검」에 정의된 대상별 명령 사용
+- 1단계에서 `apps/zpl-core` 변경이 있으면 `verify-zpl` 스킬 실행. 통과 기준을 만족하지 않으면 5단계로 진행하지 않음
 
 ## 5. 태그 push (사용자 확인 필요)
 
