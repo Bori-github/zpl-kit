@@ -65,5 +65,15 @@ describe('ZplLabel', () => {
         'renderLabel: defaultFontWidth는 0~32000 사이여야 합니다. (defaultFontWidth=NaN)'
       );
     });
+
+    it.each([
+      { label: '두 글자(JJ)', value: 'JJ' },
+      { label: '소문자(j)', value: 'j' },
+      { label: 'ZPL 명령 포함(0^XZ)', value: '0^XZ' },
+    ])('defaultFontName이 $label이면 에러 throw', ({ value }) => {
+      expect(() => label({ ...size, defaultFontName: value })).toThrow(
+        `defaultFontName는 A~Z, 0~9 중 한 글자여야 합니다. (defaultFontName=${value})`
+      );
+    });
   });
 });

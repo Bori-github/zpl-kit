@@ -1,4 +1,4 @@
-import { renderLabel } from '@zpl-kit/zpl-core';
+import { renderLabel, type LabelRootNode } from '@zpl-kit/zpl-core';
 import { describe, expect, it } from 'vitest';
 import examples from '../config/examples.json';
 import { toReactZplCode, toZplCoreCode } from './generate-code';
@@ -142,20 +142,28 @@ describe('toReactZplCode', () => {
       form: '속성 이름만',
       expected: ' fieldReverse>',
     },
-    {
-      label: '"가 있는 문자열',
-      zpl: '^XA^FO0,0^A"N,20,20^FDA^FS^XZ',
-      form: 'JSX 표현식',
-      expected: `fontName={'"'}`,
-    },
-    {
-      label: '&가 있는 문자열',
-      zpl: '^XA^FO0,0^A&N,20,20^FDA^FS^XZ',
-      form: 'JSX 표현식',
-      expected: "fontName={'&'}",
-    },
   ])('속성 값이 $label이면 $form으로 변환', ({ zpl, expected }) => {
     expect(toReactZplCode(parsed(zpl))).toContain(expected);
+  });
+
+  // zpl-core가 A~Z, 0~9 외 글꼴 이름을 거부하므로 parseZpl 대신 해석 결과를 직접 구성
+  it.each([
+    { label: '"가 있는 문자열', fontName: '"', expected: `fontName={'"'}` },
+    { label: '&가 있는 문자열', fontName: '&', expected: "fontName={'&'}" },
+  ])('속성 값이 $label이면 JSX 표현식으로 변환', ({ fontName, expected }) => {
+    const props = {
+      text: 'A',
+      fontInherit: false as const,
+      fontName,
+      fontWidth: 20,
+      fontHeight: 20,
+    };
+    const label: LabelRootNode = {
+      type: 'label',
+      props: SIZE,
+      children: [{ type: 'text', props }],
+    };
+    expect(toReactZplCode({ ok: true, label })).toContain(expected);
   });
 
   it.each([

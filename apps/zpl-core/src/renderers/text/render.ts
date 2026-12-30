@@ -1,7 +1,7 @@
 import { ORIENTATION_VALUES } from '../../shared/constants';
 import type { ZplElementContext } from '../../shared/types';
 import { assertInRange, MAX_DOTS } from '../../shared/utils/assertInRange';
-import { assertOneOf } from '../../shared/utils/assertValue';
+import { assertFontName, assertOneOf } from '../../shared/utils/assertValue';
 import { escapedFieldData } from '../../shared/utils/escapedFieldData';
 import { renderFieldStart } from '../../shared/utils/renderFieldStart';
 import { fieldBlock, fieldFont } from './commands';
@@ -67,9 +67,11 @@ function renderFieldFont(
   const { defaultFontName, defaultFontWidth, defaultFontHeight, labelOrientation } = context;
 
   if (fontInherit === false) {
+    assertFontName(rendererName, 'fontName', props.fontName);
     assertInRange(rendererName, 'fontWidth', props.fontWidth, 0, MAX_DOTS);
     assertInRange(rendererName, 'fontHeight', props.fontHeight, 0, MAX_DOTS);
   } else {
+    assertFontName(rendererName, 'defaultFontName', defaultFontName);
     assertInRange(rendererName, 'defaultFontWidth', defaultFontWidth, 0, MAX_DOTS);
     assertInRange(rendererName, 'defaultFontHeight', defaultFontHeight, 0, MAX_DOTS);
   }
