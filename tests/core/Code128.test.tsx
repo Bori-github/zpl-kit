@@ -49,6 +49,12 @@ describe('Code128', () => {
       );
     });
 
+    it('mode가 U이고 text가 숫자 19자리이면 그대로 출력', () => {
+      expect(
+        renderCode128({ text: '1234567890123456789', height: 10, mode: 'U' }, defaultLabelContext)
+      ).toContain('^FD1234567890123456789^FS');
+    });
+
     it('text에 ^가 있으면 ^FH로 이스케이프', () => {
       expect(renderCode128({ text: 'A^B', height: 10 }, defaultLabelContext)).toContain(
         '^FH^FDA_5EB^FS'
@@ -92,6 +98,16 @@ describe('Code128', () => {
     ])('text에 $label이 있으면 에러 throw', ({ text }) => {
       expect(() => renderCode128({ text, height: 10 }, defaultLabelContext)).toThrow(
         'renderCode128: text'
+      );
+    });
+
+    it.each([
+      { label: '18자리', text: '123456789012345678' },
+      { label: '20자리', text: '12345678901234567890' },
+      { label: '숫자 외 문자 포함', text: '123456789012345678A' },
+    ])('mode가 U이고 text가 $label이면 에러 throw', ({ text }) => {
+      expect(() => renderCode128({ text, height: 10, mode: 'U' }, defaultLabelContext)).toThrow(
+        `renderCode128: mode가 U이면 text는 숫자 19자리여야 합니다. (text=${text})`
       );
     });
 
